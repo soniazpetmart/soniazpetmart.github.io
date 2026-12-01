@@ -2,7 +2,7 @@
 {
 const WA = '8801722328825';
 // Google sign-in: paste the OAuth Client ID from Google Cloud Console here (free). Empty = phone sign-in only.
-const GOOGLE_CLIENT_ID = '';
+const GOOGLE_CLIENT_ID = '913972956586-d75j5al7io9qq6lljp6i3jh8c433574e.apps.googleusercontent.com';
 const DATA_BASE = 'https://meownest-website.pages.dev/';
 const PAGE = 24;
 const $ = (s, r = document) => r.querySelector(s);
