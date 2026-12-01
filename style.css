@@ -844,3 +844,4 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .season-tag svg{width:26px;height:26px;padding:5px;border-radius:50%;color:#fff;background:#6AA8FF}
 .season-tag.s-summer svg{background:#FF8A3D}.season-tag.s-monsoon svg{background:#4C7BD9}.season-tag.s-spring svg{background:#FF6FAE}.season-tag.s-autumn svg{background:#8E7CFF}.season-tag.s-lateautumn svg{background:#D9972F}
 .hero-in{z-index:1}
+.pimg img{border-radius:18px}
