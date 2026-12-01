@@ -611,3 +611,55 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pc.enter{animation:cardIn .55s cubic-bezier(.2,.8,.2,1) both}
 @keyframes cardIn{from{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none;filter:none}html{scroll-behavior:auto}}
+
+/* water ripple layer (hero only) */
+.water{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.95}
+
+/* sign-in pill */
+.signin{position:relative;display:flex;align-items:center;gap:9px;margin-left:6px;height:46px;padding:0 16px 0 5px;border-radius:99px;color:#fff;font-weight:700;font-size:14px;border:1px solid transparent;background-image:linear-gradient(#0C0510,#0C0510),linear-gradient(120deg,#FF4F9A,#A879FF,#FF4F9A);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 0 22px -6px rgba(255,79,154,.7);transition:box-shadow .3s,transform .2s}
+.signin:hover{box-shadow:0 0 32px -4px rgba(255,79,154,.95)}
+.signin:active{transform:scale(.97)}
+.sg-av{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.sg-av .gl{width:20px;height:20px}
+.sg-av img{width:100%;height:100%;object-fit:cover}
+.sg-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#FF4F9A;box-shadow:0 0 0 0 rgba(255,79,154,.7);animation:livep2 1.8s infinite}
+@keyframes livep2{70%{box-shadow:0 0 0 8px rgba(255,79,154,0)}}
+.signin.in .sg-dot{display:none}
+.mcart .cnt{top:4px;right:2px}
+@media(max-width:900px){
+  .signin{padding:0;width:44px;height:44px;justify-content:center;margin-left:2px}
+  .signin .sgt{display:none}
+  .sg-av{width:34px;height:34px}
+  .sg-dot{top:1px;right:1px}
+}
+
+/* sign-in sheet */
+.club{padding:clamp(22px,3vw,32px)}
+.club-hero{margin:-4px -4px 18px;padding:22px 20px 20px;border-radius:20px;background:radial-gradient(80% 120% at 100% 0%,rgba(214,36,110,.55),transparent 60%),radial-gradient(70% 100% at 0% 100%,rgba(122,63,228,.45),transparent 60%),#0C0510;color:#fff;position:relative;overflow:hidden}
+.club-hero::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;border-radius:50%;border:26px solid rgba(255,255,255,.06)}
+.club-hero small{color:#FF8FC0;font-weight:800;font-size:12px;letter-spacing:.04em}
+.club-hero h3{margin:4px 0 6px;font-size:24px;line-height:1.15;letter-spacing:-.02em}
+.club-hero p{margin:0;color:#D8C3D0;font-size:14px;max-width:36ch}
+.perks{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}
+.perks li{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);animation:fadeUp .5s both}
+.perks li:nth-child(2){animation-delay:.06s}.perks li:nth-child(3){animation-delay:.12s}.perks li:nth-child(4){animation-delay:.18s}
+.perks .pi{width:38px;height:38px;border-radius:11px;background:var(--tint);display:grid;place-items:center;flex:none}
+.perks .pi svg{width:20px;height:20px;color:var(--brand)}
+.perks b{display:block;font-size:15px}
+.perks span{font-size:13.5px;color:var(--mute)}
+.gwrap{display:grid;gap:10px;justify-items:stretch}
+#gBtn{display:flex;justify-content:center;min-height:44px}
+.gfake{display:flex;align-items:center;justify-content:center;gap:10px;height:48px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:#1F1F1F;font-weight:700;font-size:15px}
+.gfake svg{width:20px;height:20px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:12.5px;margin:4px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.fine{font-size:12px;color:var(--mute);text-align:center;margin:12px 0 0}
+.me{display:flex;gap:14px;align-items:center;padding:14px;border-radius:16px;background:var(--surf);margin-bottom:14px}
+.me img,.me .ini{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
+.me .ini{display:grid;place-items:center;background:var(--brand);color:#fff;font-weight:800;font-size:22px}
+.me b{display:block;font-size:17px}
+.me small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.badge-club{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11.5px;font-weight:800;color:#fff;background:linear-gradient(90deg,#D6246E,#8E44E0);padding:3px 9px;border-radius:99px}
+.badge-club svg{width:12px;height:12px}
+.recs-cta{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:16px;border:1px dashed var(--brand);background:var(--tint);margin-bottom:16px}
+.recs-cta b{font-size:15px}

@@ -1,6 +1,8 @@
 /* Soniaz Pet Mart v2 — storefront logic (no server, free hosting) */
 {
 const WA = '8801722328825';
+// Google sign-in: paste the OAuth Client ID from Google Cloud Console here (free). Empty = phone sign-in only.
+const GOOGLE_CLIENT_ID = '';
 const DATA_BASE = 'https://meownest-website.pages.dev/';
 const PAGE = 24;
 const $ = (s, r = document) => r.querySelector(s);
@@ -15,7 +17,7 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- language ---------- */
 const BN = {
-  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', h1a:'আপনার পোষার ভালোবাসার সব কিছু,', h1c:'পৌঁছে দেয় আপনার ঘরে।', ratePill:'ফেসবুকে ১০০% রিকমেন্ড', nShop:'শপ', nBr:'শাখা', nWs:'হোলসেল', nHelp:'সাহায্য', mirK:'মেইন ব্রাঞ্চ', mirS:'মিরপুর', savS:'সাভার', liveS:'লাইভ', mirN:'মিরপুর, ঢাকা', mirA:'বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২', savK:'ব্রাঞ্চ', savN:'সাভার, ঢাকা', savA:'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার', tRetail:'খুচরা', tWhole:'পাইকারি', openMap:'ম্যাপে দেখুন', liveFb:'ফেসবুক থেকে লাইভ', follow:'ফলো করুন', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
+  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', h1a:'আপনার পোষার ভালোবাসার সব কিছু,', h1c:'পৌঁছে দেয় আপনার ঘরে।', ratePill:'ফেসবুকে ১০০% রিকমেন্ড', nShop:'শপ', nBr:'শাখা', nWs:'হোলসেল', nHelp:'সাহায্য', signIn:'সাইন ইন', mirK:'মেইন ব্রাঞ্চ', mirS:'মিরপুর', savS:'সাভার', liveS:'লাইভ', mirN:'মিরপুর, ঢাকা', mirA:'বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২', savK:'ব্রাঞ্চ', savN:'সাভার, ঢাকা', savA:'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার', tRetail:'খুচরা', tWhole:'পাইকারি', openMap:'ম্যাপে দেখুন', liveFb:'ফেসবুক থেকে লাইভ', follow:'ফলো করুন', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
   shopAll:'সব প্রোডাক্ট দেখুন', waOrder:'WhatsApp অর্ডার', kProd:'প্রোডাক্ট', kFol:'ফেসবুক ফলোয়ার', kDist:'জেলায় ডেলিভারি', shopNow:'এখনই কিনুন',
   pr1k:'প্রতিদিনের পুষ্টি', pr1h:'সেরা ব্র্যান্ডের ক্যাট ফুড', pr2k:'পরিষ্কার ঘর', pr2h:'লিটার ও হাইজিন',
   tr1:'১০০% আসল', tr1s:'শুধু বিশ্বস্ত ব্র্যান্ড', tr2:'ক্যাশ অন ডেলিভারি', tr2s:'পণ্য হাতে পেয়ে টাকা', tr3:'৳১,০০০+ এ ফ্রি ডেলিভারি', tr3s:'ঢাকা ৳৭০ · বাইরে ৳১৩০', tr4:'ঢাকায় ২টি দোকান', tr4s:'মিরপুর ও সাভার',
@@ -253,9 +255,19 @@ function renderBrands() {
   $('#mq1').innerHTML = r1 + r1;
 }
 function renderRecent() {
-  const r = store.get('recent', []).map(id => byId.get(id)).filter(Boolean);
-  $('#recent').hidden = r.length < 2; $('#recStrip').innerHTML = r.map(card).join('');
+  const ids = store.get('recent', []), r = ids.map(id => byId.get(id)).filter(Boolean), u = member();
+  let list = r, title = lang === 'bn' ? BN.recH : (EN.recH || 'Recently viewed');
+  if (u && r.length) {
+    const cats = [...new Set(r.map(p => p.cat))], seen = new Set(ids);
+    const picks = P.filter(p => cats.includes(p.cat) && !seen.has(p.id) && inStock(p)).sort((a, b) => b.pop - a.pop).slice(0, 12);
+    if (picks.length) { list = picks; title = C('recH')(firstName(u)); }
+  }
+  $('#recent').hidden = list.length < 2;
+  const h = $('#recent .h2'); if (h) h.textContent = title;
+  $('#recCta').innerHTML = !u && r.length >= 2 ? `<div class="recs-cta"><b>${esc(C('recCta'))}</b><button class="btn b-pri" data-act="signin" style="--bh:42px">${esc(C('join'))}</button></div>` : '';
+  $('#recStrip').innerHTML = list.map(card).join('');
 }
+
 let helpI = 0;
 function renderHelp() {
   const H = t('help');
@@ -383,7 +395,7 @@ function placeOrder(e) {
   if (!addr) { $('#ca').focus(); return; }
   const { z, s, fee } = calcCo(), items = cartItems();
   const id = 'SZ' + Date.now().toString(36).toUpperCase().slice(-6);
-  const msg = `🐾 New order — Soniaz Pet Mart\nOrder ID: ${id}\n\n${items.map(({ p, q }, i) => `${i + 1}. ${p.name} (${p.size}) x${q} = ৳${p.price * q}`).join('\n')}\n\nSubtotal: ৳${s}\nDelivery (${z === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka'}): ${fee ? '৳' + fee : 'Free'}\nTotal: ৳${s + fee}\nPayment: Cash on delivery\n\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}${$('#cnote').value.trim() ? '\nNote: ' + $('#cnote').value.trim() : ''}`;
+  const mb = member(); const msg = `🐾 New order — Soniaz Pet Mart\nOrder ID: ${id}${mb ? `\n⭐ Soniaz Club member${mb.email ? ' (' + mb.email + ')' : ''}` : ''}\n\n${items.map(({ p, q }, i) => `${i + 1}. ${p.name} (${p.size}) x${q} = ৳${p.price * q}`).join('\n')}\n\nSubtotal: ৳${s}\nDelivery (${z === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka'}): ${fee ? '৳' + fee : 'Free'}\nTotal: ৳${s + fee}\nPayment: Cash on delivery\n\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}${$('#cnote').value.trim() ? '\nNote: ' + $('#cnote').value.trim() : ''}`;
   const orders = store.get('orders', []); orders.unshift({ id, at: Date.now(), total: s + fee, n: items.reduce((a, x) => a + x.q, 0) }); store.set('orders', orders.slice(0, 20));
   store.set('user', { ...(store.get('user', {}) || {}), name, phone, address: addr, zone: z });
   const link = waLink(msg); window.open(link, '_blank', 'noopener');
@@ -393,16 +405,63 @@ function placeOrder(e) {
 }
 
 /* ---------- account / orders ---------- */
-function renderAcct() {
-  const u = store.get('user', null);
-  $('#acctBody').innerHTML = `<h3 style="margin:0 0 4px;font-size:22px">${esc(u && u.name ? t('acctHi')(u.name) : t('acctH'))}</h3><p style="color:var(--mute);margin:0 0 16px;font-size:14px">${esc(t('acctP'))}</p>
-  <form id="acctForm" style="display:grid;gap:12px"><div class="fld"><label for="an">${esc(t('fullName'))}</label><input id="an" required maxlength="60" value="${esc(u?.name || '')}"></div>
-  <div class="fld"><label for="ap">${esc(t('phone'))}</label><input id="ap" type="tel" inputmode="tel" required placeholder="01XXXXXXXXX" value="${esc(u?.phone || '')}"></div>
-  <div class="fld"><label for="aa">${esc(t('address'))}</label><textarea id="aa" maxlength="300">${esc(u?.address || '')}</textarea></div>
-  <button class="btn b-pri">${esc(t('acctSave'))}</button><button type="button" class="btn b-line" data-act="track">${ic('box')}${esc(t('ordH'))}</button>${u ? `<button type="button" class="rm" id="acctDel">${esc(t('acctDel'))}</button>` : ''}</form>`;
-  $('#acctForm').addEventListener('submit', e => { e.preventDefault(); if (!phoneOk($('#ap').value)) { toast(t('phoneErr')); return; } store.set('user', { ...(store.get('user', {}) || {}), name: $('#an').value.trim(), phone: $('#ap').value.replace(/[\s-]/g, ''), address: $('#aa').value.trim() }); toast(t('acctOk')); renderAcct(); });
-  const d = $('#acctDel'); if (d) d.onclick = () => { store.set('user', null); renderAcct(); };
+/* ---------- Soniaz Club: Google sign-in ---------- */
+const GSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const CLUB = {
+  en: { k: 'SONIAZ CLUB · FREE', h: 'Sign in, shop smarter', p: 'Join free with your Google account and get these member perks.', perks: [['bag', 'One-tap checkout', 'Your name and delivery details fill in by themselves.'], ['heart', 'Saves and orders in one place', 'Your wishlist and order history, always ready.'], ['sparkle', 'Picks made for your pet', 'Product suggestions based on what you browse.'], ['shield', 'Member badge on every order', 'Your WhatsApp orders are marked Soniaz Club so our team recognises you.']],
+    g: 'Continue with Google', gSoon: 'Google sign-in is being switched on. Use your phone number for now.', or: 'or', phoneJoin: 'Join with phone number', fine: 'We only use your name, email and photo. Your details stay on this device.', welcome: n => `Welcome to Soniaz Club, ${n}!`, out: 'Sign out', saved: 'Delivery details', orders: 'My orders', wish: 'Saved items', member: 'Soniaz Club member', name: 'Full name', phone: 'Phone number', addr: 'Full address', save: 'Save details', ok: 'Details saved', signedOut: 'Signed out', recH: n => `Picked for you, ${n}`, recCta: 'Sign in to get picks made for your pet', join: 'Sign in' },
+  bn: { k: 'সোনিয়াজ ক্লাব · ফ্রি', h: 'সাইন ইন করুন, সহজে কিনুন', p: 'গুগল অ্যাকাউন্ট দিয়ে ফ্রিতে যোগ দিন, পাবেন এই সুবিধাগুলো।', perks: [['bag', 'এক চাপে চেকআউট', 'নাম আর ডেলিভারির তথ্য নিজে থেকেই পূরণ হবে।'], ['heart', 'সেভ আর অর্ডার এক জায়গায়', 'আপনার উইশলিস্ট আর অর্ডারের তালিকা সবসময় হাতের কাছে।'], ['sparkle', 'আপনার পোষার জন্য বাছাই', 'যা দেখছেন তার ভিত্তিতে প্রোডাক্ট সাজেশন।'], ['shield', 'প্রতিটি অর্ডারে মেম্বার ব্যাজ', 'আপনার WhatsApp অর্ডারে সোনিয়াজ ক্লাব লেখা থাকবে, আমাদের টিম আপনাকে চিনে নেবে।']],
+    g: 'গুগল দিয়ে চালিয়ে যান', gSoon: 'গুগল সাইন-ইন চালু হচ্ছে। আপাতত ফোন নম্বর দিয়ে যোগ দিন।', or: 'অথবা', phoneJoin: 'ফোন নম্বর দিয়ে যোগ দিন', fine: 'আমরা শুধু আপনার নাম, ইমেইল আর ছবি ব্যবহার করি। তথ্য এই ডিভাইসেই থাকে।', welcome: n => `সোনিয়াজ ক্লাবে স্বাগতম, ${n}!`, out: 'সাইন আউট', saved: 'ডেলিভারির তথ্য', orders: 'আমার অর্ডার', wish: 'সেভ করা পণ্য', member: 'সোনিয়াজ ক্লাব মেম্বার', name: 'পুরো নাম', phone: 'ফোন নম্বর', addr: 'পুরো ঠিকানা', save: 'তথ্য সেভ করুন', ok: 'তথ্য সেভ হয়েছে', signedOut: 'সাইন আউট হয়েছে', recH: n => `${n}, আপনার জন্য বাছাই`, recCta: 'সাইন ইন করে আপনার পোষার জন্য বাছাই পান', join: 'সাইন ইন' }
+};
+const C = k => CLUB[lang][k];
+const member = () => { const u = store.get('user', null); return u && u.club ? u : null; };
+const firstName = u => String(u.name || '').trim().split(/\s+/)[0] || '';
+function renderSignBtn() {
+  const u = member(), b = $('#signBtn'); if (!b) return;
+  b.classList.toggle('in', !!u);
+  $('#signAv').innerHTML = u ? (u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<b style="color:#D6246E">${esc((u.name || '?')[0].toUpperCase())}</b>`) : GSVG.replace('<svg', '<svg class="gl"');
+  $('#signTxt').textContent = u ? firstName(u) : C('join');
+  b.setAttribute('aria-label', u ? C('member') : C('join'));
 }
+function decodeJwt(t) { try { const p = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(atob(p).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''))); } catch (e) { return null; } }
+function onGoogle(resp) {
+  const p = decodeJwt(resp && resp.credential); if (!p || !p.email) return;
+  const u = { ...(store.get('user', {}) || {}), club: true, via: 'google', name: p.name || p.given_name || '', email: p.email, picture: p.picture || '', since: Date.now() };
+  store.set('user', u); renderSignBtn(); renderRecent(); toast(C('welcome')(firstName(u))); renderSign();
+}
+let gReady = false;
+function initGoogle() {
+  if (gReady || !GOOGLE_CLIENT_ID || !(window.google && google.accounts && google.accounts.id)) return gReady;
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, context: 'signin', ux_mode: 'popup' });
+  gReady = true;
+  if (!member()) setTimeout(() => { if (!member()) try { google.accounts.id.prompt(); } catch (e) {} }, 8000);
+  return true;
+}
+function renderSign() {
+  const u = member(), box = $('#signBody');
+  if (u) {
+    box.innerHTML = `<div class="club"><div class="me">${u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<span class="ini">${esc((u.name || '?')[0].toUpperCase())}</span>`}<div style="min-width:0"><b>${esc(u.name || '')}</b><small>${esc(u.email || u.phone || '')}</small><span class="badge-club">${ic('star')}${esc(C('member'))}</span></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px"><button class="btn b-line" data-act="track">${ic('box')}${esc(C('orders'))}</button><button class="btn b-line" data-act="wish">${ic('heart')}${esc(C('wish'))}</button></div>
+    <form id="acctForm" style="display:grid;gap:12px"><h4 style="margin:0">${esc(C('saved'))}</h4>
+      <div class="fld"><label for="an">${esc(C('name'))}</label><input id="an" required maxlength="60" value="${esc(u.name || '')}" autocomplete="name"></div>
+      <div class="fld"><label for="ap">${esc(C('phone'))}</label><input id="ap" type="tel" inputmode="tel" placeholder="01XXXXXXXXX" value="${esc(u.phone || '')}" autocomplete="tel"></div>
+      <div class="fld"><label for="aa">${esc(C('addr'))}</label><textarea id="aa" maxlength="300" autocomplete="street-address">${esc(u.address || '')}</textarea></div>
+      <button class="btn b-pri">${esc(C('save'))}</button><button type="button" class="rm" id="signOut">${esc(C('out'))}</button></form></div>`;
+    $('#acctForm').addEventListener('submit', e => { e.preventDefault(); const ph = $('#ap').value.replace(/[\s-]/g, ''); if (ph && !phoneOk(ph)) { toast(t('phoneErr')); return; } store.set('user', { ...member(), name: $('#an').value.trim(), phone: ph, address: $('#aa').value.trim() }); renderSignBtn(); toast(C('ok')); });
+    $('#signOut').onclick = () => { store.set('user', null); try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) {} renderSignBtn(); renderRecent(); renderSign(); toast(C('signedOut')); };
+    return;
+  }
+  box.innerHTML = `<div class="club"><div class="club-hero"><small>${esc(C('k'))}</small><h3>${esc(C('h'))}</h3><p>${esc(C('p'))}</p></div>
+    <ul class="perks">${C('perks').map(([i, b, d]) => `<li><span class="pi">${ic(i)}</span><div><b>${esc(b)}</b><span>${esc(d)}</span></div></li>`).join('')}</ul>
+    <div class="gwrap"><div id="gBtn"></div><div class="or">${esc(C('or'))}</div>
+    <form id="phoneJoin" style="display:grid;gap:10px"><div class="row2"><div class="fld"><label for="jn">${esc(C('name'))}</label><input id="jn" required maxlength="60" autocomplete="name"></div><div class="fld"><label for="jp">${esc(C('phone'))}</label><input id="jp" type="tel" inputmode="tel" required placeholder="01XXXXXXXXX" autocomplete="tel"></div></div><button class="btn b-dark">${esc(C('phoneJoin'))}</button></form></div>
+    <p class="fine">${esc(C('fine'))}</p></div>`;
+  const gb = $('#gBtn');
+  if (initGoogle()) { google.accounts.id.renderButton(gb, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', width: Math.min(360, gb.clientWidth || 320), locale: lang === 'bn' ? 'bn' : 'en' }); }
+  else { gb.innerHTML = `<button type="button" class="gfake" id="gFake" style="width:100%">${GSVG}${esc(C('g'))}</button>`; $('#gFake').onclick = () => { if (initGoogle()) renderSign(); else toast(C('gSoon')); }; }
+  $('#phoneJoin').addEventListener('submit', e => { e.preventDefault(); const ph = $('#jp').value.replace(/[\s-]/g, ''); if (!phoneOk(ph)) { toast(t('phoneErr')); $('#jp').focus(); return; } const u = { ...(store.get('user', {}) || {}), club: true, via: 'phone', name: $('#jn').value.trim(), phone: ph, since: Date.now() }; store.set('user', u); renderSignBtn(); renderRecent(); toast(C('welcome')(firstName(u))); renderSign(); });
+}
+function renderAcct() { renderSign(); }
 function renderTrack() {
   const o = store.get('orders', []), stage = at => { const h = (Date.now() - at) / 36e5; return h < 1 ? 1 : h < 24 ? 2 : h < 72 ? 3 : 4; };
   $('#trackBody').innerHTML = `<h3 style="margin:0 0 16px;font-size:22px">${esc(t('ordH'))}</h3>` + (o.length ? o.map(x => { const s = stage(x.at); return `<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(x.id)}</b><b>${money(x.total)}</b></div><small style="color:var(--mute)">${esc(new Date(x.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }))} · ${bn(x.n)} ${esc(t('items'))}</small><div class="tl">${[1, 2, 3, 4].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div><div class="tlab">${t('st').map(l => `<span>${esc(l)}</span>`).join('')}</div><a class="link" target="_blank" rel="noopener" href="${esc(waLink('Hi Soniaz! Can you update me on order ' + x.id + '?'))}">${esc(t('ordAsk'))}${ic('right')}</a></div>`; }).join('') + `<p style="color:var(--mute);font-size:13px">${esc(t('ordNote'))}</p>` : `<div class="empty">${ic('box')}<p>${esc(t('ordNone'))}</p></div>`);
@@ -459,7 +518,7 @@ document.addEventListener('click', e => {
 function act(a, el) {
   if (a === 'cart') { renderCart(); openOv('cartOv'); }
   else if (a === 'wish') { renderWish(); openOv('wishOv'); }
-  else if (a === 'acct') { renderAcct(); openOv('acctOv'); }
+  else if (a === 'acct' || a === 'signin') { renderSign(); openOv('signOv'); }
   else if (a === 'track') { renderTrack(); openOv('trackOv'); }
   else if (a === 'menu' || a === 'cats') { renderMenu(); openOv('menuOv'); }
   else if (a === 'filters') { $('#mFilters').innerHTML = filtersHTML('m'); $('#showRes').textContent = t('show')(results().length); openOv('filtOv'); }
@@ -527,11 +586,78 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
 function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([data-loaded])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.dataset.src && (el.src = el.dataset.src, el.dataset.loaded = 1))); }
 
+/* ---------- hero water: transparent ripples that follow the mouse / finger ---------- */
+(() => {
+  const cv = $('#water'), hero = $('#hero');
+  if (!cv || !hero || reduce) return;
+  const ctx = cv.getContext('2d', { alpha: true }); if (!ctx) return;
+  const CELL = 4; let W = 0, H = 0, a = null, b = null, img = null, run = false, raf = 0, last = null, lastT = 0, idle = 0;
+  function size() {
+    const r = hero.getBoundingClientRect();
+    W = Math.max(40, Math.ceil(r.width / CELL)); H = Math.max(40, Math.ceil(r.height / CELL));
+    cv.width = W; cv.height = H; a = new Float32Array(W * H); b = new Float32Array(W * H); img = ctx.createImageData(W, H);
+  }
+  function drop(x, y, rad, str) {
+    const cx = x / CELL | 0, cy = y / CELL | 0, R = rad;
+    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
+      const px = cx + i, py = cy + j; if (px < 1 || py < 1 || px >= W - 1 || py >= H - 1) continue;
+      const d = Math.sqrt(i * i + j * j); if (d > R) continue;
+      a[py * W + px] += str * (Math.cos(d / R * Math.PI) + 1) * .5;
+    }
+    idle = 0; if (!run) start();
+  }
+  function trail(x, y) {
+    const now = performance.now();
+    if (last && now - lastT < 120) {
+      const dx = x - last[0], dy = y - last[1], dist = Math.hypot(dx, dy), steps = Math.min(12, Math.ceil(dist / (CELL * 3)));
+      const sp = Math.min(1.6, dist / 40 + .4);
+      for (let k = 1; k <= steps; k++) drop(last[0] + dx * k / steps, last[1] + dy * k / steps, 3, 2.2 * sp);
+    } else drop(x, y, 4, 3);
+    last = [x, y]; lastT = now;
+  }
+  function step() {
+    const damp = .975;
+    for (let y = 1; y < H - 1; y++) { let i = y * W + 1; for (let x = 1; x < W - 1; x++, i++) b[i] = ((a[i - 1] + a[i + 1] + a[i - W] + a[i + W]) * .5 - b[i]) * damp; }
+    const t = a; a = b; b = t;
+    const d = img.data; let energy = 0;
+    for (let y = 1; y < H - 1; y++) {
+      let i = y * W + 1;
+      for (let x = 1; x < W - 1; x++, i++) {
+        const sx = a[i - 1] - a[i + 1], sy = a[i - W] - a[i + W], sh = (sx + sy) * 9, o = i * 4;
+        energy += a[i] < 0 ? -a[i] : a[i];
+        if (sh > 0) { d[o] = 255; d[o + 1] = 214 - Math.min(60, sh); d[o + 2] = 236; d[o + 3] = Math.min(125, sh * 3.6); }
+        else { d[o] = 40; d[o + 1] = 6; d[o + 2] = 46; d[o + 3] = Math.min(55, -sh * 1.6); }
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return energy;
+  }
+  function loop() {
+    const e = step(); idle++;
+    if (Math.random() < .012) drop(Math.random() * W * CELL, (.25 + Math.random() * .7) * H * CELL, 3, 1.4);
+    if (e < .5 && idle > 240) { run = false; ctx.clearRect(0, 0, W, H); return; }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() { if (run || document.hidden || !vis) return; run = true; raf = requestAnimationFrame(loop); }
+  const pos = (cx, cy) => { const r = hero.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
+  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') trail(...pos(e.clientX, e.clientY)); }, { passive: true });
+  hero.addEventListener('pointerdown', e => { const [x, y] = pos(e.clientX, e.clientY); drop(x, y, 6, 6); }, { passive: true });
+  hero.addEventListener('touchmove', e => { for (const t of e.touches) trail(...pos(t.clientX, t.clientY)); }, { passive: true });
+  hero.addEventListener('touchend', () => { last = null; }, { passive: true });
+  let vis = true;
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); else { run = false; cancelAnimationFrame(raf); } }).observe(hero);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; cancelAnimationFrame(raf); } else start(); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 200); }, { passive: true });
+  size();
+  // gentle welcome ripples so visitors notice the water
+  setTimeout(() => { const r = hero.getBoundingClientRect(); [[.3, .55], [.7, .4], [.5, .75]].forEach(([fx, fy], k) => setTimeout(() => drop(r.width * fx, r.height * fy, 6, 5), k * 500)); }, 1400);
+})();
+
 /* ---------- boot ---------- */
 function renderAll() {
   applyLang(); renderHelp(); renderBranch();
   if (P.length) { renderNav(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
-  updateBadges(); observe();
+  updateBadges(); renderSignBtn(); observe();
 }
 $('#yr').textContent = new Date().getFullYear();
 $('#grid').innerHTML = Array.from({ length: 8 }, () => '<div class="sk"></div>').join('');

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <script>try{var t=localStorage.getItem('sz_theme');if(t)document.documentElement.dataset.theme=t;var l=JSON.parse(localStorage.getItem('sz_lang')||'"en"');if(l==='bn')document.documentElement.lang='bn'}catch(e){}</script>
 </head>
 <body>
@@ -62,12 +62,11 @@
       <a href="#top" class="on" data-i="bHome">Home</a><a href="#shop" data-i="nShop">Shop</a><a href="#branches" data-i="nBr">Branches</a><a href="#wholesale" data-i="nWs">Wholesale</a><a href="#help" data-i="nHelp">Help</a>
     </nav>
     <div class="acts">
-      <button class="ib" data-act="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+      <button class="ib d-only" data-act="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
       <button class="ib lang" id="langBtn" aria-label="Switch language">বাংলা</button>
-      <button class="ib d-only" data-act="acct" aria-label="My account"><svg><use href="#i-user"/></svg></button>
       <button class="ib d-only" data-act="wish" aria-label="Wishlist"><svg><use href="#i-heart"/></svg><span class="cnt wishN" data-n="0"></span></button>
-      <button class="ib m-only mcart" data-act="cart" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="cnt cartN" data-n="0"></span></button>
-      <button class="cart-pill" data-act="cart" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="cartT">৳0</span><span class="cnt cartN" data-n="0"></span></button>
+      <button class="ib mcart" data-act="cart" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="cnt cartN" data-n="0"></span></button>
+      <button class="signin" id="signBtn" data-act="signin" aria-label="Sign in"><span class="sg-av" id="signAv"><svg class="gl" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span><span class="sgt" id="signTxt" data-i="signIn">Sign in</span><i class="sg-dot"></i></button>
     </div>
   </div>
   <div class="prog" id="prog"></div>
@@ -102,6 +101,7 @@
       <g class="cf-wR" stroke-width="2"><path d="M378 352 L480 336"/><path d="M378 364 L484 372"/><path d="M374 376 L472 404"/></g>
     </g>
   </svg>
+  <canvas class="water" id="water" aria-hidden="true"></canvas>
   <svg class="wline" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#FF4F9A" stop-opacity="0"/><stop offset=".35" stop-color="#FF7AB6"/><stop offset=".7" stop-color="#B57CFF"/><stop offset="1" stop-color="#FF4F9A" stop-opacity=".2"/></linearGradient></defs>
     <path class="w1" d="M0 230 C 260 260, 420 120, 720 170 S 1180 260, 1440 60" fill="none" stroke="url(#wl)" stroke-width="2.2"/>
@@ -200,7 +200,7 @@
 
 <section class="sec" id="recent" style="padding-top:0" hidden><div class="wrap">
   <div class="sec-h"><div><div class="eyebrow" data-i="recE">Pick up where you left off</div><h2 class="h2" data-i="recH">Recently viewed</h2></div></div>
-  <div class="strip" id="recStrip"></div>
+  <div id="recCta"></div><div class="strip" id="recStrip"></div>
 </div></section>
 
 <section class="sec" id="wholesale" style="padding-top:0"><div class="wrap">
@@ -320,10 +320,13 @@
 
 <div class="ov" id="trackOv"><div class="sheet sm" role="dialog" aria-label="My orders"><div class="grab"></div><button class="ib xb" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button><div class="sbody" style="padding:clamp(20px,3vw,30px)" id="trackBody"></div></div></div>
 
+<div class="ov" id="signOv"><div class="sheet sm" role="dialog" aria-label="Sign in"><div class="grab"></div><button class="ib xb" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button><div class="sbody" id="signBody"></div></div></div>
+
 <div class="toast" id="toast" role="status"><svg><use href="#i-check"/></svg><span id="toastT"></span></div>
 
 <!-- Product data is shared with the main shop (free, no server needed), so prices, stock and photos stay in sync -->
 <script src="https://meownest-website.pages.dev/data/shop.js" defer></script>
-<script src="app.js?v=9" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="app.js?v=11" defer></script>
 </body>
 </html>
