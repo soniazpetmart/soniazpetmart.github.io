@@ -93,7 +93,7 @@ function applyLang() {
   document.documentElement.lang = lang;
   $$('[data-i]').forEach(el => { const k = el.dataset.i; if (!(k in EN)) EN[k] = el.textContent; el.textContent = lang === 'bn' && BN[k] ? BN[k] : EN[k]; });
   $$('[data-ph]').forEach(el => { const k = 'ph_' + el.dataset.ph; if (!(k in EN)) EN[k] = el.placeholder; el.placeholder = lang === 'bn' && BN[el.dataset.ph] ? BN[el.dataset.ph] : EN[k]; });
-  $('#langBtn').textContent = t('lang');
+  $('#langBtn').innerHTML = `<svg><use href="#i-globe"/></svg><span class="lf">${lang === 'bn' ? 'English' : 'বাংলা'}</span><span class="ls">${lang === 'bn' ? 'EN' : 'বাং'}</span>`;
 }
 
 /* ---------- data ---------- */
@@ -430,7 +430,12 @@ function onGoogle(resp) {
   const u = { ...(store.get('user', {}) || {}), club: true, via: 'google', name: p.name || p.given_name || '', email: p.email, picture: p.picture || '', since: Date.now() };
   store.set('user', u); renderSignBtn(); renderRecent(); toast(C('welcome')(firstName(u))); renderSign();
 }
-let gReady = false;
+let gReady = false, gLoading = null;
+function loadGsi() {
+  if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+  if (!GOOGLE_CLIENT_ID) return Promise.reject();
+  return gLoading || (gLoading = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }));
+}
 function initGoogle() {
   if (gReady || !GOOGLE_CLIENT_ID || !(window.google && google.accounts && google.accounts.id)) return gReady;
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, auto_select: false, cancel_on_tap_outside: true, context: 'signin', ux_mode: 'popup' });
@@ -458,7 +463,8 @@ function renderSign() {
     <form id="phoneJoin" style="display:grid;gap:10px"><div class="row2"><div class="fld"><label for="jn">${esc(C('name'))}</label><input id="jn" required maxlength="60" autocomplete="name"></div><div class="fld"><label for="jp">${esc(C('phone'))}</label><input id="jp" type="tel" inputmode="tel" required placeholder="01XXXXXXXXX" autocomplete="tel"></div></div><button class="btn b-dark">${esc(C('phoneJoin'))}</button></form></div>
     <p class="fine">${esc(C('fine'))}</p></div>`;
   const gb = $('#gBtn');
-  if (initGoogle()) { google.accounts.id.renderButton(gb, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', width: Math.min(360, gb.clientWidth || 320), locale: lang === 'bn' ? 'bn' : 'en' }); }
+  if (!gReady && GOOGLE_CLIENT_ID) { gb.innerHTML = `<button type="button" class="gfake" style="width:100%">${GSVG}${esc(C('g'))}</button>`; loadGsi().then(() => { if (initGoogle() && $('#signOv').classList.contains('open') && !member()) renderSign(); }).catch(() => {}); }
+  else if (initGoogle()) { google.accounts.id.renderButton(gb, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'left', width: Math.min(360, gb.clientWidth || 320), locale: lang === 'bn' ? 'bn' : 'en' }); }
   else { gb.innerHTML = `<button type="button" class="gfake" id="gFake" style="width:100%">${GSVG}${esc(C('g'))}</button>`; $('#gFake').onclick = () => { if (initGoogle()) renderSign(); else toast(C('gSoon')); }; }
   $('#phoneJoin').addEventListener('submit', e => { e.preventDefault(); const ph = $('#jp').value.replace(/[\s-]/g, ''); if (!phoneOk(ph)) { toast(t('phoneErr')); $('#jp').focus(); return; } const u = { ...(store.get('user', {}) || {}), club: true, via: 'phone', name: $('#jn').value.trim(), phone: ph, since: Date.now() }; store.set('user', u); renderSignBtn(); renderRecent(); toast(C('welcome')(firstName(u))); renderSign(); });
 }
@@ -470,9 +476,9 @@ function renderTrack() {
 
 /* ---------- overlays ---------- */
 let lastF;
-function openOv(id) { lastF = document.activeElement; $$('.ov.open').forEach(o => o.id !== id && o.classList.remove('open')); $('#' + id).classList.add('open'); document.body.style.overflow = 'hidden'; }
+function openOv(id) { if (id === 'menuOv') $('#menuBtn')?.classList.add('x'); lastF = document.activeElement; $$('.ov.open').forEach(o => o.id !== id && o.classList.remove('open')); $('#' + id).classList.add('open'); document.body.style.overflow = 'hidden'; }
 function closeOv(id) {
-  const o = id ? $('#' + id) : $('.ov.open'); if (!o) return; o.classList.remove('open');
+  const o = id ? $('#' + id) : $('.ov.open'); if (!o) return; o.classList.remove('open'); if (o.id === 'menuOv') $('#menuBtn')?.classList.remove('x');
   if (!$('.ov.open')) document.body.style.overflow = '';
   if (o.id === 'prodOv') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} renderRecent(); }
   lastF && lastF.focus && lastF.focus({ preventScroll: true });
@@ -583,9 +589,9 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
   if (!en.isIntersecting) return; const el = en.target; io.unobserve(el);
   if (el.classList.contains('rv')) el.classList.add('in');
   if (el.classList.contains('count') && !reduce) { const to = +el.dataset.to || 0, t0 = performance.now(); const step = n => { const k = Math.min(1, (n - t0) / 1100); el.textContent = bn(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  if (el.id === 'mapF' || el.id === 'fbF') { el.src = el.dataset.src; el.dataset.loaded = 1; }
+  if (el.id === 'mapF') { el.src = el.dataset.src; el.dataset.loaded = 1; }
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
-function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([data-loaded])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.dataset.src && (el.src = el.dataset.src, el.dataset.loaded = 1))); }
+function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.dataset.src && (el.src = el.dataset.src, el.dataset.loaded = 1))); }
 
 /* ---------- hero water: a soft wake that follows the finger / mouse, like a fingertip drawn through water ---------- */
 (() => {
@@ -599,8 +605,8 @@ function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([
     const now = performance.now();
     if (last) {
       const dx = x - last.x, dy = y - last.y, d = Math.hypot(dx, dy);
-      if (d < 3) return;
-      const n = Math.min(8, Math.ceil(d / 14));
+      if (d < 2) return;
+      const n = Math.min(10, Math.ceil(d / 10));
       for (let k = 1; k <= n; k++) {
         const px = last.x + dx * k / n, py = last.y + dy * k / n;
         pts.push({ x: px, y: py, vx: dx / d, vy: dy / d, sp: Math.min(1, d / 60), t: now - (n - k) * 4 });
@@ -625,18 +631,18 @@ function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([
       const a = Math.min(1, (now - p.t) / LIFE), k = 1 - a, e = k * k;
       // spreading wake lines (V shape) behind the finger
       const nx = -p.vy, ny = p.vx, off = 3 + a * 26 * (.4 + p.sp);
-      ctx.strokeStyle = `rgba(255,190,225,${.15 * e})`; ctx.lineWidth = 1.2;
+      ctx.strokeStyle = `rgba(255,190,225,${.24 * e})`; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(q.x + nx * off, q.y + ny * off); ctx.lineTo(p.x + nx * off, p.y + ny * off); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(q.x - nx * off, q.y - ny * off); ctx.lineTo(p.x - nx * off, p.y - ny * off); ctx.stroke();
       // soft glassy core of the stream
-      ctx.strokeStyle = `rgba(255,140,200,${.10 * e})`; ctx.lineWidth = 16 * k + 4;
+      ctx.strokeStyle = `rgba(255,120,190,${.16 * e})`; ctx.lineWidth = 20 * k + 6;
       ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-      ctx.strokeStyle = `rgba(255,236,246,${.32 * e})`; ctx.lineWidth = 2.2 * k + .6;
+      ctx.strokeStyle = `rgba(255,236,246,${.6 * e})`; ctx.lineWidth = 3 * k + .8;
       ctx.beginPath(); ctx.moveTo(q.x - nx * 2, q.y - ny * 2); ctx.lineTo(p.x - nx * 2, p.y - ny * 2); ctx.stroke();
     }
     for (const r of rings) {
       const a = (now - r.t) / 1600, e = (1 - a) * (1 - a);
-      ctx.strokeStyle = `rgba(255,200,230,${.16 * e})`; ctx.lineWidth = 1.4;
+      ctx.strokeStyle = `rgba(255,200,230,${.3 * e})`; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(r.x, r.y, 6 + a * 60, 0, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = `rgba(200,150,255,${.08 * e})`;
       ctx.beginPath(); ctx.arc(r.x, r.y, 4 + a * 34, 0, Math.PI * 2); ctx.stroke();
@@ -649,7 +655,7 @@ function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([
   hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') add(...pos(e.clientX, e.clientY)); }, { passive: true });
   hero.addEventListener('pointerleave', () => { last = null; }, { passive: true });
   hero.addEventListener('touchstart', e => { const t = e.touches[0]; const [x, y] = pos(t.clientX, t.clientY); last = { x, y }; ring(x, y); }, { passive: true });
-  hero.addEventListener('touchmove', e => { const t = e.touches[0]; add(...pos(t.clientX, t.clientY)); }, { passive: true });
+  hero.addEventListener('touchmove', e => { const t = e.touches[0]; if (!last) { const [x, y] = pos(t.clientX, t.clientY); last = { x, y }; return; } add(...pos(t.clientX, t.clientY)); }, { passive: true });
   hero.addEventListener('touchend', () => { last = null; }, { passive: true });
   hero.addEventListener('click', e => { const [x, y] = pos(e.clientX, e.clientY); ring(x, y); });
   new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { run = false; cancelAnimationFrame(raf); } else if (pts.length || rings.length) start(); }).observe(hero);
@@ -668,6 +674,16 @@ function renderAll() {
 }
 $('#yr').textContent = new Date().getFullYear();
 $('#grid').innerHTML = Array.from({ length: 8 }, () => '<div class="sk"></div>').join('');
+function lateLoad() {
+  const f = $('#fbF'); if (f && !f.dataset.loaded) { f.src = f.dataset.src; f.dataset.loaded = 1; }
+  if (!member()) setTimeout(() => loadGsi().then(initGoogle).catch(() => {}), 4000);
+}
+addEventListener('load', () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(lateLoad, { timeout: 2000 }) : lateLoad(), 800));
+// pause hero / marquee animations when they are off screen
+if ('IntersectionObserver' in window) {
+  const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
+  ['#hero', '.logos .marq'].forEach(s2 => { const el = $(s2); if (el) po.observe(el); });
+}
 function boot() {
   const ok = loadData(); renderAll();
   if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div>`; $('#moreBox').style.display = 'none'; return; }
