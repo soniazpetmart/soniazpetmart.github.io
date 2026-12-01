@@ -619,7 +619,12 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .signin{position:relative;display:flex;align-items:center;gap:9px;margin-left:6px;height:46px;padding:0 16px 0 5px;border-radius:99px;color:#fff;font-weight:700;font-size:14px;border:1px solid transparent;background-image:linear-gradient(#0C0510,#0C0510),linear-gradient(120deg,#FF4F9A,#A879FF,#FF4F9A);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 0 22px -6px rgba(255,79,154,.7);transition:box-shadow .3s,transform .2s}
 .signin:hover{box-shadow:0 0 32px -4px rgba(255,79,154,.95)}
 .signin:active{transform:scale(.97)}
-.sg-av{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none}
+.sg-av{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;flex:none;color:#FFD9EA;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.22),rgba(255,79,154,.16) 60%,rgba(168,121,255,.14));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 14px -2px rgba(255,79,154,.55);backdrop-filter:blur(6px);animation:avGlow 3.2s ease-in-out infinite}
+@keyframes avGlow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 22px 0 rgba(255,79,154,.75)}}
+.sg-av .pp{width:22px;height:22px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.signin:hover .sg-av .pp{transform:translateY(-1px) scale(1.08)}
+.sg-av .ini2{color:#fff;font-size:16px}
+.signin.in .sg-av{animation:none}
 .sg-av .gl{width:20px;height:20px}
 .sg-av img{width:100%;height:100%;object-fit:cover}
 .sg-dot{position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#FF4F9A;box-shadow:0 0 0 0 rgba(255,79,154,.7);animation:livep2 1.8s infinite}

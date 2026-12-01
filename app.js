@@ -407,6 +407,7 @@ function placeOrder(e) {
 /* ---------- account / orders ---------- */
 /* ---------- Soniaz Club: Google sign-in ---------- */
 const GSVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const PERSON = '<svg class="pp" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6" fill="rgba(255,255,255,.14)" stroke="currentColor" stroke-width="1.6"/><path d="M4.8 19.6c.9-3.3 3.8-5.3 7.2-5.3s6.3 2 7.2 5.3" fill="rgba(255,255,255,.1)" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const CLUB = {
   en: { k: 'SONIAZ CLUB · FREE', h: 'Sign in, shop smarter', p: 'Join free with your Google account and get these member perks.', perks: [['bag', 'One-tap checkout', 'Your name and delivery details fill in by themselves.'], ['heart', 'Saves and orders in one place', 'Your wishlist and order history, always ready.'], ['sparkle', 'Picks made for your pet', 'Product suggestions based on what you browse.'], ['shield', 'Member badge on every order', 'Your WhatsApp orders are marked Soniaz Club so our team recognises you.']],
     g: 'Continue with Google', gSoon: 'Google sign-in is being switched on. Use your phone number for now.', or: 'or', phoneJoin: 'Join with phone number', fine: 'We only use your name, email and photo. Your details stay on this device.', welcome: n => `Welcome to Soniaz Club, ${n}!`, out: 'Sign out', saved: 'Delivery details', orders: 'My orders', wish: 'Saved items', member: 'Soniaz Club member', name: 'Full name', phone: 'Phone number', addr: 'Full address', save: 'Save details', ok: 'Details saved', signedOut: 'Signed out', recH: n => `Picked for you, ${n}`, recCta: 'Sign in to get picks made for your pet', join: 'Sign in' },
@@ -419,7 +420,7 @@ const firstName = u => String(u.name || '').trim().split(/\s+/)[0] || '';
 function renderSignBtn() {
   const u = member(), b = $('#signBtn'); if (!b) return;
   b.classList.toggle('in', !!u);
-  $('#signAv').innerHTML = u ? (u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<b style="color:#D6246E">${esc((u.name || '?')[0].toUpperCase())}</b>`) : GSVG.replace('<svg', '<svg class="gl"');
+  $('#signAv').innerHTML = u ? (u.picture ? `<img src="${esc(u.picture)}" alt="" referrerpolicy="no-referrer">` : `<b class="ini2">${esc((u.name || '?')[0].toUpperCase())}</b>`) : PERSON;
   $('#signTxt').textContent = u ? firstName(u) : C('join');
   b.setAttribute('aria-label', u ? C('member') : C('join'));
 }
@@ -586,71 +587,77 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
 function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([data-loaded])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.dataset.src && (el.src = el.dataset.src, el.dataset.loaded = 1))); }
 
-/* ---------- hero water: transparent ripples that follow the mouse / finger ---------- */
+/* ---------- hero water: a soft wake that follows the finger / mouse, like a fingertip drawn through water ---------- */
 (() => {
   const cv = $('#water'), hero = $('#hero');
   if (!cv || !hero || reduce) return;
-  const ctx = cv.getContext('2d', { alpha: true }); if (!ctx) return;
-  const CELL = 4; let W = 0, H = 0, a = null, b = null, img = null, run = false, raf = 0, last = null, lastT = 0, idle = 0;
-  function size() {
-    const r = hero.getBoundingClientRect();
-    W = Math.max(40, Math.ceil(r.width / CELL)); H = Math.max(40, Math.ceil(r.height / CELL));
-    cv.width = W; cv.height = H; a = new Float32Array(W * H); b = new Float32Array(W * H); img = ctx.createImageData(W, H);
-  }
-  function drop(x, y, rad, str) {
-    const cx = x / CELL | 0, cy = y / CELL | 0, R = rad;
-    for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) {
-      const px = cx + i, py = cy + j; if (px < 1 || py < 1 || px >= W - 1 || py >= H - 1) continue;
-      const d = Math.sqrt(i * i + j * j); if (d > R) continue;
-      a[py * W + px] += str * (Math.cos(d / R * Math.PI) + 1) * .5;
-    }
-    idle = 0; if (!run) start();
-  }
-  function trail(x, y) {
+  const ctx = cv.getContext('2d'); if (!ctx) return;
+  const LIFE = 1800, pts = [], rings = [];
+  let W = 0, H = 0, dpr = 1, run = false, raf = 0, vis = true, last = null;
+  function size() { const r = hero.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  function add(x, y) {
     const now = performance.now();
-    if (last && now - lastT < 120) {
-      const dx = x - last[0], dy = y - last[1], dist = Math.hypot(dx, dy), steps = Math.min(12, Math.ceil(dist / (CELL * 3)));
-      const sp = Math.min(1.6, dist / 40 + .4);
-      for (let k = 1; k <= steps; k++) drop(last[0] + dx * k / steps, last[1] + dy * k / steps, 3, 2.2 * sp);
-    } else drop(x, y, 4, 3);
-    last = [x, y]; lastT = now;
-  }
-  function step() {
-    const damp = .975;
-    for (let y = 1; y < H - 1; y++) { let i = y * W + 1; for (let x = 1; x < W - 1; x++, i++) b[i] = ((a[i - 1] + a[i + 1] + a[i - W] + a[i + W]) * .5 - b[i]) * damp; }
-    const t = a; a = b; b = t;
-    const d = img.data; let energy = 0;
-    for (let y = 1; y < H - 1; y++) {
-      let i = y * W + 1;
-      for (let x = 1; x < W - 1; x++, i++) {
-        const sx = a[i - 1] - a[i + 1], sy = a[i - W] - a[i + W], sh = (sx + sy) * 9, o = i * 4;
-        energy += a[i] < 0 ? -a[i] : a[i];
-        if (sh > 0) { d[o] = 255; d[o + 1] = 214 - Math.min(60, sh); d[o + 2] = 236; d[o + 3] = Math.min(125, sh * 3.6); }
-        else { d[o] = 40; d[o + 1] = 6; d[o + 2] = 46; d[o + 3] = Math.min(55, -sh * 1.6); }
+    if (last) {
+      const dx = x - last.x, dy = y - last.y, d = Math.hypot(dx, dy);
+      if (d < 3) return;
+      const n = Math.min(8, Math.ceil(d / 14));
+      for (let k = 1; k <= n; k++) {
+        const px = last.x + dx * k / n, py = last.y + dy * k / n;
+        pts.push({ x: px, y: py, vx: dx / d, vy: dy / d, sp: Math.min(1, d / 60), t: now - (n - k) * 4 });
       }
     }
-    ctx.putImageData(img, 0, 0);
-    return energy;
+    last = { x, y, t: now };
+    if (pts.length > 260) pts.splice(0, pts.length - 260);
+    if (!run) start();
   }
-  function loop() {
-    const e = step(); idle++;
-    if (Math.random() < .012) drop(Math.random() * W * CELL, (.25 + Math.random() * .7) * H * CELL, 3, 1.4);
-    if (e < .5 && idle > 240) { run = false; ctx.clearRect(0, 0, W, H); return; }
-    raf = requestAnimationFrame(loop);
+  function ring(x, y) { rings.push({ x, y, t: performance.now() }); if (!run) start(); }
+  function draw() {
+    const now = performance.now();
+    ctx.clearRect(0, 0, W, H);
+    while (pts.length && now - pts[0].t > LIFE) pts.shift();
+    for (let i = rings.length - 1; i >= 0; i--) if (now - rings[i].t > 1600) rings.splice(i, 1);
+    // flow: the trail keeps drifting a little in the direction it was drawn
+    for (const p of pts) { const a = (now - p.t) / LIFE; p.x += p.vx * .35 * (1 - a) * p.sp; p.y += p.vy * .35 * (1 - a) * p.sp; }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 1; i < pts.length; i++) {
+      const p = pts[i], q = pts[i - 1];
+      if (p.t - q.t > 80) continue;
+      const a = Math.min(1, (now - p.t) / LIFE), k = 1 - a, e = k * k;
+      // spreading wake lines (V shape) behind the finger
+      const nx = -p.vy, ny = p.vx, off = 3 + a * 26 * (.4 + p.sp);
+      ctx.strokeStyle = `rgba(255,190,225,${.15 * e})`; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(q.x + nx * off, q.y + ny * off); ctx.lineTo(p.x + nx * off, p.y + ny * off); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(q.x - nx * off, q.y - ny * off); ctx.lineTo(p.x - nx * off, p.y - ny * off); ctx.stroke();
+      // soft glassy core of the stream
+      ctx.strokeStyle = `rgba(255,140,200,${.10 * e})`; ctx.lineWidth = 16 * k + 4;
+      ctx.beginPath(); ctx.moveTo(q.x, q.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,236,246,${.32 * e})`; ctx.lineWidth = 2.2 * k + .6;
+      ctx.beginPath(); ctx.moveTo(q.x - nx * 2, q.y - ny * 2); ctx.lineTo(p.x - nx * 2, p.y - ny * 2); ctx.stroke();
+    }
+    for (const r of rings) {
+      const a = (now - r.t) / 1600, e = (1 - a) * (1 - a);
+      ctx.strokeStyle = `rgba(255,200,230,${.16 * e})`; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 6 + a * 60, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(200,150,255,${.08 * e})`;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 4 + a * 34, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (!pts.length && !rings.length) { run = false; ctx.clearRect(0, 0, W, H); return; }
+    raf = requestAnimationFrame(draw);
   }
-  function start() { if (run || document.hidden || !vis) return; run = true; raf = requestAnimationFrame(loop); }
+  function start() { if (run || document.hidden || !vis) return; run = true; raf = requestAnimationFrame(draw); }
   const pos = (cx, cy) => { const r = hero.getBoundingClientRect(); return [cx - r.left, cy - r.top]; };
-  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') trail(...pos(e.clientX, e.clientY)); }, { passive: true });
-  hero.addEventListener('pointerdown', e => { const [x, y] = pos(e.clientX, e.clientY); drop(x, y, 6, 6); }, { passive: true });
-  hero.addEventListener('touchmove', e => { for (const t of e.touches) trail(...pos(t.clientX, t.clientY)); }, { passive: true });
+  hero.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') add(...pos(e.clientX, e.clientY)); }, { passive: true });
+  hero.addEventListener('pointerleave', () => { last = null; }, { passive: true });
+  hero.addEventListener('touchstart', e => { const t = e.touches[0]; const [x, y] = pos(t.clientX, t.clientY); last = { x, y }; ring(x, y); }, { passive: true });
+  hero.addEventListener('touchmove', e => { const t = e.touches[0]; add(...pos(t.clientX, t.clientY)); }, { passive: true });
   hero.addEventListener('touchend', () => { last = null; }, { passive: true });
-  let vis = true;
-  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (vis) start(); else { run = false; cancelAnimationFrame(raf); } }).observe(hero);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; cancelAnimationFrame(raf); } else start(); });
+  hero.addEventListener('click', e => { const [x, y] = pos(e.clientX, e.clientY); ring(x, y); });
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; if (!vis) { run = false; cancelAnimationFrame(raf); } else if (pts.length || rings.length) start(); }).observe(hero);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { run = false; cancelAnimationFrame(raf); } });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 200); }, { passive: true });
   size();
-  // gentle welcome ripples so visitors notice the water
-  setTimeout(() => { const r = hero.getBoundingClientRect(); [[.3, .55], [.7, .4], [.5, .75]].forEach(([fx, fy], k) => setTimeout(() => drop(r.width * fx, r.height * fy, 6, 5), k * 500)); }, 1400);
+  // one gentle stroke on load so visitors notice the water
+  setTimeout(() => { if (last) return; const sx = W * .18, sy = H * .62; let k = 0; last = null; const iv = setInterval(() => { k++; add(sx + k * W * .016, sy - Math.sin(k / 9) * H * .09); if (k > 40) { clearInterval(iv); last = null; } }, 16); }, 1600);
 })();
 
 /* ---------- boot ---------- */
