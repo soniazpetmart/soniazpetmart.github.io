@@ -193,14 +193,14 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bc-go svg{width:16px;height:16px}
 .bc-go svg:last-child{margin-left:auto;transition:transform .3s}
 .bcard:hover .bc-go svg:last-child{transform:translateX(4px)}
-.fbcard{background:#fff;color:#1F1020;border-radius:20px;padding:12px;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.2);animation:upIn .9s 1.1s both;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.fbcard{background:#fff;color:#1F1020;border-radius:20px;padding:12px;box-shadow:0 30px 60px -24px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.2);animation:upIn .9s 1.1s both;display:flex;flex-direction:column;gap:8px;min-height:240px}
 .fb-h{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
 .fb-h a{color:#1877F2;text-decoration:none;min-height:32px;display:flex;align-items:center}
 .live{display:flex;align-items:center;gap:7px}
 .live i{width:8px;height:8px;border-radius:50%;background:#E0245E;box-shadow:0 0 0 0 rgba(224,36,94,.6);animation:livep 1.6s infinite}
 @keyframes livep{70%{box-shadow:0 0 0 8px rgba(224,36,94,0)}}
-.fb-frame{border-radius:12px;overflow:hidden;background:#F2F3F5;min-height:130px}
-.fb-frame iframe{display:block;width:100%;height:130px;border:0}
+.fb-frame{border-radius:12px;overflow:hidden;background:#F2F3F5;min-height:196px}
+.fb-frame iframe{display:block;width:100%;height:196px;border:0}
 @media(max-width:1100px){.hbottom{grid-template-columns:repeat(2,minmax(0,1fr))}.fbcard{grid-column:1/-1;max-width:380px;justify-self:center;width:100%}}
 @media(max-width:640px){.hbottom{grid-template-columns:1fr;gap:12px;margin-top:40px}.bcard{grid-template-columns:62px minmax(0,1fr);padding:14px}.bc-ico{width:62px;height:62px}.shopico{width:50px;height:50px}.rate-pill{margin-top:28px;font-size:12px}.hcta{display:grid;grid-template-columns:1fr 1fr}.hcta .btn{padding:0 12px}}
 :lang(bn) .h1x{line-height:1.3;letter-spacing:0}:lang(bn) .h1x .bline{line-height:1.15}
