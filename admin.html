@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Soniaz Admin</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Soniaz Admin — dark glass control room in the brand's plum + magenta */
+:root{--bg:#0C0510;--bg2:#140A19;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);--ink:#F7ECF2;--mute:#B49FAD;--pink:#FF4F9A;--brand:#D6246E;--vio:#A879FF;--ok:#34D399;--warn:#FBBF24;--bad:#F87171;--f:'Plus Jakarta Sans','Hind Siliguri',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(60% 50% at 100% 0%,rgba(214,36,110,.18),transparent 70%),radial-gradient(50% 50% at 0% 100%,rgba(122,63,228,.16),transparent 70%),var(--bg);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+svg{flex:none}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px;border-radius:8px}
+.hide{display:none!important}
+/* buttons + inputs */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--card2);font-weight:700;font-size:14px;transition:background .2s,border-color .2s,transform .15s,box-shadow .2s;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:rgba(255,255,255,.35)}
+.btn:active{transform:scale(.97)}
+.btn svg{width:18px;height:18px}
+.btn.pri{background:linear-gradient(135deg,var(--pink),var(--brand));border-color:transparent;color:#fff;box-shadow:0 10px 26px -10px rgba(255,79,154,.8)}
+.btn.pri:hover{box-shadow:0 14px 34px -8px rgba(255,79,154,1)}
+.btn.ghost{background:transparent}
+.btn.sm{height:34px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.danger{color:#FCA5A5;border-color:rgba(248,113,113,.35)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.in,select.in,textarea.in{width:100%;height:44px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.25);padding:0 12px;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s}
+textarea.in{height:auto;min-height:90px;padding:10px 12px;resize:vertical}
+.in:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,79,154,.18)}
+select.in{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23B49FAD' stroke-width='2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+select.in option{background:#1A0D1F}
+label.f{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.seg{display:inline-flex;padding:3px;border-radius:11px;background:rgba(0,0,0,.3);border:1px solid var(--line)}
+.seg button{border:0;background:none;height:30px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:700;color:var(--mute);transition:all .2s}
+.seg button.on[data-v=in]{background:rgba(52,211,153,.18);color:var(--ok)}
+.seg button.on[data-v=low]{background:rgba(251,191,36,.18);color:var(--warn)}
+.seg button.on[data-v=out]{background:rgba(248,113,113,.18);color:var(--bad)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--card2);border:1px solid var(--line)}
+.chip.ok{color:var(--ok)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.pk{color:#FF9BC8;border-color:rgba(255,79,154,.35)}
+
+/* lock screen */
+.lock{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lockcard{width:min(440px,100%);background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--line2);border-radius:26px;padding:28px;box-shadow:0 40px 80px -30px rgba(0,0,0,.8);position:relative;overflow:hidden;animation:pop .7s cubic-bezier(.2,1.2,.4,1)}
+.lockcard::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,var(--pink) 80%,var(--vio) 90%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;pointer-events:none}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.lockcard img{width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.1),0 0 30px rgba(255,79,154,.5)}
+.lockcard h1{margin:14px 0 4px;font-size:26px;letter-spacing:-.02em}
+.lockcard p{color:var(--mute);margin:0 0 18px;font-size:14px}
+.help{margin-top:14px;font-size:13px;color:var(--mute)}
+.help summary{cursor:pointer;color:#FF9BC8;font-weight:700}
+.help ol{padding-left:18px;margin:10px 0 0;display:grid;gap:6px}
+.err{color:#FCA5A5;font-size:13px;min-height:18px;margin-top:8px}
+
+/* app shell */
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:20px 14px;border-right:1px solid var(--line);background:rgba(0,0,0,.25);display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand img{width:38px;height:38px;border-radius:50%;box-shadow:0 0 18px rgba(255,79,154,.5)}
+.brand b{display:block;font-size:16px;line-height:1.1}
+.brand small{color:var(--mute);font-size:11.5px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 12px;border-radius:12px;font-weight:700;font-size:14px;color:var(--mute);text-align:left;position:relative;transition:color .2s,background .2s}
+.nav button svg{width:20px;height:20px}
+.nav button:hover{color:var(--ink);background:var(--card)}
+.nav button.on{color:#fff;background:linear-gradient(90deg,rgba(255,79,154,.22),rgba(168,121,255,.08))}
+.nav button.on::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:3px;background:var(--pink)}
+.side .foot{margin-top:auto;display:grid;gap:8px}
+.main{padding:0 clamp(14px,3vw,34px) 100px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:16px 0;background:linear-gradient(180deg,var(--bg) 70%,transparent)}
+.top h2{margin:0;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;margin-right:auto}
+.dirty{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--warn);padding:5px 11px;border-radius:99px;background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3)}
+.dirty i{width:7px;height:7px;border-radius:50%;background:var(--warn);animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.3}}
+.view{display:none;animation:fade .45s cubic-bezier(.2,.8,.2,1)}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card h3{margin:0 0 12px;font-size:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.stat{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat b{display:block;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{color:var(--mute);font-size:13px;font-weight:600}
+.stat::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--g,rgba(255,79,154,.3)),transparent 70%)}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.qa button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:16px;border:1px solid var(--line);background:var(--card);transition:transform .25s,border-color .25s}
+.qa button:hover{transform:translateY(-3px);border-color:rgba(255,79,154,.45)}
+.qa .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(255,79,154,.3),rgba(168,121,255,.2))}
+.qa .ic svg{width:21px;height:21px}
+.qa b{display:block;font-size:14.5px}.qa small{color:var(--mute);font-size:12.5px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools .in{height:40px;width:auto;flex:1 1 220px}
+.tools select.in{flex:0 1 180px}
+/* product list */
+.plist{display:grid;gap:8px}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) 120px 170px auto;gap:12px;align-items:center;padding:10px;border-radius:16px;background:var(--card);border:1px solid var(--line);transition:border-color .2s,background .2s;animation:fade .35s both}
+.prow:hover{border-color:var(--line2)}
+.prow.edited{border-color:rgba(255,79,154,.4);background:linear-gradient(90deg,rgba(255,79,154,.07),var(--card))}
+.prow.hid{opacity:.5}
+.prow img{width:56px;height:56px;border-radius:12px;object-fit:contain;background:#fff}
+.prow b{display:block;font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow small{color:var(--mute);font-size:12.5px}
+.prow .pr{display:flex;align-items:center;gap:6px}
+.prow .pr .in{height:36px;width:90px;padding:0 8px;font-weight:700}
+.prow .act{display:flex;gap:6px}
+.more{display:flex;justify-content:center;margin-top:16px}
+/* drawer */
+.ov{position:fixed;inset:0;z-index:50;background:rgba(5,2,8,.6);opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.open{opacity:1;pointer-events:auto}
+.drawer{position:absolute;right:0;top:0;bottom:0;width:min(560px,100%);background:#120816;border-left:1px solid var(--line2);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.9,.2,1)}
+.ov.open .drawer{transform:none}
+.dh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h3{margin:0;font-size:18px;margin-right:auto}
+.db{flex:1;overflow-y:auto;padding:18px;display:grid;gap:14px;align-content:start}
+.df{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.imgbox{display:flex;gap:14px;align-items:center}
+.imgbox img{width:110px;height:110px;border-radius:16px;object-fit:contain;background:#fff;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.imgbox .g{display:grid;gap:8px;flex:1}
+.drop{border:1.5px dashed var(--line2);border-radius:14px;padding:12px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;transition:border-color .2s,background .2s}
+.drop:hover,.drop.over{border-color:var(--pink);background:rgba(255,79,154,.06)}
+.ib{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.ib svg{width:18px;height:18px}
+/* slides */
+.slides{display:grid;gap:12px}
+.slide{display:grid;grid-template-columns:210px minmax(0,1fr) auto;gap:16px;align-items:center;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line);animation:fade .35s both}
+.slide.off{opacity:.5}
+.mini{position:relative;height:112px;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:1.2fr 1fr;align-items:center;padding:10px;background:radial-gradient(120% 140% at 100% 0%,var(--c1),var(--c2) 70%);color:#fff}
+.mini.dk{color:#2B1300}
+.mini b{font-size:12.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mini small{font-size:10px;font-weight:800;opacity:.9}
+.mini img{width:74px;height:74px;justify-self:center;object-fit:contain;background:#fff;border-radius:50%;padding:6px}
+.themes{display:flex;gap:8px;flex-wrap:wrap}
+.themes button{width:34px;height:34px;border-radius:10px;border:2px solid transparent;background:radial-gradient(120% 140% at 100% 0%,var(--c1),var(--c2) 70%)}
+.themes button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,79,154,.4)}
+.pick{display:grid;gap:6px;max-height:220px;min-height:180px;align-content:start;overflow-y:auto;border:1px solid var(--line);border-radius:12px;padding:6px}
+.pick button{display:flex;gap:10px;align-items:center;border:0;background:none;padding:6px;border-radius:10px;text-align:left;font-size:13px}
+.pick button:hover,.pick button.on{background:var(--card2)}
+.pick img{width:36px;height:36px;border-radius:8px;object-fit:contain;background:#fff}
+/* toast + publish */
+.toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,150%);background:#fff;color:#1F1020;padding:11px 16px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 20px 40px -12px rgba(0,0,0,.6);transition:transform .45s cubic-bezier(.2,1.2,.4,1);pointer-events:none;max-width:calc(100vw - 24px)}
+.toast.show{transform:translate(-50%,0)}
+.pubov{position:fixed;inset:0;z-index:80;background:rgba(5,2,8,.7);display:grid;place-items:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .3s}
+.pubov.open{opacity:1;pointer-events:auto}
+.pubcard{width:min(420px,100%);background:#140A19;border:1px solid var(--line2);border-radius:24px;padding:26px;text-align:center}
+.pubcard .ring{width:84px;height:84px;margin:0 auto 14px;border-radius:50%;border:4px solid rgba(255,255,255,.1);border-top-color:var(--pink);animation:rot 1s linear infinite}
+.pubcard.done .ring{animation:none;border-color:var(--ok);display:grid;place-items:center}
+.pubcard.fail .ring{animation:none;border-color:var(--bad)}
+@keyframes rot{to{transform:rotate(360deg)}}
+.pubcard h3{margin:0 0 6px;font-size:20px}
+.pubcard p{margin:0 0 16px;color:var(--mute);font-size:14px}
+.steps{display:grid;gap:6px;text-align:left;margin:0 0 16px;padding:0;list-style:none;font-size:13.5px}
+.steps li{display:flex;gap:8px;align-items:center;color:var(--mute)}
+.steps li.ok{color:var(--ok)}
+.steps svg{width:16px;height:16px;flex:none}
+.empty{text-align:center;color:var(--mute);padding:40px 10px}
+/* bottom tabs on phones */
+.mnav{display:none}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .mnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:20px;background:rgba(18,8,22,.97);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
+  .mnav button{border:0;background:none;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--mute)}
+  .mnav button svg{width:21px;height:21px}
+  .mnav button.on{color:#fff}
+  .mnav button.on svg{color:var(--pink)}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prow{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"img name act" "img price stock"}
+  .prow img{grid-area:img;width:52px;height:52px}
+  .prow .nm{grid-area:name}.prow .pr{grid-area:price}.prow .st{grid-area:stock;justify-self:end}.prow .act{grid-area:act}
+  .slide{grid-template-columns:1fr}
+  .top .lbl{display:none}
+  .top{flex-wrap:wrap;gap:8px}.top h2{font-size:20px}
+  .dirty{font-size:11.5px;padding:4px 9px}
+  .main{padding-bottom:110px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-dash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7.5" height="9" rx="2"/><rect x="13.5" y="3" width="7.5" height="5" rx="2"/><rect x="13.5" y="11" width="7.5" height="10" rx="2"/><rect x="3" y="15" width="7.5" height="6" rx="2"/></g></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></g></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></g></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></g></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4"/></g></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-upd" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-dn" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></g></symbol>
+</defs></svg>
+
+<!-- lock -->
+<section class="lock" id="lock">
+  <div class="lockcard">
+    <img src="logo.jpg" alt="">
+    <h1>Soniaz Admin</h1>
+    <p>Only shop admins can enter. Paste your admin access key to unlock.</p>
+    <form id="lockForm" style="display:grid;gap:10px">
+      <label class="f">Admin access key<input class="in" id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" required></label>
+      <button class="btn pri" style="height:48px"><svg><use href="#i-key"/></svg>Unlock</button>
+    </form>
+    <div class="err" id="lockErr"></div>
+    <details class="help"><summary>How do I get an access key? (free, one time)</summary>
+      <ol>
+        <li>Sign in to GitHub with the Soniaz account.</li>
+        <li>Open <a href="https://github.com/settings/tokens/new?scopes=public_repo&amp;description=Soniaz%20Admin%20Panel" target="_blank" rel="noopener" style="color:#FF9BC8">this link</a> — the right settings are already chosen.</li>
+        <li>Set <b>Expiration</b> to “No expiration”, then press <b>Generate token</b>.</li>
+        <li>Copy the key that starts with <b>ghp_</b> and paste it above. Keep it secret — anyone with it can edit the shop.</li>
+      </ol>
+    </details>
+  </div>
+</section>
+
+<!-- app -->
+<div class="app hide" id="app">
+  <aside class="side">
+    <div class="brand"><img src="logo.jpg" alt=""><div><b>Soniaz Admin</b><small>Control room</small></div></div>
+    <nav class="nav" id="nav">
+      <button class="on" data-v="dash"><svg><use href="#i-dash"/></svg>Dashboard</button>
+      <button data-v="prod"><svg><use href="#i-box"/></svg>Products</button>
+      <button data-v="slides"><svg><use href="#i-img"/></svg>Photo cards</button>
+      <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
+      <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
+    </nav>
+    <div class="foot">
+      <a class="btn ghost" href="./" target="_blank" rel="noopener"><svg><use href="#i-ext"/></svg>View website</a>
+      <button class="btn ghost" id="logout"><svg><use href="#i-out"/></svg>Lock</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top"><h2 id="title">Dashboard</h2><span class="dirty hide" id="dirty"><i></i><span id="dirtyN"></span></span><button class="btn sm ghost hide" id="discard"><svg><use href="#i-undo"/></svg><span class="lbl">Discard</span></button><button class="btn pri" id="publish"><svg><use href="#i-up"/></svg>Publish</button></div>
+
+    <section class="view on" id="v-dash">
+      <div class="grid4" id="stats"></div>
+      <div class="qa">
+        <button data-go="prod"><span class="ic"><svg><use href="#i-box"/></svg></span><span><b>Stock &amp; prices</b><small>Update stock, price, photo</small></span></button>
+        <button data-go="slides"><span class="ic"><svg><use href="#i-img"/></svg></span><span><b>Photo cards</b><small>Change the sliding posters</small></span></button>
+        <button data-go="offers"><span class="ic"><svg><use href="#i-tag"/></svg></span><span><b>Offers</b><small>Put products on discount</small></span></button>
+        <button id="qaAdd"><span class="ic"><svg><use href="#i-plus"/></svg></span><span><b>Add a product</b><small>Your own new item</small></span></button>
+      </div>
+      <div class="card" style="margin-top:14px"><h3>How it works</h3><p style="margin:0;color:var(--mute);font-size:14px">Make your changes in any section — they are kept on this device as a draft. Press <b style="color:#fff">Publish</b> and the website updates for everyone in about a minute.</p></div>
+    </section>
+
+    <section class="view" id="v-prod">
+      <div class="tools">
+        <input class="in" id="pq" type="search" placeholder="Search name, brand, size…">
+        <select class="in" id="pcat"></select>
+        <select class="in" id="pstock"><option value="">All stock</option><option value="in">In stock</option><option value="low">Low</option><option value="out">Out of stock</option><option value="edited">Edited</option><option value="hidden">Hidden</option></select>
+        <button class="btn" id="addProd"><svg><use href="#i-plus"/></svg>Add product</button>
+      </div>
+      <div class="plist" id="plist"></div>
+      <div class="more"><button class="btn" id="pmore">Show more</button></div>
+    </section>
+
+    <section class="view" id="v-slides">
+      <div class="tools"><span style="color:var(--mute);font-size:14px;margin-right:auto">These posters slide on the top of the homepage. Empty list = automatic best sellers.</span><button class="btn" id="addSlide"><svg><use href="#i-plus"/></svg>Add photo card</button></div>
+      <div class="slides" id="slideList"></div>
+    </section>
+
+    <section class="view" id="v-offers">
+      <div class="card" style="margin-bottom:14px">
+        <h3>Put products on offer</h3>
+        <div class="tools" style="margin:0 0 10px"><input class="in" id="oq" type="search" placeholder="Search products to select…"><input class="in" id="opct" type="number" min="1" max="90" value="10" style="flex:0 0 110px"><span style="color:var(--mute)">% off</span></div>
+        <div class="pick" id="opick"></div>
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn pri" id="oApply"><svg><use href="#i-tag"/></svg>Apply offer to <span id="oN">0</span></button><button class="btn" id="oClear">Clear selection</button></div>
+      </div>
+      <div class="card"><h3>Products on offer now</h3><div class="plist" id="olist"></div></div>
+    </section>
+
+    <section class="view" id="v-set">
+      <div class="card" style="display:grid;gap:14px">
+        <h3 style="margin:0">Delivery</h3>
+        <div class="row">
+          <label class="f">Free delivery above (৳)<input class="in" id="sFree" type="number" min="0"></label>
+          <label class="f">Inside Dhaka fee (৳)<input class="in" id="sIn" type="number" min="0"></label>
+          <label class="f">Outside Dhaka fee (৳)<input class="in" id="sOut" type="number" min="0"></label>
+        </div>
+        <h3 style="margin:6px 0 0">Homepage</h3>
+        <div class="row">
+          <label class="f">Seconds per photo card<input class="in" id="sSec" type="number" min="3" max="15"></label>
+          <label class="f">Season animation<select class="in" id="sSeason">
+            <option value="auto">Automatic (by date)</option><option value="winter">Winter — snow</option><option value="spring">Spring — petals</option><option value="summer">Summer — warm sun</option><option value="monsoon">Monsoon — rain</option><option value="autumn">Sharat — kash flowers</option><option value="lateautumn">Hemanta — golden leaves</option><option value="off">Off</option></select></label>
+        </div>
+      </div>
+    </section>
+  </main>
+  <nav class="mnav" id="mnav">
+    <button class="on" data-v="dash"><svg><use href="#i-dash"/></svg>Home</button>
+    <button data-v="prod"><svg><use href="#i-box"/></svg>Products</button>
+    <button data-v="slides"><svg><use href="#i-img"/></svg>Cards</button>
+    <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
+    <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
+  </nav>
+</div>
+
+<!-- product drawer -->
+<div class="ov" id="pov"><aside class="drawer" role="dialog" aria-label="Edit product">
+  <div class="dh"><h3 id="pdT">Edit product</h3><button class="ib" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <form class="db" id="pform">
+    <div class="imgbox"><img id="pdImg" alt=""><div class="g">
+      <label class="drop" id="pdDrop"><input type="file" accept="image/*" id="pdFile" hidden><svg width="20" height="20" style="vertical-align:-4px"><use href="#i-up"/></svg> Upload new photo</label>
+      <input class="in" id="pdUrl" placeholder="…or paste an image link">
+    </div></div>
+    <label class="f">Name<input class="in" id="pdName" required></label>
+    <div class="row">
+      <label class="f">Brand<input class="in" id="pdBrand" list="brandsDL"></label>
+      <label class="f">Size / weight<input class="in" id="pdSize"></label>
+    </div>
+    <div class="row">
+      <label class="f">Category<select class="in" id="pdCat"></select></label>
+      <label class="f">Sub-category<input class="in" id="pdSub" list="subsDL"></label>
+    </div>
+    <div class="row">
+      <label class="f">Price (৳)<input class="in" id="pdPrice" type="number" min="1" required></label>
+      <label class="f">Old price (৳, for offers)<input class="in" id="pdOld" type="number" min="0"></label>
+    </div>
+    <label class="f">Stock<div class="seg" id="pdStock"><button type="button" data-v="in">In stock</button><button type="button" data-v="low">Low</button><button type="button" data-v="out">Out</button></div></label>
+    <label class="f">Description<textarea class="in" id="pdDesc"></textarea></label>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" id="pdHide" style="width:18px;height:18px"> Hide this product from the website</label>
+  </form>
+  <div class="df"><button class="btn danger hide" id="pdReset" type="button"><svg><use href="#i-undo"/></svg>Reset to original</button><button class="btn danger hide" id="pdDel" type="button"><svg><use href="#i-trash"/></svg>Delete</button><button class="btn pri" id="pdSave" type="button"><svg><use href="#i-check"/></svg>Save</button></div>
+</aside></div>
+
+<!-- slide drawer -->
+<div class="ov" id="sov"><aside class="drawer" role="dialog" aria-label="Edit photo card">
+  <div class="dh"><h3>Photo card</h3><button class="ib" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <div id="sPrev"></div>
+    <label class="f">Product<input class="in" id="sQ" type="search" placeholder="Search a product…"></label>
+    <div class="pick" id="sPick"></div>
+    <label class="f">Colour<div class="themes" id="sThemes"></div></label>
+    <div class="row"><label class="f">Small label (English)<input class="in" id="sK" placeholder="Best seller"></label><label class="f">Small label (বাংলা)<input class="in" id="sKb" placeholder="বেস্ট সেলার"></label></div>
+    <div class="row"><label class="f">Title (English)<input class="in" id="sT" placeholder="Product name"></label><label class="f">Title (বাংলা)<input class="in" id="sTb"></label></div>
+    <div class="row"><label class="f">Line under title (English)<input class="in" id="sS"></label><label class="f">Line under title (বাংলা)<input class="in" id="sSb"></label></div>
+    <label class="drop"><input type="file" accept="image/*" id="sFile" hidden><svg width="20" height="20" style="vertical-align:-4px"><use href="#i-up"/></svg> Use a different picture (optional)</label>
+    <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px"><input type="checkbox" id="sOff" style="width:18px;height:18px"> Pause this card</label>
+  </div>
+  <div class="df"><button class="btn danger" id="sDel" type="button"><svg><use href="#i-trash"/></svg>Delete</button><button class="btn pri" id="sSave" type="button"><svg><use href="#i-check"/></svg>Save</button></div>
+</aside></div>
+
+<div class="pubov" id="pub"><div class="pubcard" id="pubCard"><div class="ring" id="pubRing"></div><h3 id="pubH">Publishing…</h3><p id="pubP">Saving your changes to the website.</p><ul class="steps" id="pubSteps"></ul><button class="btn pri hide" id="pubOk" style="width:100%">Done</button></div></div>
+<div class="toast" id="toast"></div>
+<datalist id="brandsDL"></datalist><datalist id="subsDL"></datalist>
+
+<script src="https://meownest-website.pages.dev/data/shop.js"></script>
+<script>
+{
+const OWNER = 'soniazpetsavar-jpg', REPO = 'soniaz-pet-mart', BRANCH = 'main', FILE = 'soniaz-data.json';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const DATA_BASE = 'https://meownest-website.pages.dev/';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = id => `<svg><use href="#i-${id}"/></svg>`;
+const money = n => '৳' + Math.round(+n || 0).toLocaleString('en-IN');
+const ls = { get(k, d) { try { const v = localStorage.getItem('sza_' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sza_' + k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem('sza_' + k); } catch (e) {} } };
+const CATS = { food: 'Food', treats: 'Treats', litter: 'Litter', beds: 'Beds & houses', toys: 'Toys', scratch: 'Scratchers', groom: 'Grooming', bath: 'Bath', bowls: 'Bowls & feeders', collar: 'Collars & harness', dress: 'Clothes', health: 'Health', travel: 'Travel' };
+const THEMES = { pink: ['#E2357D', '#7E0F42'], violet: ['#7A3FE4', '#2E1263'], sunset: ['#FF7A59', '#C2185B'], gold: ['#F6C04A', '#E0731F'], teal: ['#14B8A6', '#0B4F6C'], night: ['#5A1E4C', '#1A0816'] };
+let TOKEN = ls.get('tok', ''), SHA = null, LIVE = null, D = null, BASE = [], pending = {}; // pending uploads: path -> {b64, preview}
+let toastTm;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastTm); toastTm = setTimeout(() => t.classList.remove('show'), 2400); }
+const b64e = s => btoa(unescape(encodeURIComponent(s)));
+const b64d = s => decodeURIComponent(escape(atob(s.replace(/\n/g, ''))));
+async function gh(path, opt = {}) {
+  const r = await fetch(API + path, { ...opt, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + TOKEN, 'X-GitHub-Api-Version': '2022-11-28', ...(opt.headers || {}) } });
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; try { e.body = await r.json(); } catch (x) {} throw e; }
+  return r.status === 204 ? null : r.json();
+}
+/* ---------- base products (same source as the website) ---------- */
+const fix = s => String(s || '').replace(/MeowNest\s*BD/gi, 'Soniaz Pet Mart').replace(/MeowNest/gi, 'Soniaz');
+const url = p => !p ? '' : /^(https?:|data:)/.test(p) ? p : DATA_BASE + p.replace(/^\//, '');
+function loadBase() {
+  const S = window.MN_SHOP_DATA; if (!S || !Array.isArray(S.products)) return [];
+  return S.products.map(r => ({ id: +r[0], name: fix(r[1]), brand: fix(r[2]), cat: r[3], sub: r[4] || '', size: r[5] || '', price: +r[6] || 0, old: +r[7] || 0, stock: r[8] || 'in', pop: +r[11] || 0, desc: fix(r[12]), img: url((S.photos || {})[r[0]]) }));
+}
+const FIELDS = ['name', 'brand', 'cat', 'sub', 'size', 'price', 'old', 'stock', 'desc', 'img', 'hidden'];
+const blank = () => ({ v: 1, products: {}, added: [], slides: [], settings: { freeDelivery: 1000, inside: 70, outside: 130, slideSec: 5, season: 'auto' } });
+function eff(id) { // effective product = base + override
+  const a = D.added.find(x => +x.id === +id); if (a) return { ...a, own: true };
+  const b = BASE.find(x => x.id === +id); if (!b) return null;
+  return { ...b, ...(D.products[id] || {}) };
+}
+const imgSrc = v => !v ? 'logo.jpg' : pending[v] ? pending[v].preview : v;
+function allProducts() { return [...D.added.map(a => ({ ...a, own: true })), ...BASE.map(b => ({ ...b, ...(D.products[b.id] || {}) }))]; }
+/* ---------- draft state ---------- */
+function changes() {
+  if (!LIVE) return 0;
+  const a = JSON.stringify({ ...D, updated: 0 }), b = JSON.stringify({ ...LIVE, updated: 0 });
+  if (a === b && !Object.keys(pending).length) return 0;
+  let n = Object.keys(pending).length;
+  const keys = new Set([...Object.keys(D.products), ...Object.keys(LIVE.products || {})]);
+  keys.forEach(k => { if (JSON.stringify(D.products[k]) !== JSON.stringify((LIVE.products || {})[k])) n++; });
+  if (JSON.stringify(D.added) !== JSON.stringify(LIVE.added || [])) n++;
+  if (JSON.stringify(D.slides) !== JSON.stringify(LIVE.slides || [])) n++;
+  if (JSON.stringify(D.settings) !== JSON.stringify(LIVE.settings || {})) n++;
+  return Math.max(1, n);
+}
+function touch() {
+  ls.set('draft', { D, base: SHA });
+  const n = changes();
+  $('#dirty').classList.toggle('hide', !n); $('#discard').classList.toggle('hide', !n);
+  $('#dirtyN').textContent = innerWidth < 600 ? n + ' unsaved' : n + (n === 1 ? ' unpublished change' : ' unpublished changes');
+}
+/* ---------- unlock ---------- */
+async function unlock(tok) {
+  TOKEN = tok.trim();
+  const repo = await gh('');
+  if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error('nopush'), { status: 403 });
+  ls.set('tok', TOKEN);
+  await loadLive();
+  BASE = loadBase();
+  const dr = ls.get('draft', null);
+  D = dr && dr.D && dr.base === SHA ? dr.D : JSON.parse(JSON.stringify(LIVE));
+  D.settings = { ...blank().settings, ...(D.settings || {}) };
+  $('#lock').classList.add('hide'); $('#app').classList.remove('hide');
+  initUI(); touch(); go('dash');
+}
+async function loadLive() {
+  try { const f = await gh(`/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`); SHA = f.sha; LIVE = JSON.parse(b64d(f.content)); }
+  catch (e) { if (e.status === 404) { SHA = null; LIVE = blank(); } else throw e; }
+  LIVE = { ...blank(), ...LIVE, settings: { ...blank().settings, ...(LIVE.settings || {}) } };
+}
+$('#lockForm').addEventListener('submit', async e => {
+  e.preventDefault(); const btn = e.target.querySelector('button'); btn.disabled = true; $('#lockErr').textContent = 'Checking…';
+  try { await unlock($('#tok').value); $('#lockErr').textContent = ''; }
+  catch (err) { $('#lockErr').textContent = err.status === 401 ? 'This key is not valid. Please check and paste it again.' : err.status === 403 || err.message === 'nopush' ? 'This key cannot edit the Soniaz website. Make sure it was made from the Soniaz GitHub account.' : 'Could not connect. Check your internet and try again.'; ls.del('tok'); }
+  btn.disabled = false;
+});
+$('#logout').onclick = () => { ls.del('tok'); location.reload(); };
+/* ---------- navigation ---------- */
+const TITLES = { dash: 'Dashboard', prod: 'Products', slides: 'Photo cards', offers: 'Offers', set: 'Settings' };
+function go(v) {
+  $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  $$('[data-v]').forEach(b => b.closest('#nav,#mnav') && b.classList.toggle('on', b.dataset.v === v));
+  $('#title').textContent = TITLES[v];
+  if (v === 'dash') renderStats(); if (v === 'prod') renderProducts(true); if (v === 'slides') renderSlides(); if (v === 'offers') { renderPick(); renderOffers(); } if (v === 'set') renderSettings();
+  scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('click', e => {
+  const n = e.target.closest('#nav [data-v],#mnav [data-v],[data-go]'); if (n) { go(n.dataset.v || n.dataset.go); return; }
+  if (e.target.closest('[data-close]') || e.target.classList.contains('ov')) $$('.ov.open').forEach(o => o.classList.remove('open'));
+});
+/* ---------- dashboard ---------- */
+function renderStats() {
+  const all = allProducts().filter(p => !p.hidden);
+  const c = s => all.filter(p => p.stock === s).length, offers = all.filter(p => +p.old > +p.price).length;
+  const st = [['Products live', all.length, 'rgba(255,79,154,.35)'], ['In stock', c('in'), 'rgba(52,211,153,.35)'], ['Low stock', c('low'), 'rgba(251,191,36,.35)'], ['Out of stock', c('out'), 'rgba(248,113,113,.35)'], ['On offer', offers, 'rgba(168,121,255,.35)'], ['Photo cards', D.slides.length || 'Auto', 'rgba(20,184,166,.35)'], ['Your own items', D.added.length, 'rgba(255,79,154,.35)'], ['Edited items', Object.keys(D.products).length, 'rgba(255,255,255,.2)']];
+  $('#stats').innerHTML = st.map(([l, v, g], i) => `<div class="stat" style="--g:${g};animation:fade .45s ${i * 40}ms both"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+}
+/* ---------- products ---------- */
+let shown = 40;
+function filtered() {
+  const q = $('#pq').value.toLowerCase().trim(), cat = $('#pcat').value, st = $('#pstock').value;
+  return allProducts().filter(p => (!q || (p.name + ' ' + p.brand + ' ' + p.size).toLowerCase().includes(q)) && (!cat || p.cat === cat) && (!st || (st === 'edited' ? (p.own || D.products[p.id]) : st === 'hidden' ? p.hidden : p.stock === st && !p.hidden)));
+}
+function prow(p) {
+  const ed = p.own || D.products[p.id];
+  return `<div class="prow ${ed ? 'edited' : ''} ${p.hidden ? 'hid' : ''}" data-id="${p.id}">
+    <img src="${esc(imgSrc(p.img))}" alt="" loading="lazy" onerror="this.src='logo.jpg'">
+    <div class="nm"><b>${esc(p.name)}</b><small>${esc(p.brand)}${p.size ? ' · ' + esc(p.size) : ''} ${p.own ? '<span class="chip pk">Own</span>' : ''} ${p.hidden ? '<span class="chip">Hidden</span>' : ''} ${+p.old > +p.price ? `<span class="chip pk">${Math.round((1 - p.price / p.old) * 100)}% off</span>` : ''}</small></div>
+    <div class="pr"><input class="in" type="number" min="1" value="${esc(p.price)}" data-price="${p.id}" aria-label="Price"></div>
+    <div class="st"><div class="seg">${['in', 'low', 'out'].map(s => `<button data-v="${s}" data-stock="${p.id}" class="${p.stock === s ? 'on' : ''}">${s === 'in' ? 'In' : s === 'low' ? 'Low' : 'Out'}</button>`).join('')}</div></div>
+    <div class="act"><button class="ib" data-hide="${p.id}" title="${p.hidden ? 'Show' : 'Hide'}">${ic(p.hidden ? 'eyeoff' : 'eye')}</button><button class="ib" data-edit="${p.id}" title="Edit">${ic('edit')}</button></div></div>`;
+}
+function renderProducts(reset) {
+  if (reset) shown = 40;
+  const r = filtered();
+  $('#plist').innerHTML = r.length ? r.slice(0, shown).map(prow).join('') : '<div class="empty">No products found.</div>';
+  $('#pmore').parentElement.classList.toggle('hide', r.length <= shown);
+}
+function setField(id, patch) {
+  const a = D.added.find(x => +x.id === +id);
+  if (a) { Object.assign(a, patch); }
+  else {
+    const b = BASE.find(x => x.id === +id); const o = { ...(D.products[id] || {}), ...patch };
+    for (const k of Object.keys(o)) if (k !== 'hidden' && String(o[k]) === String(b[k])) delete o[k];
+    if (o.hidden === false) delete o.hidden;
+    if (Object.keys(o).length) D.products[id] = o; else delete D.products[id];
+  }
+  touch();
+}
+$('#plist').addEventListener('change', e => { const id = e.target.dataset.price; if (id) { const v = +e.target.value; if (v > 0) { setField(id, { price: v }); e.target.closest('.prow').classList.add('edited'); toast('Price updated — publish to go live'); } } });
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-stock]'); if (s) { setField(s.dataset.stock, { stock: s.dataset.v }); $$(`[data-stock="${s.dataset.stock}"]`).forEach(b => b.classList.toggle('on', b === s || (b.dataset.v === s.dataset.v && b.dataset.stock === s.dataset.stock))); s.closest('.prow')?.classList.add('edited'); return; }
+  const h = e.target.closest('[data-hide]'); if (h) { const p = eff(h.dataset.hide); setField(h.dataset.hide, { hidden: !p.hidden }); renderProducts(); return; }
+  const ed = e.target.closest('[data-edit]'); if (ed) openProd(ed.dataset.edit);
+});
+['#pq', '#pcat', '#pstock'].forEach(s => $(s).addEventListener('input', () => renderProducts(true)));
+$('#pmore').onclick = () => { shown += 40; renderProducts(); };
+/* product drawer */
+let editId = null, editImg = null, editStock = 'in';
+function openProd(id) {
+  const isNew = id == null; editId = isNew ? null : +id;
+  const p = isNew ? { name: '', brand: 'Soniaz', cat: 'beds', sub: '', size: '', price: '', old: '', stock: 'in', desc: '', img: '', hidden: false } : eff(id);
+  $('#pdT').textContent = isNew ? 'Add a product' : 'Edit product';
+  editImg = p.img; editStock = p.stock || 'in';
+  $('#pdImg').src = imgSrc(p.img); $('#pdUrl').value = /^https?:/.test(p.img || '') ? p.img : '';
+  $('#pdName').value = p.name; $('#pdBrand').value = p.brand; $('#pdSize').value = p.size; $('#pdCat').value = p.cat; $('#pdSub').value = p.sub;
+  $('#pdPrice').value = p.price; $('#pdOld').value = +p.old || ''; $('#pdDesc').value = p.desc || ''; $('#pdHide').checked = !!p.hidden;
+  $$('#pdStock button').forEach(b => b.classList.toggle('on', b.dataset.v === editStock));
+  $('#pdReset').classList.toggle('hide', isNew || p.own || !D.products[id]);
+  $('#pdDel').classList.toggle('hide', !p.own);
+  $('#pov').classList.add('open');
+}
+$('#pdStock').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; editStock = b.dataset.v; $$('#pdStock button').forEach(x => x.classList.toggle('on', x === b)); });
+$('#pdUrl').addEventListener('change', () => { const v = $('#pdUrl').value.trim(); if (v) { editImg = v; $('#pdImg').src = v; } });
+async function readImage(file, max = 900) {
+  const bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = URL.createObjectURL(file); });
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(bmp, 0, 0, c.width, c.height);
+  const data = c.toDataURL('image/jpeg', .86); return { preview: data, b64: data.split(',')[1] };
+}
+async function stageImage(file, name) {
+  if (!file || !/^image\//.test(file.type)) { toast('Please choose an image file'); return null; }
+  const im = await readImage(file); const path = `uploads/${Date.now().toString(36)}-${(name || 'img').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}.jpg`;
+  pending[path] = im; touch(); return path;
+}
+$('#pdFile').addEventListener('change', async e => { const path = await stageImage(e.target.files[0], $('#pdName').value); if (path) { editImg = path; $('#pdImg').src = imgSrc(path); $('#pdUrl').value = ''; } e.target.value = ''; });
+const drop = $('#pdDrop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', async e => { const path = await stageImage(e.dataTransfer.files[0], $('#pdName').value); if (path) { editImg = path; $('#pdImg').src = imgSrc(path); } });
+$('#pdSave').onclick = () => {
+  const price = +$('#pdPrice').value, name = $('#pdName').value.trim();
+  if (!name) { $('#pdName').focus(); toast('Please enter a name'); return; }
+  if (!(price > 0)) { $('#pdPrice').focus(); toast('Please enter a price'); return; }
+  const patch = { name, brand: $('#pdBrand').value.trim(), size: $('#pdSize').value.trim(), cat: $('#pdCat').value, sub: $('#pdSub').value.trim(), price, old: +$('#pdOld').value || 0, stock: editStock, desc: $('#pdDesc').value, img: editImg || '', hidden: $('#pdHide').checked };
+  if (editId == null) { const id = 900000 + Math.max(0, ...D.added.map(a => +a.id - 900000)) + 1; D.added.unshift({ id, pop: 60, ...patch }); touch(); toast('Product added — publish to go live'); }
+  else { setField(editId, patch); toast('Saved — publish to go live'); }
+  $('#pov').classList.remove('open'); renderProducts(); renderStats();
+};
+$('#pdReset').onclick = () => { delete D.products[editId]; touch(); $('#pov').classList.remove('open'); renderProducts(); toast('Back to the original'); };
+$('#pdDel').onclick = () => { if (!confirm('Delete this product from the website?')) return; D.added = D.added.filter(a => +a.id !== editId); D.slides = D.slides.filter(s => +s.pid !== editId); touch(); $('#pov').classList.remove('open'); renderProducts(); toast('Deleted'); };
+$('#addProd').onclick = () => openProd(null); $('#qaAdd').onclick = () => { go('prod'); openProd(null); };
+/* ---------- photo cards ---------- */
+let sIdx = null, sDraft = null;
+function slideCard(s) {
+  const p = eff(s.pid), [c1, c2] = THEMES[s.theme] || THEMES.pink;
+  return `<div class="mini ${s.theme === 'gold' ? 'dk' : ''}" style="--c1:${c1};--c2:${c2}"><div><small>${esc(s.kicker || 'Best seller')}</small><b>${esc(s.title || (p ? p.name : 'Choose a product'))}</b>${p ? `<small style="display:block;margin-top:4px;font-size:12px">${money(p.price)}</small>` : ''}</div><img src="${esc(imgSrc(s.img || (p && p.img)))}" alt="" onerror="this.src='logo.jpg'"></div>`;
+}
+function renderSlides() {
+  $('#slideList').innerHTML = D.slides.length ? D.slides.map((s, i) => `<div class="slide ${s.off ? 'off' : ''}" style="animation-delay:${i * 40}ms">${slideCard(s)}<div><b style="display:block">${esc(s.title || (eff(s.pid) || {}).name || '')}</b><small style="color:var(--mute)">Card ${i + 1}${s.off ? ' · paused' : ''}</small></div><div style="display:flex;gap:6px"><button class="ib" data-sup="${i}" title="Move up">${ic('upd')}</button><button class="ib" data-sdn="${i}" title="Move down">${ic('dn')}</button><button class="ib" data-sed="${i}" title="Edit">${ic('edit')}</button></div></div>`).join('') : '<div class="empty card">No photo cards yet — the website shows your best sellers automatically.<br><br><button class="btn pri" data-sadd>' + ic('plus') + 'Add your first photo card</button></div>';
+}
+document.addEventListener('click', e => {
+  const u = e.target.closest('[data-sup],[data-sdn]'); if (u) { const i = +(u.dataset.sup ?? u.dataset.sdn), j = u.dataset.sup != null ? i - 1 : i + 1; if (j < 0 || j >= D.slides.length) return; [D.slides[i], D.slides[j]] = [D.slides[j], D.slides[i]]; touch(); renderSlides(); return; }
+  const ed = e.target.closest('[data-sed]'); if (ed) { openSlide(+ed.dataset.sed); return; }
+  if (e.target.closest('[data-sadd]')) openSlide(null);
+});
+$('#addSlide').onclick = () => openSlide(null);
+function openSlide(i) {
+  sIdx = i; sDraft = i == null ? { pid: '', theme: 'pink' } : { ...D.slides[i] };
+  $('#sQ').value = ''; $('#sK').value = sDraft.kicker || ''; $('#sKb').value = sDraft.kicker_bn || ''; $('#sT').value = sDraft.title || ''; $('#sTb').value = sDraft.title_bn || ''; $('#sS').value = sDraft.sub || ''; $('#sSb').value = sDraft.sub_bn || ''; $('#sOff').checked = !!sDraft.off;
+  $('#sDel').classList.toggle('hide', i == null);
+  $('#sThemes').innerHTML = Object.entries(THEMES).map(([k, [a, b]]) => `<button type="button" data-th="${k}" style="--c1:${a};--c2:${b}" class="${sDraft.theme === k ? 'on' : ''}" aria-label="${k}"></button>`).join('');
+  renderSPick(); sPrev(); $('#sov').classList.add('open');
+}
+function sPrev() { sDraft.kicker = $('#sK').value; sDraft.title = $('#sT').value; $('#sPrev').innerHTML = slideCard(sDraft); }
+function renderSPick() {
+  const q = $('#sQ').value.toLowerCase().trim();
+  const list = allProducts().filter(p => !p.hidden && (!q || (p.name + ' ' + p.brand).toLowerCase().includes(q))).sort((a, b) => (+b.pid === +sDraft.pid) - (+a.pid === +sDraft.pid) || (b.pop || 0) - (a.pop || 0)).slice(0, 30);
+  $('#sPick').innerHTML = list.map(p => `<button type="button" data-spid="${p.id}" class="${+p.id === +sDraft.pid ? 'on' : ''}"><img src="${esc(imgSrc(p.img))}" alt="" loading="lazy">${esc(p.name)} <span style="margin-left:auto;color:var(--mute)">${money(p.price)}</span></button>`).join('');
+}
+$('#sQ').addEventListener('input', renderSPick);
+$('#sPick').addEventListener('click', e => { const b = e.target.closest('[data-spid]'); if (!b) return; sDraft.pid = +b.dataset.spid; $$('#sPick button').forEach(x => x.classList.toggle('on', x === b)); sPrev(); });
+$('#sThemes').addEventListener('click', e => { const b = e.target.closest('[data-th]'); if (!b) return; sDraft.theme = b.dataset.th; $$('#sThemes button').forEach(x => x.classList.toggle('on', x === b)); sPrev(); });
+['#sK', '#sT'].forEach(s => $(s).addEventListener('input', sPrev));
+$('#sFile').addEventListener('change', async e => { const path = await stageImage(e.target.files[0], 'card'); if (path) { sDraft.img = path; sPrev(); } e.target.value = ''; });
+$('#sSave').onclick = () => {
+  if (!sDraft.pid) { toast('Please pick a product'); return; }
+  const s = { pid: +sDraft.pid, theme: sDraft.theme || 'pink' };
+  [['kicker', '#sK'], ['kicker_bn', '#sKb'], ['title', '#sT'], ['title_bn', '#sTb'], ['sub', '#sS'], ['sub_bn', '#sSb']].forEach(([k, sel]) => { const v = $(sel).value.trim(); if (v) s[k] = v; });
+  if (sDraft.img) s.img = sDraft.img; if ($('#sOff').checked) s.off = true;
+  if (sIdx == null) D.slides.push(s); else D.slides[sIdx] = s;
+  touch(); renderSlides(); $('#sov').classList.remove('open'); toast('Photo card saved — publish to go live');
+};
+$('#sDel').onclick = () => { D.slides.splice(sIdx, 1); touch(); renderSlides(); $('#sov').classList.remove('open'); toast('Photo card removed'); };
+/* ---------- offers ---------- */
+const osel = new Set();
+function renderPick() {
+  const q = $('#oq').value.toLowerCase().trim();
+  const list = allProducts().filter(p => !p.hidden && (!q || (p.name + ' ' + p.brand).toLowerCase().includes(q))).slice(0, 60);
+  $('#opick').innerHTML = list.map(p => `<button type="button" data-oid="${p.id}" class="${osel.has(+p.id) ? 'on' : ''}"><img src="${esc(imgSrc(p.img))}" alt="" loading="lazy">${esc(p.name)} <span style="margin-left:auto;color:var(--mute)">${money(p.price)}</span>${osel.has(+p.id) ? ' <svg width="16" height="16" style="color:var(--pink)"><use href="#i-check"/></svg>' : ''}</button>`).join('');
+  $('#oN').textContent = osel.size;
+}
+function renderOffers() {
+  const list = allProducts().filter(p => !p.hidden && +p.old > +p.price);
+  $('#olist').innerHTML = list.length ? list.map(p => `<div class="prow" style="grid-template-columns:56px minmax(0,1fr) auto auto"><img src="${esc(imgSrc(p.img))}" alt=""><div><b>${esc(p.name)}</b><small>${money(p.price)} <s>${money(p.old)}</s> · ${Math.round((1 - p.price / p.old) * 100)}% off</small></div><button class="btn sm" data-oedit="${p.id}">${ic('edit')}Edit</button><button class="btn sm danger" data-oend="${p.id}">End offer</button></div>`).join('') : '<div class="empty">No products on offer.</div>';
+}
+$('#oq').addEventListener('input', renderPick);
+$('#opick').addEventListener('click', e => { const b = e.target.closest('[data-oid]'); if (!b) return; const id = +b.dataset.oid; osel.has(id) ? osel.delete(id) : osel.add(id); renderPick(); });
+$('#oClear').onclick = () => { osel.clear(); renderPick(); };
+$('#oApply').onclick = () => {
+  const pct = Math.min(90, Math.max(1, +$('#opct').value || 0)); if (!osel.size) { toast('Select products first'); return; }
+  osel.forEach(id => { const p = eff(id); const base = +p.old > +p.price ? +p.old : +p.price; setField(id, { old: base, price: Math.max(1, Math.round(base * (1 - pct / 100))) }); });
+  toast(`${pct}% off applied to ${osel.size} products`); osel.clear(); renderPick(); renderOffers();
+};
+document.addEventListener('click', e => {
+  const en = e.target.closest('[data-oend]'); if (en) { const p = eff(en.dataset.oend); setField(en.dataset.oend, { price: +p.old, old: 0 }); renderOffers(); toast('Offer ended'); return; }
+  const oe = e.target.closest('[data-oedit]'); if (oe) openProd(oe.dataset.oedit);
+});
+/* ---------- settings ---------- */
+function renderSettings() { const s = D.settings; $('#sFree').value = s.freeDelivery; $('#sIn').value = s.inside; $('#sOut').value = s.outside; $('#sSec').value = s.slideSec; $('#sSeason').value = s.season || 'auto'; }
+[['#sFree', 'freeDelivery'], ['#sIn', 'inside'], ['#sOut', 'outside'], ['#sSec', 'slideSec'], ['#sSeason', 'season']].forEach(([sel, k]) => $(sel).addEventListener('change', e => { D.settings[k] = k === 'season' ? e.target.value : +e.target.value; touch(); toast('Setting changed — publish to go live'); }));
+/* ---------- publish ---------- */
+$('#discard').onclick = () => { if (!confirm('Discard all unpublished changes?')) return; D = JSON.parse(JSON.stringify(LIVE)); pending = {}; touch(); go('dash'); toast('Changes discarded'); };
+function step(txt, ok) { const li = document.createElement('li'); li.className = ok ? 'ok' : ''; li.innerHTML = (ok ? ic('check') : '<svg width="16" height="16"><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>') + esc(txt); $('#pubSteps').appendChild(li); }
+$('#publish').onclick = async () => {
+  if (!changes()) { toast('Nothing new to publish'); return; }
+  const card = $('#pubCard'); card.className = 'pubcard'; $('#pubRing').innerHTML = ''; $('#pubH').textContent = 'Publishing…'; $('#pubP').textContent = 'Saving your changes to the website.'; $('#pubSteps').innerHTML = ''; $('#pubOk').classList.add('hide'); $('#pub').classList.add('open');
+  try {
+    const used = new Set(JSON.stringify(D).match(/uploads\/[a-z0-9\-]+\.jpg/g) || []);
+    for (const [path, im] of Object.entries(pending)) {
+      if (!used.has(path)) { delete pending[path]; continue; }
+      await gh(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message: 'Admin: upload photo', content: im.b64, branch: BRANCH }) });
+      step('Photo uploaded', true);
+    }
+    D.updated = new Date().toISOString();
+    const body = { message: 'Admin: update shop data', content: b64e(JSON.stringify(D, null, 1)), branch: BRANCH }; if (SHA) body.sha = SHA;
+    let r;
+    try { r = await gh(`/contents/${FILE}`, { method: 'PUT', body: JSON.stringify(body) }); }
+    catch (e) { if (e.status === 409 || e.status === 422) { const f = await gh(`/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`); body.sha = f.sha; r = await gh(`/contents/${FILE}`, { method: 'PUT', body: JSON.stringify(body) }); } else throw e; }
+    SHA = r.content.sha; LIVE = JSON.parse(JSON.stringify(D)); pending = {}; ls.set('draft', { D, base: SHA });
+    step('Shop data saved', true);
+    card.classList.add('done'); $('#pubRing').innerHTML = '<svg width="40" height="40" style="color:var(--ok)"><use href="#i-check"/></svg>';
+    $('#pubH').textContent = 'Published!'; $('#pubP').textContent = 'Your website will show the changes in about 1 minute.';
+  } catch (e) {
+    card.classList.add('fail'); $('#pubH').textContent = 'Could not publish'; $('#pubP').textContent = e.status === 401 ? 'Your access key has expired. Lock the panel and unlock with a new key.' : 'Please check your internet and try again. Your changes are still saved here.';
+  }
+  $('#pubOk').classList.remove('hide'); touch();
+};
+$('#pubOk').onclick = () => $('#pub').classList.remove('open');
+addEventListener('beforeunload', e => { if (D && changes()) { e.preventDefault(); e.returnValue = ''; } });
+/* ---------- init ---------- */
+function initUI() {
+  $('#pcat').innerHTML = '<option value="">All categories</option>' + Object.entries(CATS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  $('#pdCat').innerHTML = Object.entries(CATS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('');
+  const all = allProducts();
+  $('#brandsDL').innerHTML = [...new Set(all.map(p => p.brand))].map(b => `<option value="${esc(b)}">`).join('');
+  $('#subsDL').innerHTML = [...new Set(all.map(p => p.sub).filter(Boolean))].map(b => `<option value="${esc(b)}">`).join('');
+}
+if (TOKEN) { $('#lockErr').textContent = 'Unlocking…'; unlock(TOKEN).then(() => { $('#lockErr').textContent = ''; }).catch(() => { $('#lockErr').textContent = 'Please unlock again.'; ls.del('tok'); }); }
+}
+</script>
+</body>
+</html>

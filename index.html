@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=16">
 <script>try{var t=localStorage.getItem('sz_theme');if(t)document.documentElement.dataset.theme=t;var l=JSON.parse(localStorage.getItem('sz_lang')||'"en"');if(l==='bn')document.documentElement.lang='bn'}catch(e){}</script>
 </head>
 <body>
@@ -110,6 +110,11 @@
     <path class="w2" d="M0 260 C 300 280, 500 170, 760 200 S 1200 280, 1440 120" fill="none" stroke="url(#wl)" stroke-width="1" opacity=".5"/>
   </svg>
   <div class="wrap hero-in">
+    <div class="posters" id="posters" hidden aria-roledescription="carousel" aria-label="Featured products">
+      <div class="ptrack" id="pTrack"></div>
+      <button class="pnv pv" data-pnav="-1" aria-label="Previous"><svg><use href="#i-left"/></svg></button><button class="pnv nx" data-pnav="1" aria-label="Next"><svg><use href="#i-right"/></svg></button>
+      <div class="pbars" id="pBars"></div>
+    </div>
     <a class="rate-pill" href="https://www.facebook.com/soniazpetmart/reviews" target="_blank" rel="noopener"><svg class="fbi"><use href="#i-fb"/></svg><span class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span data-i="ratePill">100% recommend on Facebook</span></a>
     <h1 class="h1x" aria-label="Soniaz Pet Mart">
       <span class="brand-x" aria-hidden="true">
@@ -328,6 +333,6 @@
 
 <!-- Product data is shared with the main shop (free, no server needed), so prices, stock and photos stay in sync -->
 <script src="https://meownest-website.pages.dev/data/shop.js" defer></script>
-<script src="app.js?v=14" defer></script>
+<script src="app.js?v=16" defer></script>
 </body>
 </html>

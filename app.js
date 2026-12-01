@@ -108,6 +108,18 @@ function loadData() {
   for (const [k, v] of Object.entries(D.logos || {})) LOGOS[fix(k)] = url(v);
   return true;
 }
+/* admin overrides (soniaz-data.json, written by admin.html) */
+let OV = { products: {}, added: [], slides: [], settings: {} };
+const SET = () => OV.settings || {};
+function applyOverrides(j) {
+  if (!j || typeof j !== 'object') return;
+  OV = { products: j.products || {}, added: Array.isArray(j.added) ? j.added : [], slides: Array.isArray(j.slides) ? j.slides : [], settings: j.settings || {} };
+  const own = v => v && !/^(https?:|data:)/.test(v) ? v : v;
+  P.forEach(p => { const o = OV.products[p.id]; if (!o) return; for (const k of ['name', 'brand', 'cat', 'sub', 'size', 'desc']) if (o[k] != null && o[k] !== '') p[k] = String(o[k]); for (const k of ['price', 'old', 'pop']) if (o[k] != null && o[k] !== '') p[k] = +o[k]; if (o.stock) p.stock = o.stock; if (o.img) p.img = own(o.img); if (o.hidden) p.hidden = true; if (o.badge) p.badge = o.badge; });
+  OV.added.forEach(a => { if (!a || !a.name || !(+a.price > 0)) return; const p = { id: +a.id, name: String(a.name), brand: String(a.brand || 'Soniaz'), cat: a.cat || 'toys', sub: a.sub || '', size: a.size || '', price: +a.price, old: +a.old || 0, stock: a.stock || 'in', pop: +a.pop || 50, desc: a.desc || '', img: own(a.img) || 'logo.jpg', hidden: !!a.hidden, badge: a.badge || '' }; const i = P.findIndex(x => x.id === p.id); if (i >= 0) P[i] = p; else P.unshift(p); });
+  P = P.filter(p => !p.hidden && p.price > 0);
+  byId = new Map(); P.forEach(p => { p.key = [p.name, p.brand, p.size, ...(CATS[p.cat] || []), ...(SUBS[p.sub] || [])].join(' ').toLowerCase(); byId.set(p.id, p); });
+}
 const inStock = p => p.stock !== 'out';
 const offPct = p => p.old > p.price ? Math.round((1 - p.price / p.old) * 100) : 0;
 const catsList = () => { const m = {}; P.forEach(p => m[p.cat] = (m[p.cat] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
@@ -331,8 +343,8 @@ function openProduct(id) {
 /* ---------- cart ---------- */
 const cartItems = () => Object.entries(cart).map(([id, q]) => ({ p: byId.get(+id), q })).filter(x => x.p);
 const subtotal = () => cartItems().reduce((a, x) => a + x.p.price * x.q, 0);
-const FREE = () => +(window.MN_SHOP_DATA && window.MN_SHOP_DATA.freeDelivery) || 1000;
-const FEE = z => { const d = window.MN_SHOP_DATA && window.MN_SHOP_DATA.delivery; return (d && d[z] && +d[z].fee) || (z === 'inside' ? 70 : 130); };
+const FREE = () => +SET().freeDelivery || +(window.MN_SHOP_DATA && window.MN_SHOP_DATA.freeDelivery) || 1000;
+const FEE = z => { if (+SET()[z] > 0) return +SET()[z]; const d = window.MN_SHOP_DATA && window.MN_SHOP_DATA.delivery; return (d && d[z] && +d[z].fee) || (z === 'inside' ? 70 : 130); };
 function fly(img) {
   if (!img || reduce) return;
   const tgt = innerWidth <= 900 ? $('.bnav [data-act=cart]') : $('.cart-pill'); if (!tgt) return;
@@ -663,13 +675,107 @@ function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded])').forEach(
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 200); }, { passive: true });
   size();
   // one gentle stroke on load so visitors notice the water
-  setTimeout(() => { if (last) return; const sx = W * .18, sy = H * .62; let k = 0; last = null; const iv = setInterval(() => { k++; add(sx + k * W * .016, sy - Math.sin(k / 9) * H * .09); if (k > 40) { clearInterval(iv); last = null; } }, 16); }, 1600);
+  setTimeout(() => { if (last) return; const sx = W * .14, sy = H * .84; let k = 0; last = null; const iv = setInterval(() => { k++; add(sx + k * W * .016, sy - Math.sin(k / 9) * H * .09); if (k > 40) { clearInterval(iv); last = null; } }, 16); }, 1600);
 })();
+
+/* ---------- hero poster cards (auto slide every 5s) ---------- */
+const THEMES = { pink: ['#E2357D', '#7E0F42'], violet: ['#7A3FE4', '#2E1263'], sunset: ['#FF7A59', '#C2185B'], gold: ['#F6C04A', '#E0731F'], teal: ['#14B8A6', '#0B4F6C'], night: ['#5A1E4C', '#1A0816'] };
+const PK = { en: ['Best seller', 'Top pick', 'Fresh arrival', 'Pet favourite', 'Great value', 'Soniaz pick'], bn: ['বেস্ট সেলার', 'সেরা বাছাই', 'নতুন এসেছে', 'পোষার প্রিয়', 'দারুণ দাম', 'সোনিয়াজ বাছাই'] };
+let pI = 0, pTm = null, pSlides = [];
+function defaultSlides() {
+  const seen = new Set(), out = []; const th = Object.keys(THEMES);
+  P.filter(p => inStock(p) && p.img && !/logo\.jpg$/.test(p.img)).sort((a, b) => b.pop - a.pop).forEach(p => { if (out.length < 6 && !seen.has(p.cat)) { seen.add(p.cat); out.push({ pid: p.id, theme: th[out.length % th.length] }); } });
+  return out;
+}
+function renderPosters() {
+  const box = $('#posters'); if (!box) return;
+  const src = (OV.slides && OV.slides.filter(s => !s.off).length ? OV.slides.filter(s => !s.off) : defaultSlides());
+  pSlides = src.map((s, i) => { const p = byId.get(+s.pid); if (!p && !s.img) return null; return { ...s, p, i }; }).filter(Boolean);
+  if (!pSlides.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const sec = Math.max(3, +SET().slideSec || 5);
+  box.style.setProperty('--dur', sec + 's');
+  $('#pTrack').innerHTML = pSlides.map((s, i) => {
+    const p = s.p, [c1, c2] = THEMES[s.theme] || THEMES.pink, dark = s.theme === 'gold';
+    const title = (lang === 'bn' ? s.title_bn : s.title) || s.title || (p ? p.name : '');
+    const kick = (lang === 'bn' ? s.kicker_bn : s.kicker) || s.kicker || PK[lang][i % 6];
+    const sub = (lang === 'bn' ? s.sub_bn : s.sub) || s.sub || (p ? `${p.brand}${p.size ? ' · ' + p.size : ''}` : '');
+    const img = s.img || (p && p.img) || 'logo.jpg', off = p ? offPct(p) : 0;
+    const word = p ? catName(p.cat) : 'Soniaz';
+    return `<article class="poster ${dark ? 'dk' : ''} ${i === 0 ? 'on' : ''}" style="--c1:${c1};--c2:${c2}" data-i="${i}" aria-hidden="${i !== 0}">
+      <span class="pw" aria-hidden="true">${esc(word)}</span><i class="orb o1"></i><i class="orb o2"></i>
+      <div class="pt"><span class="pk">${ic('sparkle')}${esc(kick)}</span><h3>${esc(title)}</h3><p>${esc(sub)}</p>
+        <div class="pp">${p ? `<b>${money(p.price)}</b>${off ? `<s>${money(p.old)}</s>` : ''}` : ''}<button class="pbtn" ${p ? `data-open="${p.id}"` : 'data-goshop'}>${esc(lang === 'bn' ? 'দেখুন' : 'Shop now')}${ic('right')}</button></div></div>
+      <div class="pimg"><span class="ring"></span><img src="${esc(img)}" alt="${esc(title)}" ${i ? 'loading="lazy"' : ''} onerror="this.onerror=null;this.src='logo.jpg'">${off ? `<span class="stk">${esc(t('off')(off))}</span>` : ''}</div>
+    </article>`;
+  }).join('');
+  $('#pBars').innerHTML = pSlides.map((_, i) => `<button aria-label="Slide ${i + 1}" data-pgo="${i}"><i></i></button>`).join('');
+  pI = 0; showPoster(0, true);
+}
+function showPoster(i, first) {
+  const n = pSlides.length; if (!n) return;
+  const prev = pI; pI = (i + n) % n;
+  $$('#pTrack .poster').forEach((el, k) => { el.classList.toggle('on', k === pI); el.classList.toggle('prev', k === prev && k !== pI && !first); el.setAttribute('aria-hidden', k !== pI); });
+  $$('#pBars button').forEach((b, k) => { b.classList.toggle('done', k < pI); b.classList.remove('run'); if (k === pI) { void b.offsetWidth; b.classList.add('run'); } });
+  clearTimeout(pTm); if (n > 1 && !reduce) pTm = setTimeout(() => showPoster(pI + 1), (Math.max(3, +SET().slideSec || 5)) * 1000);
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-pgo],[data-pnav]'); if (!b) return; if (b.dataset.pgo) showPoster(+b.dataset.pgo); else showPoster(pI + (+b.dataset.pnav)); });
+(() => { const el = $('#posters'); if (!el) return; let x0 = null, y0 = 0; el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) showPoster(pI + (dx < 0 ? 1 : -1)); x0 = null; }, { passive: true }); el.addEventListener('mouseenter', () => { clearTimeout(pTm); el.classList.add('hold'); }); el.addEventListener('mouseleave', () => { el.classList.remove('hold'); showPoster(pI); }); })();
+
+/* ---------- seasonal weather greeting (Bangladesh's six seasons) ---------- */
+function seasonNow() {
+  const d = new Date(), m = d.getMonth() + 1, day = d.getDate(), v = m * 100 + day;
+  if (v >= 1201 || v < 214) return 'winter';
+  if (v < 414) return 'spring';
+  if (v < 615) return 'summer';
+  if (v < 816) return 'monsoon';
+  if (v < 1016) return 'autumn';
+  return 'lateautumn';
+}
+const SEASON_TXT = { winter: ['Winter is here — keep your pet warm', 'শীত এসেছে — পোষাকে উষ্ণ রাখুন'], spring: ['Spring is in the air', 'বসন্ত এসেছে'], summer: ['Hot days — keep fresh water out', 'গরমের দিন — পোষার পাশে পানি রাখুন'], monsoon: ['Rainy season — dry paws after walks', 'বর্ষাকাল — হাঁটার পর পা মুছে দিন'], autumn: ['Sharat — clear skies, happy pets', 'শরৎ — নীল আকাশ, খুশি পোষা'], lateautumn: ['Hemanta — the season of harvest', 'হেমন্ত — নতুন ফসলের ঋতু'] };
+function season() {
+  const mode = SET().season || 'auto'; if (mode === 'off' || reduce) return;
+  try { if (sessionStorage.getItem('sz_season')) return; sessionStorage.setItem('sz_season', 1); } catch (e) {}
+  const s = mode === 'auto' ? seasonNow() : mode; if (!SEASON_TXT[s]) return;
+  const cv = document.createElement('canvas'); cv.className = 'season s-' + s; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
+  const tag = document.createElement('div'); tag.className = 'season-tag s-' + s; tag.innerHTML = `${ic(s === 'winter' ? 'sparkle' : s === 'summer' ? 'star' : s === 'monsoon' ? 'chat' : 'heart')}<span>${esc(SEASON_TXT[s][lang === 'bn' ? 1 : 0])}</span>`; document.body.appendChild(tag);
+  const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1); let W, H;
+  const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }; size();
+  const N = innerWidth < 700 ? 60 : 110, R = Math.random, parts = [];
+  for (let i = 0; i < N; i++) parts.push({ x: R() * W, y: s === 'summer' || s === 'autumn' ? H * (.3 + R() * .8) : -R() * H, r: R(), a: R() * 6.28, s: .5 + R() });
+  const t0 = performance.now(), LIFE = 5200;
+  function frame(now) {
+    const t = now - t0, life = t < 600 ? t / 600 : t > LIFE - 1000 ? Math.max(0, (LIFE - t) / 1000) : 1;
+    ctx.clearRect(0, 0, W, H); ctx.globalAlpha = life;
+    if (s === 'winter') {
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.max(W, H) * .75); g.addColorStop(0, 'rgba(200,230,255,0)'); g.addColorStop(1, 'rgba(210,235,255,.35)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#fff'; for (const p of parts) { p.y += (.6 + p.r * 1.6) * p.s; p.x += Math.sin(t / 900 + p.a) * .5; if (p.y > H + 10) p.y = -10; ctx.globalAlpha = life * (.5 + p.r * .5); ctx.beginPath(); ctx.arc(p.x, p.y, 1 + p.r * 2.6, 0, 6.28); ctx.fill(); }
+    } else if (s === 'summer') {
+      const g = ctx.createRadialGradient(W * .85, 0, 0, W * .85, 0, Math.max(W, H) * .8); g.addColorStop(0, 'rgba(255,190,90,.38)'); g.addColorStop(.4, 'rgba(255,140,60,.12)'); g.addColorStop(1, 'rgba(255,120,60,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (const p of parts) { p.y -= (.4 + p.r) * p.s; p.x += Math.sin(t / 500 + p.a) * .4; if (p.y < -10) p.y = H + 10; ctx.globalAlpha = life * .35 * p.r; ctx.fillStyle = '#FFC46B'; ctx.beginPath(); ctx.arc(p.x, p.y, 1 + p.r * 2, 0, 6.28); ctx.fill(); }
+    } else if (s === 'monsoon') {
+      ctx.fillStyle = 'rgba(60,90,140,.12)'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(200,225,255,.6)'; ctx.lineWidth = 1.1;
+      for (const p of parts) { p.y += 9 + p.r * 7; p.x -= 2.2; if (p.y > H) { p.y = -20; p.x = R() * (W + 100); } ctx.globalAlpha = life * (.35 + p.r * .5); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - 3, p.y + 14 + p.r * 8); ctx.stroke(); }
+    } else {
+      const col = s === 'spring' ? ['#FF9EC7', '#FFC2DC'] : s === 'autumn' ? ['#FFFFFF', '#F4ECFF'] : ['#E8A33D', '#C9762B'];
+      for (const p of parts) {
+        if (s === 'autumn') { p.y -= .35 * p.s; p.x += .5 * p.s; if (p.y < -10) p.y = H + 10; } else { p.y += (.8 + p.r) * p.s; p.x += Math.sin(t / 700 + p.a) * 1.1; if (p.y > H + 10) p.y = -10; }
+        p.a += .02; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.globalAlpha = life * (.5 + p.r * .4); ctx.fillStyle = col[p.r > .5 ? 0 : 1];
+        ctx.beginPath(); if (s === 'autumn') ctx.arc(0, 0, 2 + p.r * 3, 0, 6.28); else ctx.ellipse(0, 0, 3 + p.r * 4, 1.6 + p.r * 2, 0, 0, 6.28); ctx.fill(); ctx.restore();
+      }
+    }
+    if (t < LIFE) requestAnimationFrame(frame); else { cv.remove(); }
+  }
+  requestAnimationFrame(frame);
+  requestAnimationFrame(() => tag.classList.add('show'));
+  setTimeout(() => tag.classList.remove('show'), LIFE - 1200); setTimeout(() => tag.remove(), LIFE);
+  addEventListener('resize', size, { passive: true, once: true });
+}
 
 /* ---------- boot ---------- */
 function renderAll() {
   applyLang(); renderHelp(); renderBranch();
-  if (P.length) { renderNav(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
+  if (P.length) { renderPosters(); renderNav(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
   updateBadges(); renderSignBtn(); observe();
 }
 $('#yr').textContent = new Date().getFullYear();
@@ -684,8 +790,10 @@ if ('IntersectionObserver' in window) {
   const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
   ['#hero', '.logos .marq'].forEach(s2 => { const el = $(s2); if (el) po.observe(el); });
 }
-function boot() {
-  const ok = loadData(); renderAll();
+async function boot() {
+  const ok = loadData();
+  if (ok) { try { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500); const r = await fetch('soniaz-data.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm); if (r.ok) applyOverrides(await r.json()); } catch (e) {} }
+  renderAll(); season();
   if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div>`; $('#moreBox').style.display = 'none'; return; }
   const m = location.hash.match(/^#p-(\d+)$/); if (m) openProduct(m[1]);
   onScroll();
