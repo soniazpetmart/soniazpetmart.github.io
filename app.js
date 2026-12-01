@@ -15,10 +15,10 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- language ---------- */
 const BN = {
-  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', searchPhM:'প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', badge:'এখন খোলা · মিরপুর ২, ঢাকা', h1a:'আপনার পোষার যা দরকার, সব', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
+  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', h1a:'আপনার পোষার ভালোবাসার সব কিছু,', h1c:'পৌঁছে দেয় আপনার ঘরে।', ratePill:'ফেসবুকে ১০০% রিকমেন্ড', nShop:'শপ', nBr:'শাখা', nWs:'হোলসেল', nHelp:'সাহায্য', mirK:'মেইন ব্রাঞ্চ', mirN:'মিরপুর, ঢাকা', mirA:'বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২', savK:'ব্রাঞ্চ', savN:'সাভার, ঢাকা', savA:'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার', tRetail:'খুচরা', tWhole:'পাইকারি', openMap:'ম্যাপে দেখুন', liveFb:'ফেসবুক থেকে লাইভ', follow:'ফলো করুন', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
   shopAll:'সব প্রোডাক্ট দেখুন', waOrder:'WhatsApp অর্ডার', kProd:'প্রোডাক্ট', kFol:'ফেসবুক ফলোয়ার', kDist:'জেলায় ডেলিভারি', shopNow:'এখনই কিনুন',
   pr1k:'প্রতিদিনের পুষ্টি', pr1h:'সেরা ব্র্যান্ডের ক্যাট ফুড', pr2k:'পরিষ্কার ঘর', pr2h:'লিটার ও হাইজিন',
-  tr1:'১০০% আসল', tr1s:'শুধু বিশ্বস্ত ব্র্যান্ড', tr2:'ক্যাশ অন ডেলিভারি', tr2s:'পণ্য হাতে পেয়ে টাকা', tr3:'৳১,০০০+ এ ফ্রি ডেলিভারি', tr3s:'ঢাকা ৳৭০ · বাইরে ৳১৩০', tr4:'কার্বসাইড পিকআপ', tr4s:'মিরপুর ২, সবসময় খোলা',
+  tr1:'১০০% আসল', tr1s:'শুধু বিশ্বস্ত ব্র্যান্ড', tr2:'ক্যাশ অন ডেলিভারি', tr2s:'পণ্য হাতে পেয়ে টাকা', tr3:'৳১,০০০+ এ ফ্রি ডেলিভারি', tr3s:'ঢাকা ৳৭০ · বাইরে ৳১৩০', tr4:'ঢাকায় ২টি দোকান', tr4s:'মিরপুর ও সাভার',
   catE:'ব্রাউজ করুন', catH:'ক্যাটাগরি অনুযায়ী কিনুন', shopE:'ক্যাটালগ', shopH:'সব প্রোডাক্ট', filter:'ফিল্টার', sort:'সাজান',
   sPop:'জনপ্রিয়', sLo:'দাম: কম থেকে বেশি', sHi:'দাম: বেশি থেকে কম', sOff:'সবচেয়ে বেশি ছাড়', sAz:'নাম অনুযায়ী', loadMore:'আরও প্রোডাক্ট দেখুন',
   dealE:'পকেট-বান্ধব', dealH:'৳৫০০-এর মধ্যে সেরা বাছাই', madeE:'সোনিয়াজের তৈরি', madeH:'আমরা শুধু পেট এক্সেসরিজ বিক্রি করি না, নিজেরাই বানাই।',
@@ -27,7 +27,7 @@ const BN = {
   brE:'বিশ্বস্ত নাম', brH:'আমাদের তাকের ব্র্যান্ডগুলো', recE:'যেখানে থেমেছিলেন', recH:'সম্প্রতি দেখা',
   wsE:'পেট শপ ও রিসেলারদের জন্য', wsH:'হোলসেল ও বাল্ক অর্ডার', wsP:'পেট শপ, ক্লিনিক বা অনলাইন পেজ চালান? প্রস্তুতকারকের কাছ থেকে সরাসরি হোলসেল দামে সোনিয়াজ এক্সেসরিজ ও পেট সাপ্লাই কিনুন।',
   ws1:'এক্সেসরিজ ডিজাইন', ws2:'জেলায় পাঠাই', ws3b:'সরাসরি', ws3:'ফ্যাক্টরি দাম', ws4:'অর্ডার সাপোর্ট', wsF:'হোলসেল দাম জানুন', shopName:'দোকান / ব্যবসার নাম', phone:'ফোন নম্বর', district:'জেলা', wsNeed:'কী কী লাগবে?', wsPh:'যেমন: ২০টা ক্যাট বেড, ৫০টা বাটি…', wsSend:'WhatsApp-এ পাঠান',
-  stE:'আমাদের দোকান', stH:'সোনিয়াজ পেট মার্ট, মিরপুর ২', addrL:'ঠিকানা', hrsL:'খোলার সময়', always:'সবসময় খোলা', pickL:'কার্বসাইড পিকআপ', pickS:'আগে অর্ডার করে দোকান থেকে নিয়ে যান।', callL:'ফোন ও WhatsApp', dir:'রাস্তা দেখুন', call:'কল করুন',
+  stE:'আমাদের দোকান', stH:'আমাদের দুটি দোকান',
   hpE:'হেল্প সেন্টার', hpH:'সহজে অর্ডার করুন', sbH:'১৪,০০০+ পেট প্যারেন্টের সাথে যুক্ত হন', sbP:'নতুন পণ্য, অফার আর পোষার যত্নের টিপস আমাদের পেজে।',
   tagline:'হ্যাপি পেটস, হ্যাপি লাইফ', footP:'বাংলাদেশের শীর্ষস্থানীয় পেট এক্সেসরিজ প্রস্তুতকারক। খাবার, এক্সেসরিজ ও কেয়ার — সারা দেশে ডেলিভারি।', fShop:'শপ', fHelp:'গ্রাহক সেবা', myOrders:'আমার অর্ডার', myAcct:'আমার অ্যাকাউন্ট', fContact:'যোগাযোগ', rights:'সর্বস্বত্ব সংরক্ষিত।', cod:'ক্যাশ অন ডেলিভারি · সারা দেশে ডেলিভারি',
   bHome:'হোম', bCats:'ক্যাটাগরি', search:'খুঁজুন', bWish:'সেভ', bCart:'কার্ট', cart:'আপনার কার্ট', subtotal:'সাবটোটাল', checkout:'চেকআউট', wish:'সেভ করা পণ্য'
@@ -50,7 +50,7 @@ const T = {
     menuCats:'Categories', menuMore:'More', dark:'Dark mode', light:'Light mode', lang:'বাংলা', wsOk:'Opening WhatsApp…', loadErr:'Products could not load right now. Message us on WhatsApp and we will help you order.',
     help:[
       ['bag','Ordering',[['How do I place an order?','Add products to your cart and tap Checkout. Enter your name, phone and address — your order opens in WhatsApp, ready to send. You can also call +880 1722-328825.'],['Can I order without the website?','Yes. Send us product names or screenshots on WhatsApp or Facebook, or call us, and we will take your order.'],['A product is out of stock?','Tap “Notify me” on the product and we will message you when it is back.']]],
-      ['truck','Delivery',[['How much is delivery?','Inside Dhaka ৳70 (1–2 days). Outside Dhaka ৳130 (2–4 days). Orders over ৳1,000 ship free.'],['Do you deliver everywhere?','Yes, we deliver to all 64 districts of Bangladesh.'],['Can I pick it up myself?','Yes — curbside pickup at 219 West Monipur, 60 Feet Road, Mirpur 2. We are always open.']]],
+      ['truck','Delivery',[['How much is delivery?','Inside Dhaka ৳70 (1–2 days). Outside Dhaka ৳130 (2–4 days). Orders over ৳1,000 ship free.'],['Do you deliver everywhere?','Yes, we deliver to all 64 districts of Bangladesh.'],['Can I pick it up myself?','Yes — order ahead and collect from our Mirpur shop (Barek Mollar Mor, 60 Feet Road) or our Savar shop (Thana Road, Bou Bazar).']]],
       ['cash','Payment',[['How do I pay?','Cash on delivery: pay the delivery person when your parcel arrives.'],['Will the price change after I order?','No. We confirm the final total with you by phone before sending.']]],
       ['return','Returns',[['What if something is wrong or damaged?','Message us within 24 hours of delivery with a photo, and we will replace it or sort it out.'],['Can I change my order?','Yes, until it is shipped. Just message or call us with your order ID.']]]
     ] },
@@ -71,7 +71,7 @@ const T = {
     menuCats:'ক্যাটাগরি', menuMore:'আরও', dark:'ডার্ক মোড', light:'লাইট মোড', lang:'English', wsOk:'WhatsApp খুলছে…', loadErr:'এই মুহূর্তে প্রোডাক্ট লোড হচ্ছে না। WhatsApp-এ মেসেজ দিন, আমরা অর্ডারে সাহায্য করব।',
     help:[
       ['bag','অর্ডার',[['কীভাবে অর্ডার করব?','প্রোডাক্ট কার্টে দিয়ে চেকআউট চাপুন। নাম, ফোন আর ঠিকানা দিন — অর্ডারটি WhatsApp-এ তৈরি হয়ে খুলবে। চাইলে +880 1722-328825 নম্বরে কলও করতে পারেন।'],['ওয়েবসাইট ছাড়া অর্ডার করা যায়?','হ্যাঁ। WhatsApp বা ফেসবুকে প্রোডাক্টের নাম বা স্ক্রিনশট পাঠান, অথবা কল দিন।'],['প্রোডাক্ট স্টকে নেই?','প্রোডাক্টে “জানাবেন” চাপুন, স্টকে এলেই আমরা মেসেজ দেব।']]],
-      ['truck','ডেলিভারি',[['ডেলিভারি চার্জ কত?','ঢাকার ভেতরে ৳৭০ (১–২ দিন)। ঢাকার বাইরে ৳১৩০ (২–৪ দিন)। ৳১,০০০-এর বেশি অর্ডারে ফ্রি।'],['সব জায়গায় ডেলিভারি দেন?','হ্যাঁ, বাংলাদেশের ৬৪ জেলাতেই।'],['নিজে গিয়ে নেওয়া যায়?','হ্যাঁ — ২১৯ পশ্চিম মনিপুর, ৬০ ফিট রোড, মিরপুর ২-এ কার্বসাইড পিকআপ। আমরা সবসময় খোলা।']]],
+      ['truck','ডেলিভারি',[['ডেলিভারি চার্জ কত?','ঢাকার ভেতরে ৳৭০ (১–২ দিন)। ঢাকার বাইরে ৳১৩০ (২–৪ দিন)। ৳১,০০০-এর বেশি অর্ডারে ফ্রি।'],['সব জায়গায় ডেলিভারি দেন?','হ্যাঁ, বাংলাদেশের ৬৪ জেলাতেই।'],['নিজে গিয়ে নেওয়া যায়?','হ্যাঁ — আগে অর্ডার করে মিরপুর (বারেক মোল্লার মোড়, ৬০ ফিট রোড) বা সাভার (থানা রোড, বউবাজার) দোকান থেকে নিয়ে যান।']]],
       ['cash','পেমেন্ট',[['কীভাবে টাকা দেব?','ক্যাশ অন ডেলিভারি: পার্সেল হাতে পেয়ে ডেলিভারি কর্মীকে টাকা দিন।'],['অর্ডারের পর দাম বদলাবে?','না। পাঠানোর আগে ফোনে মোট দাম কনফার্ম করা হয়।']]],
       ['return','রিটার্ন',[['ভুল বা ভাঙা পণ্য এলে?','ডেলিভারির ২৪ ঘণ্টার মধ্যে ছবিসহ মেসেজ দিন, আমরা বদলে দেব বা সমাধান করব।'],['অর্ডার বদলানো যায়?','পাঠানোর আগ পর্যন্ত যায়। অর্ডার আইডি দিয়ে মেসেজ বা কল দিন।']]]
     ] }
@@ -213,7 +213,7 @@ function renderGrid(append) {
 function refresh(scroll) {
   F.shown = PAGE; renderFilters(); renderGrid();
   $$('.cats-nav [data-gocat]').forEach(b => b.style.color = b.dataset.gocat === F.cat ? 'var(--brand)' : '');
-  if (scroll) { const top = $('#shop').getBoundingClientRect().top + scrollY - (innerWidth <= 900 ? 70 : 130); scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' }); }
+  if (scroll) { const top = $('#shop').getBoundingClientRect().top + scrollY - (innerWidth <= 900 ? 66 : 80); scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' }); }
 }
 
 /* ---------- search suggestions ---------- */
@@ -228,32 +228,13 @@ function suggest(inp) {
       `<button class="sg" data-allq style="justify-content:center;font-weight:700;color:var(--brand)">${esc(t('sgAll')(q))} (${bn(ps.length)})</button>` : `<div class="sg-h">${esc(t('sgNone'))}</div>`);
   box.classList.add('open');
 }
-function runSearch(q) { F.q = q.trim(); F.cat = 'all'; F.sub = 'all'; F.brands.clear(); $$('.sq').forEach(i => { i.value = F.q; i.blur(); }); $$('.sugg').forEach(b => b.classList.remove('open')); refresh(true); }
+function runSearch(q) { closeOv('searchOv'); F.q = q.trim(); F.cat = 'all'; F.sub = 'all'; F.brands.clear(); $$('.sq').forEach(i => { i.value = F.q; i.blur(); }); $$('.sugg').forEach(b => b.classList.remove('open')); refresh(true); }
 
 /* ---------- home sections ---------- */
 function renderNav() {
   const cats = catsList();
-  $('#catsNav').innerHTML = `<button class="all" data-act="menu">${ic('grid')}${esc(t('allCats'))}</button>` + cats.map(c => `<button data-gocat="${esc(c)}">${esc(catName(c))}</button>`).join('') + `<a href="#wholesale">${esc(lang === 'bn' ? 'হোলসেল' : 'Wholesale')}</a>`;
   $('#catRail').innerHTML = cats.map(c => { const p = topIn(x => x.cat === c, 1)[0] || P.find(x => x.cat === c); return `<button class="ctile" data-gocat="${esc(c)}"><div class="im"><img loading="lazy" src="${esc(p?.img || 'logo.jpg')}" alt=""></div><div><b>${esc(catName(c))}</b><small>${esc(t('results')(P.filter(x => x.cat === c).length))}</small></div></button>`; }).join('');
   $('#fCats').innerHTML = cats.slice(0, 7).map(c => `<button class="fl" data-gocat="${esc(c)}">${esc(catName(c))}</button>`).join('');
-}
-function renderHero() {
-  const sh = topIn(p => p.cat === 'food' || p.cat === 'treats', 3);
-  $('#shelf').innerHTML = sh.map(p => `<img src="${esc(p.img)}" alt="" loading="eager">`).join('');
-  const a = topIn(p => p.cat === 'food' && p.sub === 'dry', 1)[0] || topIn(p => p.cat === 'food', 1)[0], b = topIn(p => p.cat === 'litter', 1)[0];
-  if (a) $('#pr1').src = a.img; if (b) $('#pr2').src = b.img;
-  $('#kP').dataset.to = P.length; $('#kP').textContent = bn(P.length);
-}
-let rotI = 0, rotTm;
-function renderRot() {
-  const w = t('rot'); $('#rot').innerHTML = w.map((x, i) => `<span class="${i === rotI % w.length ? 'on' : ''}">${esc(x)}</span>`).join('');
-  clearInterval(rotTm); if (reduce) return;
-  rotTm = setInterval(() => { const s = $$('#rot span'); const c = rotI % s.length; s[c].className = 'out'; rotI++; const nx = s[rotI % s.length]; nx.className = ''; void nx.offsetWidth; nx.className = 'on'; setTimeout(() => { s[c].className = ''; }, 650); }, 2600);
-}
-let annI = 0, annTm;
-function renderAnn() {
-  const a = t('ann'); $('#annRot').innerHTML = a.map((x, i) => `<span class="${i === 0 ? 'on' : ''}">${ic('sparkle')}${esc(x)}</span>`).join(''); annI = 0;
-  clearInterval(annTm); annTm = setInterval(() => { const s = $$('#annRot span'); s[annI].className = 'out'; annI = (annI + 1) % s.length; const n = s[annI]; n.className = ''; void n.offsetWidth; n.className = 'on'; }, 3800);
 }
 function renderDeals() { $('#dealStrip').innerHTML = topIn(p => p.price <= 500, 16).map(card).join(''); }
 function renderMade() {
@@ -266,11 +247,10 @@ function renderMade() {
 function renderBrands() {
   const m = {}; P.forEach(p => { if (/^(accessories|soniaz)/i.test(p.brand)) return; m[p.brand] = (m[p.brand] || 0) + 1; });
   const list = Object.entries(m).sort((a, b) => (!!LOGOS[b[0]] - !!LOGOS[a[0]]) || b[1] - a[1]);
-  const half = Math.ceil(list.length / 2);
+
   const item = ([b, n]) => `<button class="blogo" data-gobrand="${esc(b)}" aria-label="${esc(b)}">${LOGOS[b] ? `<img loading="lazy" src="${esc(LOGOS[b])}" alt="${esc(b)}">` : `<span><b>${esc(b)}</b><br><small>${esc(t('results')(n))}</small></span>`}</button>`;
-  const r1 = list.slice(0, half).map(item).join(''), r2 = list.slice(half).map(item).join('');
-  $('#mq1').innerHTML = r1 + r1; $('#mq2').innerHTML = r2 + r2;
-  $('#brCount').textContent = lang === 'bn' ? `${bn(list.length)}টি ব্র্যান্ড` : `${list.length} brands`;
+  const r1 = list.map(item).join('');
+  $('#mq1').innerHTML = r1 + r1;
 }
 function renderRecent() {
   const r = store.get('recent', []).map(id => byId.get(id)).filter(Boolean);
@@ -282,10 +262,29 @@ function renderHelp() {
   $('#htabs').innerHTML = H.map(([i, n], k) => `<button role="tab" class="${k === helpI ? 'on' : ''}" data-htab="${k}">${ic(i)}${esc(n)}</button>`).join('');
   $('#hpanes').innerHTML = H.map(([, , qs], k) => `<div class="hpane ${k === helpI ? 'on' : ''}">${qs.map(([q, a], j) => `<details class="qa" ${j === 0 ? 'open' : ''}><summary>${esc(q)}${ic('plus')}</summary><p>${esc(a)}</p></details>`).join('')}</div>`).join('');
 }
+const BR = [
+  { map: 'https://www.google.com/maps/search/?api=1&query=Soniaz%20Pet%20Mart%20Mirpur&query_place_id=ChIJe3cq233BVTcR141oeTrwkjE', embed: 'https://www.google.com/maps?q=23.7964224,90.3651047&z=16&output=embed', phone: '+8801722328825', phoneT: '+880 1722-328825',
+    en: ['Mirpur — main branch', '219 West Monipur, Barek Mollar Mor, 60 Feet Road, Mirpur 2, Dhaka 1216', ['Retail', 'Wholesale'], 'Our main shop and wholesale counter. Order ahead and pick up from here.'],
+    bn: ['মিরপুর — মেইন ব্রাঞ্চ', '২১৯ পশ্চিম মনিপুর, বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২, ঢাকা ১২১৬', ['খুচরা', 'পাইকারি'], 'আমাদের মূল দোকান ও হোলসেল কাউন্টার। আগে অর্ডার করে এখান থেকে নিয়ে যেতে পারেন।'] },
+  { map: 'https://www.google.com/maps/search/?api=1&query=Soniaz%20Pet%20Mart%20Savar&query_place_id=ChIJt8ESOcvrVTcRo7wQ0ep6L60', embed: 'https://www.google.com/maps?q=23.8384295,90.2541722&z=16&output=embed', phone: '+8801722328825', phoneT: '+880 1722-328825',
+    en: ['Savar branch', 'Thana Road, beside Enam Medical, opposite Kacchi Bhai, Bou Bazar, Savar', ['Retail'], 'Our retail shop in Savar for food, litter, toys and accessories.'],
+    bn: ['সাভার ব্রাঞ্চ', 'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার, সাভার', ['খুচরা'], 'সাভারে আমাদের খুচরা দোকান — খাবার, লিটার, খেলনা আর এক্সেসরিজ।'] }
+];
+let brI = 0;
+function renderBranch() {
+  const b = BR[brI], [n, addr, tags, note] = b[lang];
+  $$('.btabs button').forEach((x, i) => x.classList.toggle('on', i === brI));
+  $('#brInfo').innerHTML = `<div style="display:grid;gap:14px;margin-top:16px"><div><h3 style="margin:0;font-size:22px;letter-spacing:-.02em">${esc(n)}</h3><div class="btag">${tags.map(x => `<em>${esc(x)}</em>`).join('')}</div></div>
+    <p style="margin:0;color:var(--mute)">${esc(note)}</p>
+    <div class="irow">${ic('pin')}<div><b>${lang === 'bn' ? 'ঠিকানা' : 'Address'}</b><span>${esc(addr)}</span></div></div>
+    <div class="irow">${ic('phone')}<div><b>${lang === 'bn' ? 'ফোন ও WhatsApp' : 'Phone & WhatsApp'}</b><span>${esc(b.phoneT)}</span></div></div>
+    <div class="btns"><a class="btn b-pri" href="${esc(b.map)}" target="_blank" rel="noopener">${ic('pin')}${lang === 'bn' ? 'গুগল ম্যাপে দেখুন' : 'Open in Google Maps'}</a><a class="btn b-line" href="tel:${esc(b.phone)}">${ic('phone')}${lang === 'bn' ? 'কল করুন' : 'Call'}</a></div></div>`;
+  const f = $('#mapF'); f.dataset.src = b.embed; if (f.dataset.loaded) f.src = b.embed;
+}
 function renderMenu() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#menuBody').innerHTML = `<div class="msec">${esc(t('menuCats'))}</div>` + catsList().map(c => { const p = topIn(x => x.cat === c, 1)[0]; return `<button data-gocat="${esc(c)}">${p ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ic('grid')}${esc(catName(c))}<em>${bn(P.filter(x => x.cat === c).length)}</em></button>`; }).join('') +
-    `<div class="msec">${esc(t('menuMore'))}</div><button data-act="track">${ic('box')}${esc(t('ordH'))}</button><button data-act="acct">${ic('user')}${esc(t('acctH'))}</button><a href="#wholesale" data-close>${ic('brief')}${esc(BN.wsH && lang === 'bn' ? BN.wsH : EN.wsH || 'Wholesale')}</a><a href="#store" data-close>${ic('store')}${esc(lang === 'bn' ? BN.stE : EN.stE || 'Visit us')}</a><a href="#help" data-close>${ic('shield')}${esc(lang === 'bn' ? BN.hpE : EN.hpE || 'Help')}</a><button data-act="theme">${ic('moon')}${esc(dark ? t('light') : t('dark'))}</button><a href="tel:+8801722328825">${ic('phone')}+880 1722-328825</a>`;
+    `<div class="msec">${esc(t('menuMore'))}</div><button data-act="track">${ic('box')}${esc(t('ordH'))}</button><button data-act="acct">${ic('user')}${esc(t('acctH'))}</button><a href="#wholesale" data-close>${ic('brief')}${esc(BN.wsH && lang === 'bn' ? BN.wsH : EN.wsH || 'Wholesale')}</a><a href="#branches" data-close>${ic('store')}${esc(lang === 'bn' ? BN.stH : EN.stH || 'Our shops')}</a><a href="#help" data-close>${ic('shield')}${esc(lang === 'bn' ? BN.hpE : EN.hpE || 'Help')}</a><button data-act="theme">${ic('moon')}${esc(dark ? t('light') : t('dark'))}</button><a href="tel:+8801722328825">${ic('phone')}+880 1722-328825</a>`;
 }
 function renderSortSheet() {
   const opts = [['pop', 'sPop'], ['lo', 'sLo'], ['hi', 'sHi'], ['off', 'sOff'], ['az', 'sAz']];
@@ -431,7 +430,7 @@ function toggleTheme() { const r = document.documentElement, d = r.dataset.theme
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-add],[data-open],[data-wish],[data-notify],[data-gocat],[data-gobrand],[data-close],[data-cq],[data-rm],[data-pq],[data-addq],[data-buy],[data-share],[data-act],[data-goshop],[data-unset],[data-rail],[data-strip],[data-htab],[data-allq],[data-fbrandclr]');
+  const el = e.target.closest('[data-add],[data-open],[data-wish],[data-notify],[data-gocat],[data-gobrand],[data-close],[data-cq],[data-rm],[data-pq],[data-addq],[data-buy],[data-share],[data-act],[data-goshop],[data-unset],[data-rail],[data-strip],[data-htab],[data-allq],[data-fbrandclr],[data-br]');
   if (!el) { if (e.target.classList.contains('ov')) closeOv(e.target.id); if (!e.target.closest('.hsearch')) $$('.sugg').forEach(b => b.classList.remove('open')); return; }
   const d = el.dataset;
   if (d.add) { addToCart(d.add, 1, el.closest('.pc')?.querySelector('.ph img')); const h = el.innerHTML; el.classList.add('ok'); el.innerHTML = ic('check'); setTimeout(() => { el.classList.remove('ok'); el.innerHTML = h; }, 1300); }
@@ -452,6 +451,7 @@ document.addEventListener('click', e => {
   else if (d.rail) $('#catRail').scrollBy({ left: +d.rail * $('#catRail').clientWidth * .8, behavior: 'smooth' });
   else if (d.strip) $('#dealStrip').scrollBy({ left: +d.d * $('#dealStrip').clientWidth * .8, behavior: 'smooth' });
   else if (d.htab) { helpI = +d.htab; renderHelp(); }
+  else if (d.br) { brI = +d.br; renderBranch(); }
   else if (d.goshop !== undefined) { closeOv(); refresh(true); }
   else if (d.close !== undefined) { closeOv(el.closest('.ov')?.id); }
   else if (d.act) { e.preventDefault(); act(d.act, el); }
@@ -466,7 +466,7 @@ function act(a, el) {
   else if (a === 'sort') { renderSortSheet(); openOv('sortOv'); }
   else if (a === 'theme') toggleTheme();
   else if (a === 'home') { closeOv(); scrollTo({ top: 0, behavior: 'smooth' }); }
-  else if (a === 'search') { closeOv(); scrollTo({ top: 0 }); $('#hdr').classList.remove('small'); setTimeout(() => $('.m-search .sq').focus(), 60); }
+  else if (a === 'search') { closeOv(); $('#squick').innerHTML = catsList().slice(0, 8).map(c => `<button data-gocat="${esc(c)}">${esc(catName(c))}</button>`).join(''); openOv('searchOv'); setTimeout(() => $('#sq').focus(), 80); }
 }
 // filter inputs (desktop sidebar + mobile sheet)
 document.addEventListener('change', e => {
@@ -486,7 +486,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { closeOv(); $$('.sugg').forEach(b => b.classList.remove('open')); }
-  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); (innerWidth > 900 ? $('.desk .sq') : $('.m-search .sq')).focus(); }
+  if (e.key === '/' && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); act('search'); }
 });
 $$('.sq').forEach(inp => {
   let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => suggest(inp), 120); });
@@ -496,7 +496,6 @@ $$('.sform').forEach(f => f.addEventListener('submit', e => { e.preventDefault()
 $('#sortSel').onchange = e => { F.sort = e.target.value; renderGrid(); };
 $('#moreBtn').onclick = () => { F.shown += PAGE; renderGrid(true); };
 $('#checkoutBtn').onclick = openCheckout;
-$('#themeBtn').onclick = toggleTheme;
 $('#langBtn').onclick = () => { lang = lang === 'en' ? 'bn' : 'en'; store.set('lang', lang); renderAll(); };
 $('#wsForm').addEventListener('submit', e => {
   e.preventDefault(); if (!phoneOk($('#wsp').value)) { toast(t('phoneErr')); $('#wsp').focus(); return; }
@@ -512,6 +511,8 @@ function onScroll() {
   const mf = $('#mfbar'); if (mf) mf.classList.toggle('stuck', mf.getBoundingClientRect().top <= 63);
   const ma = $('#mason'); if (ma && !reduce) { const r = ma.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const k = (innerHeight - r.top) / (innerHeight + r.height); $$('.mcol', ma).forEach((c, i) => c.style.transform = `translateY(${(k - .5) * (i === 1 ? 120 : -90)}px)`); } }
   const shopTop = $('#shop').getBoundingClientRect().top;
+  let cur = '#top'; for (const id of ['shop', 'branches', 'wholesale', 'help']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = '#' + id; }
+  $$('#pnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === cur));
   $$('.bnav button').forEach(b => b.classList.toggle('on', b.dataset.act === 'home' && shopTop > 200));
   ticking = false;
 }
@@ -522,20 +523,14 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
   if (!en.isIntersecting) return; const el = en.target; io.unobserve(el);
   if (el.classList.contains('rv')) el.classList.add('in');
   if (el.classList.contains('count') && !reduce) { const to = +el.dataset.to || 0, t0 = performance.now(); const step = n => { const k = Math.min(1, (n - t0) / 1100); el.textContent = bn(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
-  if (el.id === 'mapF') el.src = el.dataset.src;
+  if (el.id === 'mapF' || el.id === 'fbF') { el.src = el.dataset.src; el.dataset.loaded = 1; }
 }), { rootMargin: '0px 0px -6% 0px' }) : null;
-function observe() { $$('.rv:not(.in),.count,#mapF:not([src])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.id === 'mapF' && (el.src = el.dataset.src))); }
-
-/* tilt on bento (desktop) */
-if (matchMedia('(hover:hover) and (pointer:fine)').matches && !reduce) $$('.tile').forEach(tl => {
-  tl.addEventListener('mousemove', e => { const r = tl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; tl.style.transform = `perspective(900px) rotateY(${x * 4}deg) rotateX(${-y * 4}deg)`; });
-  tl.addEventListener('mouseleave', () => tl.style.transform = '');
-});
+function observe() { $$('.rv:not(.in),.count,#mapF:not([data-loaded]),#fbF:not([data-loaded])').forEach(el => io ? io.observe(el) : (el.classList.add('in'), el.dataset.src && (el.src = el.dataset.src, el.dataset.loaded = 1))); }
 
 /* ---------- boot ---------- */
 function renderAll() {
-  applyLang(); renderAnn(); renderRot(); renderHelp();
-  if (P.length) { renderNav(); renderHero(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
+  applyLang(); renderHelp(); renderBranch();
+  if (P.length) { renderNav(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
   updateBadges(); observe();
 }
 $('#yr').textContent = new Date().getFullYear();

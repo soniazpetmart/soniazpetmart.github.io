@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soniaz Pet Mart | Pet Food, Accessories &amp; Care in Bangladesh</title>
 <meta name="description" content="Soniaz Pet Mart — pet food, treats, litter, toys, beds, grooming and health products. 100% authentic, cash on delivery across Bangladesh. Pet accessories manufacturer in Mirpur 2, Dhaka.">
-<meta name="theme-color" content="#2B0F25">
+<meta name="theme-color" content="#0C0510">
 <meta property="og:title" content="Soniaz Pet Mart — Happy Pets, Happy Life">
 <meta property="og:description" content="Pet food, accessories and care with cash on delivery all over Bangladesh.">
 <meta property="og:image" content="logo.jpg">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script>try{var t=localStorage.getItem('sz_theme');if(t)document.documentElement.dataset.theme=t;var l=JSON.parse(localStorage.getItem('sz_lang')||'"en"');if(l==='bn')document.documentElement.lang='bn'}catch(e){}</script>
 </head>
 <body>
@@ -54,68 +54,86 @@
 <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
 </defs></svg>
 
-<div class="ann"><div class="wrap">
-  <div class="ann-rot" id="annRot"></div>
-  <a class="ph" href="tel:+8801722328825"><svg><use href="#i-phone"/></svg>+880 1722-328825</a>
-</div></div>
-
 <header class="hdr" id="hdr">
-  <div class="wrap">
-    <div class="hdr-top">
-      <button class="ib m-only" id="menuBtn" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
-      <a class="logo" href="#top"><img src="logo.jpg" alt="Soniaz Pet Mart" width="44" height="44"><span><b>Soniaz</b><small>Pet Mart</small></span></a>
-      <div class="hsearch desk">
-        <form class="sform" role="search"><svg><use href="#i-search"/></svg><input type="search" class="sq" placeholder="Search 379 products, brands…" data-ph="searchPh" aria-label="Search products" autocomplete="off"><span class="kbd">/</span></form>
-        <div class="sugg"></div>
-      </div>
-      <div class="acts">
-        <button class="ib lang" id="langBtn" aria-label="Switch language">বাংলা</button>
-        <button class="ib d-only" id="themeBtn" aria-label="Dark mode"><svg><use href="#i-moon"/></svg></button>
-        <button class="ib d-only" data-act="acct" aria-label="My account"><svg><use href="#i-user"/></svg></button>
-        <button class="ib d-only" data-act="wish" aria-label="Wishlist"><svg><use href="#i-heart"/></svg><span class="cnt wishN" data-n="0"></span></button>
-        <button class="cart-pill" data-act="cart" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="cartT">৳0</span><span class="cnt cartN" data-n="0"></span></button>
-      </div>
+  <div class="wrap hdr-top">
+    <button class="ib m-only" id="menuBtn" data-act="menu" aria-label="Menu"><svg><use href="#i-menu"/></svg></button>
+    <a class="logo" href="#top"><img src="logo.jpg" alt="Soniaz Pet Mart" width="42" height="42"><span><b>Soniaz</b><small>Pet Mart</small></span></a>
+    <nav class="pnav" id="pnav" aria-label="Main">
+      <a href="#top" class="on" data-i="bHome">Home</a><a href="#shop" data-i="nShop">Shop</a><a href="#branches" data-i="nBr">Branches</a><a href="#wholesale" data-i="nWs">Wholesale</a><a href="#help" data-i="nHelp">Help</a>
+    </nav>
+    <div class="acts">
+      <button class="ib" data-act="search" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+      <button class="ib lang" id="langBtn" aria-label="Switch language">বাংলা</button>
+      <button class="ib d-only" data-act="acct" aria-label="My account"><svg><use href="#i-user"/></svg></button>
+      <button class="ib d-only" data-act="wish" aria-label="Wishlist"><svg><use href="#i-heart"/></svg><span class="cnt wishN" data-n="0"></span></button>
+      <button class="cart-pill" data-act="cart" aria-label="Cart"><svg><use href="#i-bag"/></svg><span class="cartT">৳0</span><span class="cnt cartN" data-n="0"></span></button>
     </div>
-    <div class="m-search"><div class="hsearch">
-      <form class="sform" role="search"><svg><use href="#i-search"/></svg><input type="search" class="sq" placeholder="Search products, brands…" data-ph="searchPhM" aria-label="Search products" autocomplete="off"></form>
-      <div class="sugg"></div>
-    </div></div>
-    <nav class="cats-nav" id="catsNav" aria-label="Categories"></nav>
   </div>
   <div class="prog" id="prog"></div>
 </header>
 
-<main id="top">
-<section class="hero"><div class="wrap">
-  <div class="bento">
-    <div class="tile t-main">
-      <div class="glow"></div>
-      <div>
-        <span class="badge"><i></i><span data-i="badge">Open now · Mirpur 2, Dhaka</span></span>
-        <h1><span data-i="h1a">Everything your pet needs,</span> <span class="rot" id="rot"></span></h1>
-        <p data-i="heroP">Food, litter, toys, grooming and health care from trusted brands — plus accessories we make ourselves. Cash on delivery across Bangladesh.</p>
-        <div class="cta">
-          <a class="btn b-pri" href="#shop"><span class="shine"></span><span data-i="shopAll">Shop all products</span><svg><use href="#i-right"/></svg></a>
-          <a class="btn b-white" href="https://wa.me/8801722328825" target="_blank" rel="noopener"><svg style="color:#1FAF55"><use href="#i-wa"/></svg><span data-i="waOrder">WhatsApp order</span></a>
-        </div>
-      </div>
-      <div class="kpis">
-        <div><b><span class="count" data-to="379" id="kP">379</span></b><span data-i="kProd">products</span></div>
-        <div><b><span class="count" data-to="14">14</span>K+</b><span data-i="kFol">Facebook followers</span></div>
-        <div><b><span class="count" data-to="64">64</span></b><span data-i="kDist">districts served</span></div>
-      </div>
-      <div class="shelf" id="shelf"></div>
-    </div>
-    <button class="tile t-promo p1" data-gocat="food"><img class="bgimg" id="pr1" alt=""><small data-i="pr1k">Daily nutrition</small><h3 data-i="pr1h">Cat food from top brands</h3><span class="go"><span data-i="shopNow">Shop now</span><svg><use href="#i-right"/></svg></span></button>
-    <button class="tile t-promo p2" data-gocat="litter"><img class="bgimg" id="pr2" alt=""><small data-i="pr2k">Clean home</small><h3 data-i="pr2h">Litter &amp; hygiene</h3><span class="go"><span data-i="shopNow">Shop now</span><svg><use href="#i-right"/></svg></span></button>
+<div class="ov sov" id="searchOv"><div class="spanel" role="dialog" aria-label="Search"><div class="wrap">
+  <div class="hsearch">
+    <form class="sform" role="search"><svg><use href="#i-search"/></svg><input type="search" class="sq" id="sq" placeholder="Search 379 products, brands…" data-ph="searchPh" aria-label="Search products" autocomplete="off"><button type="button" class="ib" data-close aria-label="Close"><svg><use href="#i-x"/></svg></button></form>
+    <div class="sugg"></div>
   </div>
-  <div class="trust rv">
+  <div class="squick" id="squick"></div>
+</div></div></div>
+
+<main id="top">
+<section class="hero2" id="hero">
+  <div class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="aurora" aria-hidden="true"></div>
+  <svg class="ears" viewBox="0 0 600 220" aria-hidden="true">
+    <defs>
+      <linearGradient id="earA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF7AB6" stop-opacity=".9"/><stop offset="1" stop-color="#D6246E" stop-opacity="0"/></linearGradient>
+      <linearGradient id="earB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B57CFF" stop-opacity=".55"/><stop offset="1" stop-color="#2B0F25" stop-opacity="0"/></linearGradient>
+      <filter id="earGlow"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <g class="ear-l"><path d="M120 220 L200 30 L300 220Z" fill="url(#earB)"/><path d="M200 30 L300 220 L250 220Z" fill="url(#earA)" opacity=".7"/><path d="M200 30 L120 220" stroke="#FF9BC8" stroke-width="1.5" opacity=".8"/></g>
+    <g class="ear-r"><path d="M480 220 L400 30 L300 220Z" fill="url(#earB)"/><path d="M400 30 L300 220 L350 220Z" fill="url(#earA)" opacity=".7"/><path d="M400 30 L480 220" stroke="#FF9BC8" stroke-width="1.5" opacity=".8"/></g>
+    <ellipse cx="300" cy="215" rx="200" ry="22" fill="#FF4F9A" opacity=".45" filter="url(#earGlow)"/>
+  </svg>
+  <svg class="wline" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#FF4F9A" stop-opacity="0"/><stop offset=".35" stop-color="#FF7AB6"/><stop offset=".7" stop-color="#B57CFF"/><stop offset="1" stop-color="#FF4F9A" stop-opacity=".2"/></linearGradient></defs>
+    <path class="w1" d="M0 230 C 260 260, 420 120, 720 170 S 1180 260, 1440 60" fill="none" stroke="url(#wl)" stroke-width="2.2"/>
+    <path class="w2" d="M0 260 C 300 280, 500 170, 760 200 S 1200 280, 1440 120" fill="none" stroke="url(#wl)" stroke-width="1" opacity=".5"/>
+  </svg>
+  <div class="wrap hero-in">
+    <a class="rate-pill" href="https://www.facebook.com/soniazpetmart/reviews" target="_blank" rel="noopener"><svg class="fbi"><use href="#i-fb"/></svg><span class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span data-i="ratePill">100% recommend on Facebook</span></a>
+    <h1 class="h1x"><span class="l1" data-i="h1a">Everything your pet loves,</span><span class="bline">Soniaz Pet Mart</span><span class="l3" data-i="h1c">brings it home.</span></h1>
+    <p class="hp" data-i="heroP">Food, litter, toys, grooming and health care from trusted brands — plus accessories we make ourselves. Cash on delivery across Bangladesh.</p>
+    <div class="hcta">
+      <a class="btn b-glow" href="#shop"><span data-i="shopNow">Shop now</span><svg><use href="#i-right"/></svg></a>
+      <a class="btn b-ghost" href="#wholesale"><svg><use href="#i-brief"/></svg><span data-i="nWs">Wholesale</span></a>
+    </div>
+    <div class="hbottom">
+      <a class="bcard" href="https://www.google.com/maps/search/?api=1&amp;query=Soniaz%20Pet%20Mart%20Mirpur&amp;query_place_id=ChIJe3cq233BVTcR141oeTrwkjE" target="_blank" rel="noopener">
+        <span class="bc-ico"><svg class="shopico" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="SG1" x1="0" x2="1"><stop offset="0" stop-color="#FF6FAE"/><stop offset="1" stop-color="#D6246E"/></linearGradient></defs><rect x="10" y="26" width="44" height="30" rx="4" fill="#2A1226" stroke="rgba(255,255,255,.25)"/><rect x="16" y="34" width="14" height="12" rx="2" fill="#3B1B36"/><rect x="34" y="34" width="14" height="22" rx="2" fill="#FFD9EA"/><circle cx="45" cy="45" r="1.2" fill="#D6246E"/><g class="awn"><path d="M6 18h52l-3 10H9z" fill="url(#SG1)"/><path d="M6 18h52v3c0 4-4 7-8.7 7s-8.6-3-8.6-7c0 4-3.9 7-8.7 7s-8.7-3-8.7-7c0 4-3.9 7-8.7 7S10 25 10 21" fill="url(#SG1)"/><path d="M15 18v7M23.7 18v8M32.4 18v8M41 18v8M49.7 18v7" stroke="#fff" stroke-opacity=".55" stroke-width="3"/></g><rect x="20" y="8" width="24" height="9" rx="3" fill="#fff"/><text x="32" y="15" text-anchor="middle" font-size="7" font-weight="800" fill="#D6246E" font-family="sans-serif">SONIAZ</text></svg><i class="ping"></i></span>
+        <span class="bc-txt"><small data-i="mirK">Main branch</small><b data-i="mirN">Mirpur, Dhaka</b><span class="bc-addr" data-i="mirA">Barek Mollar Mor, 60 Feet Road, Mirpur 2</span><span class="bc-tags"><em data-i="tRetail">Retail</em><em class="w" data-i="tWhole">Wholesale</em></span></span>
+        <span class="bc-go"><svg><use href="#i-pin"/></svg><span data-i="openMap">Open in Maps</span><svg><use href="#i-right"/></svg></span>
+      </a>
+      <a class="bcard" href="https://www.google.com/maps/search/?api=1&amp;query=Soniaz%20Pet%20Mart%20Savar&amp;query_place_id=ChIJt8ESOcvrVTcRo7wQ0ep6L60" target="_blank" rel="noopener">
+        <span class="bc-ico"><svg class="shopico" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="SG2" x1="0" x2="1"><stop offset="0" stop-color="#FF6FAE"/><stop offset="1" stop-color="#D6246E"/></linearGradient></defs><rect x="10" y="26" width="44" height="30" rx="4" fill="#2A1226" stroke="rgba(255,255,255,.25)"/><rect x="16" y="34" width="14" height="12" rx="2" fill="#3B1B36"/><rect x="34" y="34" width="14" height="22" rx="2" fill="#FFD9EA"/><circle cx="45" cy="45" r="1.2" fill="#D6246E"/><g class="awn"><path d="M6 18h52l-3 10H9z" fill="url(#SG2)"/><path d="M6 18h52v3c0 4-4 7-8.7 7s-8.6-3-8.6-7c0 4-3.9 7-8.7 7s-8.7-3-8.7-7c0 4-3.9 7-8.7 7S10 25 10 21" fill="url(#SG2)"/><path d="M15 18v7M23.7 18v8M32.4 18v8M41 18v8M49.7 18v7" stroke="#fff" stroke-opacity=".55" stroke-width="3"/></g><rect x="20" y="8" width="24" height="9" rx="3" fill="#fff"/><text x="32" y="15" text-anchor="middle" font-size="7" font-weight="800" fill="#D6246E" font-family="sans-serif">SONIAZ</text></svg><i class="ping"></i></span>
+        <span class="bc-txt"><small data-i="savK">Branch</small><b data-i="savN">Savar, Dhaka</b><span class="bc-addr" data-i="savA">Thana Road, beside Enam Medical, opposite Kacchi Bhai, Bou Bazar</span><span class="bc-tags"><em data-i="tRetail">Retail</em></span></span>
+        <span class="bc-go"><svg><use href="#i-pin"/></svg><span data-i="openMap">Open in Maps</span><svg><use href="#i-right"/></svg></span>
+      </a>
+      <div class="fbcard">
+        <div class="fb-h"><span class="live"><i></i><span data-i="liveFb">Live from Facebook</span></span><a href="https://www.facebook.com/soniazpetmart" target="_blank" rel="noopener" data-i="follow">Follow</a></div>
+        <div class="fb-frame"><iframe id="fbF" title="Soniaz Pet Mart on Facebook" data-src="https://www.facebook.com/plugins/page.php?href=https%3A%2F%2Fwww.facebook.com%2Fsoniazpetmart&amp;tabs&amp;width=320&amp;height=130&amp;small_header=true&amp;adapt_container_width=true&amp;hide_cover=false&amp;show_facepile=false" width="320" height="130" scrolling="no" frameborder="0" allow="encrypted-media" loading="lazy"></iframe></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="logos" aria-label="Brands we carry"><div class="marq"><div class="mtrack" id="mq1"></div></div></section>
+
+<div class="wrap"><div class="trust rv">
     <div><svg><use href="#i-shield"/></svg><span><b data-i="tr1">100% authentic</b><small data-i="tr1s">Trusted brands only</small></span></div>
     <div><svg><use href="#i-cash"/></svg><span><b data-i="tr2">Cash on delivery</b><small data-i="tr2s">Pay when it arrives</small></span></div>
     <div><svg><use href="#i-truck"/></svg><span><b data-i="tr3">Free delivery ৳1,000+</b><small data-i="tr3s">Dhaka ৳70 · Outside ৳130</small></span></div>
-    <div><svg><use href="#i-store"/></svg><span><b data-i="tr4">Curbside pickup</b><small data-i="tr4s">Mirpur 2, always open</small></span></div>
-  </div>
-</div></section>
+    <div><svg><use href="#i-store"/></svg><span><b data-i="tr4">2 shops in Dhaka</b><small data-i="tr4s">Mirpur &amp; Savar</small></span></div>
+</div></div>
 
 <section class="sec" id="cats" style="padding-bottom:20px"><div class="wrap">
   <div class="sec-h rv"><div><div class="eyebrow" data-i="catE">Browse</div><h2 class="h2" data-i="catH">Shop by category</h2></div>
@@ -167,12 +185,6 @@
   </div>
 </div></section>
 
-<section class="sec" id="brands" style="padding-top:0">
-  <div class="wrap"><div class="sec-h rv"><div><div class="eyebrow" data-i="brE">Trusted names</div><h2 class="h2" data-i="brH">Brands on our shelves</h2></div><span class="sub" id="brCount" style="margin:0"></span></div></div>
-  <div class="marq"><div class="mtrack" id="mq1"></div></div>
-  <div class="marq rev" style="margin-top:12px"><div class="mtrack" id="mq2"></div></div>
-</section>
-
 <section class="sec" id="recent" style="padding-top:0" hidden><div class="wrap">
   <div class="sec-h"><div><div class="eyebrow" data-i="recE">Pick up where you left off</div><h2 class="h2" data-i="recH">Recently viewed</h2></div></div>
   <div class="strip" id="recStrip"></div>
@@ -202,20 +214,14 @@
   </div>
 </div></section>
 
-<section class="sec" id="store" style="padding-top:0"><div class="wrap">
+<section class="sec" id="branches" style="padding-top:0"><div class="wrap">
+  <div class="sec-h rv"><div><div class="eyebrow" data-i="stE">Visit us</div><h2 class="h2" data-i="stH">Our two shops</h2></div></div>
   <div class="store rv">
     <div class="info">
-      <div><div class="eyebrow" data-i="stE">Visit us</div><h3 data-i="stH">Soniaz Pet Mart, Mirpur 2</h3></div>
-      <div class="irow"><svg><use href="#i-pin"/></svg><div><b data-i="addrL">Address</b><span>219 West Monipur, Barek Mollar Mor, 60 Feet Road, Mirpur 2, Dhaka 1216</span></div></div>
-      <div class="irow"><svg><use href="#i-clock"/></svg><div><b data-i="hrsL">Opening hours</b><span class="open-now" data-i="always">Always open</span></div></div>
-      <div class="irow"><svg><use href="#i-store"/></svg><div><b data-i="pickL">Curbside pickup</b><span data-i="pickS">Order ahead and collect from the shop.</span></div></div>
-      <div class="irow"><svg><use href="#i-phone"/></svg><div><b data-i="callL">Phone &amp; WhatsApp</b><span>+880 1722-328825</span></div></div>
-      <div class="btns">
-        <a class="btn b-pri" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=219+West+Monipur+Barek+Mollar+Mor+60+Feet+Road+Mirpur+2+Dhaka"><svg><use href="#i-pin"/></svg><span data-i="dir">Directions</span></a>
-        <a class="btn b-line" href="tel:+8801722328825"><svg><use href="#i-phone"/></svg><span data-i="call">Call</span></a>
-      </div>
+      <div class="btabs" role="tablist"><button class="on" data-br="0" data-i="mirN">Mirpur, Dhaka</button><button data-br="1" data-i="savN">Savar, Dhaka</button></div>
+      <div id="brInfo"></div>
     </div>
-    <iframe id="mapF" title="Soniaz Pet Mart on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" data-src="https://www.google.com/maps?q=West+Monipur+60+Feet+Road+Mirpur+2+Dhaka+1216&z=15&output=embed"></iframe>
+    <iframe id="mapF" title="Soniaz Pet Mart on Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
   </div>
 </div></section>
 
@@ -244,8 +250,8 @@
       <p data-i="footP">Leading pet accessories manufacturer in Bangladesh. Food, accessories and care — delivered nationwide.</p>
       <div class="soc"><a href="https://www.facebook.com/search/top?q=Soniaz%20Pet%20Mart" target="_blank" rel="noopener" aria-label="Facebook"><svg><use href="#i-fb"/></svg></a><a href="https://instagram.com/soniaz_pet_mart" target="_blank" rel="noopener" aria-label="Instagram"><svg><use href="#i-ig"/></svg></a><a href="https://wa.me/8801722328825" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a></div></div>
     <div><h4 data-i="fShop">Shop</h4><div id="fCats"></div></div>
-    <div><h4 data-i="fHelp">Customer care</h4><button class="fl" data-act="track" data-i="myOrders">My orders</button><button class="fl" data-act="acct" data-i="myAcct">My account</button><a href="#help" data-i="hpE">Help centre</a><a href="#wholesale" data-i="wsH">Wholesale &amp; bulk orders</a><a href="#store" data-i="stE">Visit us</a></div>
-    <div><h4 data-i="fContact">Contact</h4><a href="tel:+8801722328825">+880 1722-328825</a><a href="https://wa.me/8801722328825" target="_blank" rel="noopener">WhatsApp</a><a href="https://soniazpetmart.com" target="_blank" rel="noopener">soniazpetmart.com</a><a href="#store">Mirpur 2, Dhaka 1216</a></div>
+    <div><h4 data-i="fHelp">Customer care</h4><button class="fl" data-act="track" data-i="myOrders">My orders</button><button class="fl" data-act="acct" data-i="myAcct">My account</button><a href="#help" data-i="hpE">Help centre</a><a href="#wholesale" data-i="wsH">Wholesale &amp; bulk orders</a><a href="#branches" data-i="stE">Visit us</a></div>
+    <div><h4 data-i="fContact">Contact</h4><a href="tel:+8801722328825">+880 1722-328825</a><a href="https://wa.me/8801722328825" target="_blank" rel="noopener">WhatsApp</a><a href="https://soniazpetmart.com" target="_blank" rel="noopener">soniazpetmart.com</a><a href="#branches">Mirpur 2 · Savar</a></div>
   </div>
   <div class="fbot"><span>© <span id="yr">2026</span> Soniaz Pet Mart. <span data-i="rights">All rights reserved.</span></span><span data-i="cod">Cash on delivery · Nationwide shipping</span></div>
 </div></footer>
@@ -305,6 +311,6 @@
 
 <!-- Product data is shared with the main shop (free, no server needed), so prices, stock and photos stay in sync -->
 <script src="https://meownest-website.pages.dev/data/shop.js" defer></script>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>
