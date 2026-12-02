@@ -845,3 +845,78 @@ button{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .season-tag.s-summer svg{background:#FF8A3D}.season-tag.s-monsoon svg{background:#4C7BD9}.season-tag.s-spring svg{background:#FF6FAE}.season-tag.s-autumn svg{background:#8E7CFF}.season-tag.s-lateautumn svg{background:#D9972F}
 .hero-in{z-index:1}
 .pimg img{border-radius:18px}
+
+/* ===== v5: premium hero — night-sky spotlight, drifting colour glow, rising paws, halo, slim cards ===== */
+.hero2{background:#0A0410!important;padding:clamp(14px,2vw,24px) 0 clamp(20px,2.6vw,30px)!important}
+.lux{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lux>*{position:absolute;display:block}
+.lux .spot{inset:0;background:radial-gradient(70% 55% at 50% -8%,rgba(255,79,154,.30),rgba(255,79,154,.06) 45%,transparent 70%),radial-gradient(120% 90% at 50% 120%,rgba(120,40,160,.35),transparent 60%)}
+.lux .dots{inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1.3px);background-size:24px 24px;-webkit-mask-image:radial-gradient(60% 55% at 50% 45%,#000 10%,transparent 75%);mask-image:radial-gradient(60% 55% at 50% 45%,#000 10%,transparent 75%);opacity:.55}
+.lux .blob{width:620px;aspect-ratio:1;border-radius:50%;will-change:transform;animation:bDrift 22s ease-in-out infinite alternate}
+.lux .b1{left:-180px;top:-140px;background:radial-gradient(circle,rgba(255,79,154,.26),transparent 62%)}
+.lux .b2{right:-200px;top:10%;background:radial-gradient(circle,rgba(168,121,255,.24),transparent 62%);animation-duration:26s;animation-delay:-8s}
+.lux .b3{left:30%;bottom:-360px;width:760px;background:radial-gradient(circle,rgba(255,170,90,.10),transparent 60%);animation-duration:30s;animation-delay:-14s}
+@keyframes bDrift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(60px,40px,0) scale(1.12)}100%{transform:translate3d(-40px,70px,0) scale(.95)}}
+.lux .stars{left:0;top:0;width:2px;height:2px;border-radius:50%;background:transparent;animation:twinkle 4.5s ease-in-out infinite}
+.lux .s1{box-shadow:663px 154px 0 0 rgba(255,190,220,.9),148px 548px 0 0 rgba(255,214,232,.55),118px 519px 0 0 rgba(255,255,255,.9),888px 428px 0 0 rgba(255,255,255,.9),1128px 434px 0 0 rgba(255,190,220,.9),457px 645px 0 .4px rgba(255,190,220,.9),1181px 599px 0 0 rgba(255,255,255,.9),95px 570px 0 0 rgba(255,214,232,.7),295px 553px 0 0 rgba(255,190,220,.7),1147px 698px 0 0 rgba(255,255,255,.55),1169px 654px 0 0 rgba(255,214,232,.9),1121px 729px 0 0 rgba(255,190,220,.9),1267px 210px 0 0 rgba(255,190,220,.55),875px 321px 0 0 rgba(255,190,220,.7),740px 306px 0 0 rgba(255,255,255,.55),1597px 249px 0 0 rgba(255,190,220,.7),1075px 506px 0 0 rgba(255,190,220,.7),589px 623px 0 0 rgba(255,255,255,.55),856px 168px 0 0 rgba(255,255,255,.7),863px 40px 0 .4px rgba(255,255,255,.55),1173px 321px 0 0 rgba(255,190,220,.7),1217px 508px 0 .4px rgba(255,214,232,.9),191px 276px 0 0 rgba(255,190,220,.55),133px 62px 0 .4px rgba(255,190,220,.7),1325px 591px 0 .4px rgba(255,214,232,.7),1467px 395px 0 .4px rgba(255,214,232,.9),945px 363px 0 0 rgba(255,190,220,.9),1011px 60px 0 0 rgba(255,214,232,.9),1512px 253px 0 0 rgba(255,214,232,.7),165px 170px 0 0 rgba(255,214,232,.55),569px 140px 0 0 rgba(255,190,220,.7),1446px 425px 0 0 rgba(255,190,220,.7),472px 154px 0 0 rgba(255,255,255,.9),475px 674px 0 0 rgba(255,255,255,.7),1206px 186px 0 0 rgba(255,214,232,.9),298px 429px 0 .4px rgba(255,214,232,.55),1159px 326px 0 0 rgba(255,190,220,.55),1264px 670px 0 .4px rgba(255,190,220,.9),935px 696px 0 .4px rgba(255,214,232,.7),817px 403px 0 0 rgba(255,214,232,.55),820px 63px 0 0 rgba(255,255,255,.9),902px 166px 0 0 rgba(255,214,232,.55),107px 104px 0 0 rgba(255,190,220,.9),1098px 103px 0 0 rgba(255,190,220,.9),144px 212px 0 .4px rgba(255,214,232,.9),1299px 258px 0 0 rgba(255,190,220,.7)}
+.lux .s2{box-shadow:971px 125px 0 0 rgba(255,214,232,.7),983px 495px 0 0 rgba(255,255,255,.9),209px 350px 0 .4px rgba(255,214,232,.7),1697px 708px 0 0 rgba(255,190,220,.9),420px 540px 0 0 rgba(255,255,255,.55),1112px 27px 0 .4px rgba(255,214,232,.55),186px 712px 0 0 rgba(255,190,220,.7),342px 364px 0 0 rgba(255,190,220,.55),1595px 514px 0 0 rgba(255,190,220,.9),1255px 199px 0 0 rgba(255,214,232,.55),1645px 232px 0 0 rgba(255,190,220,.7),728px 748px 0 0 rgba(255,255,255,.7),967px 265px 0 0 rgba(255,190,220,.55),705px 457px 0 .4px rgba(255,214,232,.7),164px 225px 0 0 rgba(255,255,255,.7),402px 345px 0 0 rgba(255,214,232,.55),1249px 1px 0 0 rgba(255,190,220,.7),1637px 658px 0 0 rgba(255,190,220,.9),795px 728px 0 0 rgba(255,214,232,.9),888px 651px 0 0 rgba(255,255,255,.55),810px 474px 0 0 rgba(255,190,220,.9),1484px 162px 0 0 rgba(255,255,255,.9),309px 604px 0 0 rgba(255,190,220,.9),1252px 610px 0 0 rgba(255,190,220,.7),319px 561px 0 .4px rgba(255,255,255,.9),29px 743px 0 .4px rgba(255,255,255,.55),1534px 142px 0 0 rgba(255,255,255,.9),57px 257px 0 0 rgba(255,214,232,.55),492px 600px 0 0 rgba(255,214,232,.55),858px 134px 0 0 rgba(255,190,220,.7),938px 678px 0 .4px rgba(255,190,220,.7),1693px 513px 0 0 rgba(255,190,220,.9),1072px 522px 0 0 rgba(255,214,232,.9),1246px 4px 0 0 rgba(255,255,255,.9);animation-delay:-2.2s;animation-duration:6s}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1}}
+.lux .paws{inset:0}
+.lux .paws i{position:absolute;left:var(--x);bottom:-60px;width:calc(34px*var(--s));height:calc(34px*var(--s));color:#FF8FC0;opacity:0;animation:pawUp 24s linear var(--d) infinite}
+.lux .paws svg{width:100%;height:100%}
+@keyframes pawUp{0%{opacity:0;transform:translate3d(0,0,0) rotate(-18deg)}12%{opacity:.16}50%{transform:translate3d(26px,-380px,0) rotate(12deg)}85%{opacity:.1}100%{opacity:0;transform:translate3d(-10px,-820px,0) rotate(-8deg)}}
+.lux .floor{left:0;right:0;bottom:0;height:46%;background:radial-gradient(55% 70% at 50% 100%,rgba(255,79,154,.16),transparent 70%)}
+.hero2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,143,192,.35),transparent);z-index:0}
+/* halo behind the name */
+.halo{position:absolute;left:50%;top:44%;width:min(620px,92vw);height:clamp(150px,19vw,250px);transform:translate(-50%,-50%);z-index:-1;pointer-events:none}
+.halo::before{content:"";position:absolute;inset:-20% -6%;background:radial-gradient(closest-side,rgba(255,79,154,.22),rgba(168,121,255,.08) 55%,transparent);animation:haloB 6s ease-in-out infinite}
+.halo b{position:absolute;inset:0;border-radius:50%;overflow:hidden;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 1.5px),#000 calc(100% - 1px));opacity:.75}
+.halo b::before{content:"";position:absolute;left:50%;top:50%;width:150%;aspect-ratio:1;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,transparent 0 55%,rgba(255,143,192,.9) 70%,#fff 74%,rgba(168,121,255,.8) 80%,transparent 92%);animation:spin 9s linear infinite}
+@keyframes haloB{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.lt::before{display:none!important}
+.spk{opacity:.85}
+/* slim poster cards — half the old width */
+.posters{max-width:500px!important;height:clamp(150px,14vw,172px)!important;border-radius:18px!important;box-shadow:0 24px 50px -26px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.12),0 0 40px -12px rgba(255,79,154,.45)!important}
+.poster{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)!important;padding:14px 18px 22px!important;text-align:left}
+.pw{font-size:110px!important;bottom:-22%!important}
+.pk{font-size:10px!important;padding:3px 9px!important;gap:4px!important}.pk svg{width:11px;height:11px}
+.poster h3{font-size:clamp(14.5px,1.45vw,18px)!important;margin-top:2px!important}
+.poster p{font-size:11px!important}
+.pp{margin-top:4px!important;gap:8px!important}.pp b{font-size:18px!important}.pp s{font-size:11px}
+.pbtn{height:28px!important;padding:0 11px!important;font-size:11.5px!important}.pbtn svg{width:13px!important;height:13px!important}
+.pimg{width:min(100%,128px)!important}
+.stk{width:42px!important;height:42px!important;font-size:10.5px!important}
+.pbars{left:18px!important;right:18px!important;bottom:6px!important;gap:4px!important}
+.pnv{width:28px!important;height:28px!important;margin-top:-14px!important}.pnv svg{width:14px;height:14px}
+.pnv.pv{left:6px!important}.pnv.nx{right:6px!important}
+/* compact glass info strip */
+.infobar{max-width:540px!important;margin-top:16px!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 18px 40px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.cell{min-height:0!important;padding:7px 24px 7px 9px!important;gap:8px!important}
+.cell:hover{background:rgba(255,79,154,.08)}
+.cico{width:28px!important;height:28px!important;border-radius:9px!important}.shopico{width:21px!important;height:21px!important}.fbico svg{width:15px;height:15px}
+.ctx b{font-size:12.5px!important}.ctx small{font-size:9.5px!important}
+.ctag{margin-top:2px!important}.ctag em{font-size:8.5px!important;padding:0 5px!important}
+.cgo{width:13px!important;height:13px!important;right:9px!important}
+.fbcount{zoom:.8;margin-top:3px!important}
+.hcta .btn{--bh:42px!important;font-size:13.5px!important}
+.hero2.off .lux *,.hero2.off .halo *,.hero2.off .halo::before{animation-play-state:paused!important}
+@media (max-width:720px){
+  .posters{max-width:none!important;width:100%;aspect-ratio:auto!important;height:150px!important;margin:0!important}
+  .poster{padding:12px 14px 20px!important}
+  .poster h3{font-size:14px!important}
+  .pimg{width:min(100%,104px)!important}
+  .pw{font-size:84px!important}
+  .infobar{max-width:none!important}
+  .cell{padding:7px 2px!important;gap:4px!important}
+  .cico{width:26px!important;height:26px!important}.shopico{width:19px!important;height:19px!important}
+  .ctx b{font-size:11.5px!important}
+  .lux .blob{width:380px}.lux .b3{width:460px;bottom:-240px}
+  .halo{height:130px}
+  .lux .paws i:nth-child(n+5){display:none}
+}
+@media (prefers-reduced-motion:reduce){.lux *,.halo *,.halo::before{animation:none!important}.lux .paws{display:none}}
+
+.halo b{display:none}
+.hp{max-width:46ch!important}
+@media (max-width:720px){.pp{margin-top:2px!important}.poster p{display:none}.pk{font-size:9.5px!important}}

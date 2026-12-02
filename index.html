@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 <script>try{var t=localStorage.getItem('sz_theme');if(t)document.documentElement.dataset.theme=t;var l=JSON.parse(localStorage.getItem('sz_lang')||'"en"');if(l==='bn')document.documentElement.lang='bn'}catch(e){}</script>
 </head>
 <body>
@@ -51,7 +51,7 @@
 <symbol id="i-return" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 3 2.7 15 0 18M12 3c-2.7 3-2.7 15 0 18"/></g></symbol>
 <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
-<symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.2 6.3L21 10l-6.8 1.9L12 18l-2.2-6.1L3 10l6.8-1.7z"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="6" cy="9.5" rx="2.2" ry="2.8"/><ellipse cx="10" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="14.4" cy="5.6" rx="2.2" ry="2.9"/><ellipse cx="18.3" cy="9.6" rx="2.2" ry="2.8"/><path d="M12.2 11.2c-3 0-6.2 4.2-6.2 6.6 0 1.8 1.4 2.6 3 2.6 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.6 0 3-.8 3-2.6 0-2.4-3.2-6.6-6.2-6.6z"/></g></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.2 6.3L21 10l-6.8 1.9L12 18l-2.2-6.1L3 10l6.8-1.7z"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
 </defs></svg>
 
@@ -83,32 +83,12 @@
 
 <main id="top">
 <section class="hero2" id="hero">
-  <div class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-  <div class="aurora" aria-hidden="true"></div>
-  <svg class="catface" viewBox="0 0 600 470" aria-hidden="true">
-    <defs>
-      <linearGradient id="cf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB3D3"/><stop offset=".5" stop-color="#FF4F9A"/><stop offset="1" stop-color="#B57CFF"/></linearGradient>
-      <radialGradient id="cfill" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#FF4F9A" stop-opacity=".22"/><stop offset="1" stop-color="#FF4F9A" stop-opacity="0"/></radialGradient>
-      <filter id="cglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-    </defs>
-    <g fill="none" stroke="url(#cf)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-      <g class="cf-earL"><path d="M160 222 L172 78 Q176 62 190 72 L262 150" fill="url(#cfill)"/><path d="M184 108 L192 170 L228 150" stroke-width="2" opacity=".6"/></g>
-      <g class="cf-earR"><path d="M440 222 L428 78 Q424 62 410 72 L338 150" fill="url(#cfill)"/><path d="M416 108 L408 170 L372 150" stroke-width="2" opacity=".6"/></g>
-      <path d="M262 150 Q300 138 338 150 Q440 175 462 270 Q480 380 380 430 Q300 462 220 430 Q120 380 138 270 Q150 200 160 222" fill="url(#cfill)"/>
-      <g class="cf-eyes"><ellipse cx="236" cy="292" rx="22" ry="27"/><ellipse cx="364" cy="292" rx="22" ry="27"/><circle cx="243" cy="282" r="5" fill="#FFB3D3" stroke="none"/><circle cx="371" cy="282" r="5" fill="#FFB3D3" stroke="none"/></g>
-      <path d="M288 345 L312 345 L300 360Z" fill="#FF7AB6"/>
-      <path d="M300 360 Q288 382 268 372 M300 360 Q312 382 332 372"/>
-      <g class="cf-wL" stroke-width="2"><path d="M222 352 L120 336"/><path d="M222 364 L116 372"/><path d="M226 376 L128 404"/></g>
-      <g class="cf-wR" stroke-width="2"><path d="M378 352 L480 336"/><path d="M378 364 L484 372"/><path d="M374 376 L472 404"/></g>
-    </g>
-  </svg>
-  <canvas class="water" id="water" aria-hidden="true"></canvas>
-  <svg class="wline" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true">
-    <defs><linearGradient id="wl" x1="0" x2="1"><stop offset="0" stop-color="#FF4F9A" stop-opacity="0"/><stop offset=".35" stop-color="#FF7AB6"/><stop offset=".7" stop-color="#B57CFF"/><stop offset="1" stop-color="#FF4F9A" stop-opacity=".2"/></linearGradient></defs>
-    <path class="w1g" d="M0 230 C 260 260, 420 120, 720 170 S 1180 260, 1440 60" fill="none" stroke="url(#wl)" stroke-width="9" opacity=".18"/>
-    <path class="w1" d="M0 230 C 260 260, 420 120, 720 170 S 1180 260, 1440 60" fill="none" stroke="url(#wl)" stroke-width="2.2"/>
-    <path class="w2" d="M0 260 C 300 280, 500 170, 760 200 S 1200 280, 1440 120" fill="none" stroke="url(#wl)" stroke-width="1" opacity=".5"/>
-  </svg>
+  <div class="lux" aria-hidden="true">
+    <i class="spot"></i><i class="dots"></i><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+    <i class="stars s1"></i><i class="stars s2"></i>
+    <span class="paws"><i style="--x:8%;--d:0s;--s:1"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i><i style="--x:22%;--d:-6s;--s:0.7"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i><i style="--x:78%;--d:-3s;--s:0.9"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i><i style="--x:91%;--d:-9s;--s:0.6"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i><i style="--x:64%;--d:-12s;--s:0.55"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i><i style="--x:35%;--d:-15s;--s:0.65"><svg viewBox="0 0 24 24"><use href="#i-paw"/></svg></i></span>
+    <i class="floor"></i>
+  </div>
   <div class="wrap hero-in">
     <div class="posters" id="posters" hidden aria-roledescription="carousel" aria-label="Featured products">
       <div class="ptrack" id="pTrack"></div>
@@ -117,7 +97,7 @@
     </div>
     <a class="rate-pill" href="https://www.facebook.com/soniazpetmart/reviews" target="_blank" rel="noopener"><svg class="fbi"><use href="#i-fb"/></svg><span class="stars"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span><span data-i="ratePill">100% recommend on Facebook</span></a>
     <h1 class="h1x" aria-label="Soniaz Pet Mart">
-      <span class="brand-x" aria-hidden="true">
+      <span class="brand-x" aria-hidden="true"><i class="halo"><b></b></i>
         <svg class="spk s1" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg><svg class="spk s2" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg><svg class="spk s3" viewBox="0 0 24 24"><use href="#i-sparkle"/></svg>
         <span class="bname"><span class="lt" data-l="S" style="--i:0">S</span><span class="lt" data-l="o" style="--i:1">o</span><span class="lt" data-l="n" style="--i:2">n</span><span class="lt" data-l="i" style="--i:3">i</span><span class="lt" data-l="a" style="--i:4">a</span><span class="lt" data-l="z" style="--i:5">z</span></span>
         <span class="bsub"><i></i><b>Pet Mart</b><i></i></span>
@@ -334,6 +314,6 @@
 <!-- Product data is shared with the main shop (free, no server needed), so prices, stock and photos stay in sync -->
 <script src="https://meownest-website.pages.dev/data/shop.js" defer></script>
 <script src="firebase-config.js?v=1" defer></script>
-<script src="app.js?v=18" defer></script>
+<script src="app.js?v=19" defer></script>
 </body>
 </html>
