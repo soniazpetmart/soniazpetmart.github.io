@@ -166,7 +166,7 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
 @media(max-width:900px){
   .app{grid-template-columns:1fr}
   .side{display:none}
-  .mnav{display:grid;grid-template-columns:repeat(7,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:20px;background:rgba(18,8,22,.97);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
+  .mnav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:20px;background:rgba(18,8,22,.97);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
   .mnav button{border:0;background:none;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--mute)}
   .mnav button svg{width:21px;height:21px}
   .mnav button.on{color:#fff}
@@ -181,6 +181,37 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
   .dirty{font-size:11.5px;padding:4px 9px}
   .main{padding-bottom:110px}
 }
+/* sales robot */
+.sl-hero{background:radial-gradient(120% 140% at 0% 0%,rgba(52,211,153,.18),transparent 60%),radial-gradient(100% 140% at 100% 100%,rgba(255,79,154,.22),transparent 60%),var(--card)}
+.sl-hero .rb-orb{background:linear-gradient(135deg,#34d399,var(--pink))}
+.sl-kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sl-kpi .stat small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.sl-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.sl-cmd{display:flex;gap:8px;flex-wrap:wrap}.sl-cmd .in{flex:1 1 260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.chips button{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:700;color:var(--mute);cursor:pointer;transition:.2s}.chips button:hover{color:#fff;border-color:var(--pink);transform:translateY(-1px)}
+.draft{margin-top:12px;border:1px solid rgba(255,79,154,.4);border-radius:16px;padding:14px;background:linear-gradient(160deg,rgba(255,79,154,.1),transparent);animation:pop .4s both}
+.draft h4{margin:0 0 8px;font-size:14.5px;display:flex;gap:8px;align-items:center}.draft h4 small{color:var(--mute);font-weight:600}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) 70px 86px 90px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.dl b{display:block}.dl small{color:var(--mute);font-size:11.5px}.dl .in{height:34px;font-size:13px;padding:0 8px}.dl .tt{text-align:right;font-weight:800}
+.dl.miss{opacity:.6}.dl .warn{color:var(--warn);font-weight:700}
+.draft .acts{display:flex;gap:8px;justify-content:flex-end;align-items:center;margin-top:10px;flex-wrap:wrap}.draft .acts b{margin-right:auto;font-size:16px}
+.rr{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}.rr input[type=checkbox]{width:18px;height:18px;accent-color:var(--pink)}.rr .in{width:70px;height:32px}.rr div{flex:1;min-width:0}.rr small{display:block;color:var(--mute);font-size:11.5px}
+.conn{display:grid;gap:10px}.conn .rb-step{border-top:0;padding:0}.conn .tools{margin:8px 0 0}
+.bm{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;background:linear-gradient(135deg,var(--pink),var(--vio));color:#fff!important;font-weight:800;text-decoration:none;cursor:grab;box-shadow:0 10px 26px -10px rgba(255,79,154,.9);animation:bob 3s ease-in-out infinite}
+.chart{display:flex;align-items:flex-end;gap:6px;height:170px;padding:10px 2px 0;border-bottom:1px solid var(--line)}
+.chart .bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.chart .bar i{width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--pink),var(--vio));transform-origin:bottom;animation:grow .8s cubic-bezier(.2,.8,.2,1) both;min-height:3px}
+.chart .bar span{font-size:10px;color:var(--mute);white-space:nowrap}.chart .bar em{font-style:normal;font-size:10px;font-weight:800;color:#FFC2DD}
+@keyframes grow{from{transform:scaleY(0)}}
+.jl{display:grid;gap:6px;max-height:460px;overflow:auto}
+.jb{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid var(--line);animation:slideIn .35s both;font-size:13px}
+.jb>i{font-style:normal;font-size:17px;text-align:center}.jb b{display:block}.jb small{color:var(--mute);font-size:11.5px}
+.tagx{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08)}
+.tagx.done{background:rgba(52,211,153,.15);color:var(--ok)}.tagx.failed{background:rgba(248,113,113,.15);color:var(--bad)}.tagx.check{background:rgba(251,191,36,.15);color:var(--warn)}.tagx.queued,.tagx.running{background:rgba(96,165,250,.15);color:#93C5FD}
+.tagx.running::before,.tagx.queued::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;margin-right:5px;animation:bl 1s infinite}
+.hist{width:100%;border-collapse:collapse;font-size:13px}.hist td,.hist th{padding:8px 6px;border-top:1px solid var(--line);text-align:left}.hist th{color:var(--mute);font-size:11.5px;font-weight:700}.hist td.r,.hist th.r{text-align:right}
+.hist tr.day td{background:rgba(255,79,154,.07);font-weight:800;color:#FFC2DD}
+@media(max-width:900px){.sl-kpi{grid-template-columns:1fr 1fr}.sl-grid{grid-template-columns:1fr}.dl{grid-template-columns:minmax(0,1fr) 60px 80px}.dl .tt{grid-column:1/-1;text-align:left}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .seo-top{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px}
@@ -281,7 +312,7 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
 <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/></g></symbol>
 <symbol id="i-img" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 9"/></g></symbol>
 <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></g></symbol>
-<symbol id="i-bot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.2c1.5.9 3.5.9 5 0"/><circle cx="12" cy="3.5" r="1.2"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol><symbol id="i-seo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 12.5l2-2 1.6 1.4 2.4-3"/></g></symbol><symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></g></symbol><symbol id="i-cog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></g></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.4-1.1L21 8H6.3"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></g></symbol><symbol id="i-bot" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3.5"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.2c1.5.9 3.5.9 5 0"/><circle cx="12" cy="3.5" r="1.2"/></g></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol><symbol id="i-seo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M7.5 12.5l2-2 1.6 1.4 2.4-3"/></g></symbol><symbol id="i-ext" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></g></symbol><symbol id="i-cog" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke-linecap="round"/></g></symbol>
 <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
@@ -320,6 +351,7 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
       <button data-v="slides"><svg><use href="#i-img"/></svg>Photo cards</button>
       <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
       <button data-v="robot"><svg><use href="#i-bot"/></svg>Robot &amp; activity<i class="livedot2"></i></button>
+      <button data-v="sales"><svg><use href="#i-cart"/></svg>Sales robot</button>
       <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO &amp; Google</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
     </nav>
@@ -483,6 +515,49 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
         <label class="f">Extra things Tania should know (offers, delivery news, rules…)<textarea class="in" id="tnNotes" placeholder="e.g. This week 10% off on all cat litter. Friday the Savar shop opens at 3 pm."></textarea></label>
       </div>
     </section>
+    <section class="view" id="v-sales">
+      <div class="rb-hero sl-hero">
+        <div class="rb-orb"><span></span><span></span><span></span><svg><use href="#i-cart"/></svg></div>
+        <div><h3>Sales robot · Express Retail ERP</h3><p class="mute" id="slSub">Loading…</p></div>
+        <button class="btn sm" id="slRefresh"><svg><use href="#i-undo"/></svg>Refresh</button>
+      </div>
+      <div class="rb-status" id="slStatus"></div>
+      <div class="sl-kpi" id="slKpi"></div>
+
+      <div class="sl-grid">
+        <div class="card">
+          <div class="rb-h"><h3>Enter a sale / return</h3><span class="mute" style="font-size:12px">Same as telling the Telegram robot</span></div>
+          <div class="sl-cmd"><input class="in" id="slText" placeholder="সেল whiskas tuna 1.2kg 2টা, catnip 1টা"><button class="btn pri" id="slGo"><svg><use href="#i-send"/></svg>Go</button></div>
+          <div class="chips" id="slChips"><button data-t="সেল whiskas 1টা">🧾 সেল …</button><button data-t="রিটার্ন ">↩️ রিটার্ন (ইনভয়েস)</button><button data-t="আজকের সেল">📊 আজকের সেল</button><button data-t="গতকালের সেল">📅 গতকাল</button><button data-t="মজুদ ">📦 মজুদ …</button></div>
+          <div id="slDrafts"></div>
+        </div>
+        <div class="card conn">
+          <div class="rb-h"><h3>Connection to the ERP</h3><span class="mute" style="font-size:12px">Use one or both</span></div>
+          <div class="rb-step" id="slCloud"><i>☁️</i><div><b>Cloud login <small class="mute" id="slCloudS" style="display:inline;font-weight:600"></small></b><small>Type your Express Retail username &amp; password once. They are kept encrypted on your robot and it logs in again by itself whenever needed — you never type it again.</small>
+            <div id="slCredBox"><div class="tools"><input class="in" id="slU" autocomplete="username" placeholder="ERP username"><input class="in" id="slP" type="password" autocomplete="current-password" placeholder="ERP password"><button class="btn pri" id="slSave"><svg><use href="#i-key"/></svg>Save &amp; test</button></div></div>
+            <div class="tools hide" id="slCredOn"><button class="btn sm" id="slRetry">Test again</button><button class="btn sm" id="slChange">Change login</button><button class="btn sm danger" id="slClear">Remove</button></div></div></div>
+          <div class="rb-step" id="slBridge"><i>🖥️</i><div><b>Shop-PC bridge <small class="mute" id="slBridgeS" style="display:inline;font-weight:600"></small></b><small>Backup that uses the ERP login already open on the shop computer. Drag the pink button to the bookmarks bar once. Then open the ERP in its own tab and click the bookmark — a small pink box appears. Keep that tab open.</small>
+            <div class="tools" id="slBm"></div></div></div>
+          <div class="rb-step"><i>✈️</i><div><b>Telegram</b><small id="slTgS">—</small></div></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:14px">
+        <div class="rb-h"><h3>Sales report <small class="mute" style="font-weight:600;font-size:12px">from the ERP</small></h3><div class="seg" id="slRange"><button data-r="0">Today</button><button class="on" data-r="6">7 days</button><button data-r="29">30 days</button></div></div>
+        <div id="slRep"><div class="empty2">Press a range to load the report.</div></div>
+      </div>
+
+      <div class="rb-grid">
+        <div class="card">
+          <div class="rb-h"><h3>Robot activity</h3><span class="mute" style="font-size:12px">Every ERP task, live</span></div>
+          <div class="jl" id="slJobs"></div>
+        </div>
+        <div class="card">
+          <div class="rb-h"><h3>Robot sales history</h3><span class="mute" style="font-size:12px">By date · returns too</span></div>
+          <div style="max-height:460px;overflow:auto"><table class="hist" id="slHist"></table></div>
+        </div>
+      </div>
+    </section>
     <section class="view" id="v-set">
       <div class="card" style="display:grid;gap:14px">
         <h3 style="margin:0">Delivery</h3>
@@ -506,6 +581,7 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
     <button data-v="slides"><svg><use href="#i-img"/></svg>Cards</button>
     <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
     <button data-v="robot"><svg><use href="#i-bot"/></svg>Robot</button>
+    <button data-v="sales"><svg><use href="#i-cart"/></svg>Sales</button>
     <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
   </nav>
@@ -658,12 +734,12 @@ let entered = false;
 onAuthStateChanged(auth, u => { if (u && !entered) { entered = true; enter(u).catch(() => { entered = false; $('#lockErr').textContent = 'Could not load. Please try again.'; }); } });
 $('#logout').onclick = async () => { await signOut(auth); location.reload(); };
 /* ---------- navigation ---------- */
-const TITLES = { dash: 'Dashboard', prod: 'Products', slides: 'Photo cards', offers: 'Offers', robot: 'Robot & activity', seo: 'SEO & Google', set: 'Settings' };
+const TITLES = { dash: 'Dashboard', prod: 'Products', slides: 'Photo cards', offers: 'Offers', robot: 'Robot & activity', sales: 'Sales robot', seo: 'SEO & Google', set: 'Settings' };
 function go(v) {
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   $$('[data-v]').forEach(b => b.closest('#nav,#mnav') && b.classList.toggle('on', b.dataset.v === v));
   $('#title').textContent = TITLES[v];
-  if (v === 'dash') renderStats(); if (v === 'prod') renderProducts(true); if (v === 'slides') renderSlides(); if (v === 'offers') { renderPick(); renderOffers(); } if (v === 'set') renderSettings(); if (v === 'seo') renderSeo(true); if (v === 'robot') { renderBotSettings(); loadRobot(); } clearInterval(window._rbT); if (v === 'robot') window._rbT = setInterval(() => document.visibilityState === 'visible' && loadRobot(true), 15000);
+  if (v === 'dash') renderStats(); if (v === 'prod') renderProducts(true); if (v === 'slides') renderSlides(); if (v === 'offers') { renderPick(); renderOffers(); } if (v === 'set') renderSettings(); if (v === 'seo') renderSeo(true); if (v === 'robot') { renderBotSettings(); loadRobot(); } clearInterval(window._rbT); if (v === 'robot') window._rbT = setInterval(() => document.visibilityState === 'visible' && loadRobot(true), 15000); clearInterval(window._slT); if (v === 'sales') { loadSales(); window._slT = setInterval(() => document.visibilityState === 'visible' && loadSales(true), 6000); }
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.addEventListener('click', e => {
@@ -915,12 +991,12 @@ async function api(path, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status); return j;
 }
 const ago = t => { const s = Math.round((Date.now() - t) / 1000); return s < 60 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
-const KIND = { in: ['💬', 'Customer'], out: ['🌸', 'Tania'], order: ['🛒', 'New order'], change: ['🛠️', 'Change'], robot: ['🤖', 'Robot'], human: ['🧑‍💼', 'Team reply'], handoff: ['🙋', 'Wants a person'] };
+const KIND = { in: ['💬', 'Customer'], out: ['🌸', 'Tania'], order: ['🛒', 'New order'], change: ['🛠️', 'Change'], robot: ['🤖', 'Robot'], human: ['🧑‍💼', 'Team reply'], handoff: ['🙋', 'Wants a person'], sales: ['🧾', 'Sales robot'] };
 let RB = null, lastLogId = 0, lgF = '';
 function renderBotSettings() { const b = D.bot || {}; $('#tnOn').checked = b.on !== false; $('#tnGreet').value = b.greetBn || ''; $('#tnNotes').value = b.notes || ''; }
 $('#tnOn').addEventListener('change', e => { D.bot = { ...(D.bot || {}), on: e.target.checked }; touch(); toast(e.target.checked ? 'Tania ON — publish to apply' : 'Tania OFF — publish to apply'); });
 [['#tnGreet', 'greetBn'], ['#tnNotes', 'notes']].forEach(([sel, k]) => $(sel).addEventListener('input', e => { D.bot = { ...(D.bot || {}), [k]: e.target.value.trim() }; touch(); }));
-function count(el, to) { const from = +el.dataset.v || 0; el.dataset.v = to; const t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / 700); el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+function count(el, to) { const from = +el.dataset.v || 0; el.dataset.v = to; const t0 = performance.now(); const f = n => { const k = Math.min(1, (n - t0) / 700); const v = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))); el.textContent = el.dataset.money ? '৳' + v.toLocaleString('en-IN') : v; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }
 async function loadRobot(quiet) {
   try { RB = await api('/admin/overview'); } catch (e) { if (!quiet) $('#rbSub').textContent = 'Could not reach the robot: ' + e.message; return; }
   const c = RB.counts || {};
@@ -958,6 +1034,89 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-rin]')) document.querySelector(`[data-rsend="${CSS.escape(e.target.dataset.rin)}"]`).click(); });
 document.addEventListener('change', async e => { const s2 = e.target.closest('[data-ost]'); if (!s2) return; try { await api('/admin/orders/' + s2.dataset.ost, { status: s2.value }); s2.className = 'in st-' + s2.value; toast('Order updated — customer informed'); loadRobot(true); } catch (er) { toast(er.message); } });
+/* ---------- Sales robot (Express Retail ERP) ---------- */
+let SL = null, slRangeN = 6, slRepJob = 0;
+const tkx = n => '৳' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const JN = { match: ['🔎', 'Finding products'], stock: ['📦', 'Stock check'], sale: ['🧾', 'Sale entry'], return_info: ['🔍', 'Invoice lookup'], return: ['↩️', 'Return entry'], report: ['📊', 'Report'], ping: ['🔌', 'Connection test'] };
+const JS = { queued: 'waiting', running: 'working', done: 'done', failed: 'failed', check: 'please check' };
+async function loadSales(quiet) {
+  try { SL = await api('/admin/erp'); } catch (e) { if (!quiet) $('#slSub').textContent = 'Could not reach the robot: ' + e.message; return; }
+  const c = SL.cloud, br = SL.bridge, online = br.seen && Date.now() - br.seen < 60e3;
+  const cloudOk = c.has && !(c.bad && Date.now() - c.bad < 10 * 60e3);
+  $('#slSub').textContent = (cloudOk || online) ? `Ready — tell the Telegram robot “সেল …” and it enters it in the ERP after you confirm${cloudOk ? ' · cloud' : ''}${online ? ' · shop PC' : ''}` : 'Connect the ERP below (cloud login, shop-PC bridge or both)';
+  const st = [[cloudOk ? 'on' : c.has ? 'wait' : 'off', '☁️', 'Cloud login', cloudOk ? (c.user || 'Logged in') : c.has ? 'Problem — see below' : 'Not set'], [online ? 'on' : br.key ? 'wait' : 'off', '🖥️', 'Shop-PC bridge', online ? 'Online now' : br.seen ? 'Last seen ' + ago(br.seen) : br.key ? 'Not started' : 'Not set'], [SL.tg ? 'on' : 'off', '✈️', 'Telegram', SL.tg ? 'Owner connected' : 'Set up in Robot tab'], [(SL.jobs || []).some(j => j.status === 'queued' || j.status === 'running') ? 'wait' : 'on', '⚙️', 'Queue', ((SL.jobs || []).filter(j => j.status === 'queued').length || 'No') + ' waiting']];
+  $('#slStatus').innerHTML = st.map(([k, i, b, s2], n) => `<div class="rs ${k}" style="animation-delay:${n * 50}ms"><i>${i}</i><div><b>${b}</b><small>${esc(s2)}</small></div></div>`).join('');
+  const rt = SL.rep.today, rob = Object.fromEntries((SL.robotToday || []).map(x => [x.kind, x]));
+  const kp = [[rt && rt.from === SL.today ? rt.total : null, 'Today’s sales (ERP)', rt && rt.from === SL.today ? (rt.n + ' invoices · ' + ago(rt.at)) : 'press “Today” in the report', 'rgba(52,211,153,.35)'], [(rob.sale && rob.sale.t) || 0, 'Entered by robot today', ((rob.sale && rob.sale.n) || 0) + ' sales', 'rgba(255,79,154,.35)'], [(rob.return && rob.return.t) || 0, 'Returns by robot today', ((rob.return && rob.return.n) || 0) + ' returns', 'rgba(251,191,36,.35)'], [(SL.sales || []).length, 'Robot entries saved', 'history below', 'rgba(168,121,255,.35)']];
+  if (!$('#slKpi').children.length) $('#slKpi').innerHTML = kp.map(([, l, , g], i) => `<div class="stat" style="--g:${g};animation:fade .5s ${i * 60}ms both"><b data-v="0">0</b><span>${l}</span><small></small></div>`).join('');
+  $$('#slKpi .stat').forEach((el, i) => { const v = kp[i][0]; const b = el.querySelector('b'); if (v == null) { b.textContent = '—'; b.dataset.v = 0; } else { if (i < 3) b.dataset.money = 1; count(b, Math.round(v)); } el.querySelector('small').textContent = kp[i][2]; });
+  $('#slCloudS').textContent = c.has ? (cloudOk ? '· ✅ ' + (c.user || '') : '· ⚠️ ' + (c.err || 'problem')) : '· not set';
+  $('#slCredBox').classList.toggle('hide', c.has && !window._slChange); $('#slCredOn').classList.toggle('hide', !c.has || !!window._slChange);
+  $('#slCloud').classList.toggle('done', cloudOk); $('#slBridge').classList.toggle('done', online);
+  $('#slBridgeS').textContent = online ? '· ✅ online' : br.seen ? '· last seen ' + ago(br.seen) : '';
+  if (br.key) { const bm = `javascript:(function(){window.SZB_KEY='${br.key}';var s=document.createElement('script');s.src='${BOT_API}/erp/bridge.js?'+Date.now();document.body.appendChild(s)})()`; if ($('#slBm').dataset.k !== br.key) { $('#slBm').dataset.k = br.key; $('#slBm').innerHTML = `<a class="bm" href="${esc(bm)}">🤖 Soniaz Bridge</a><button class="btn sm" id="slCopyBm">Copy</button><button class="btn sm" id="slNewKey">New key</button>`; $('#slBm .bm').addEventListener('click', ev => { ev.preventDefault(); toast('Drag this button to your bookmarks bar ⭐'); }); $('#slCopyBm').onclick = () => { navigator.clipboard.writeText(bm).then(() => toast('Copied — add it as a bookmark’s URL')); }; $('#slNewKey').onclick = newKey; } }
+  else if (!$('#slBm').querySelector('#slMake')) { $('#slBm').dataset.k = ''; $('#slBm').innerHTML = '<button class="btn pri sm" id="slMake">Create bridge button</button>'; $('#slMake').onclick = newKey; }
+  $('#slTgS').innerHTML = SL.tg ? 'Say or type to your robot: <b>সেল whiskas 2টা</b> · <b>রিটার্ন 2604410</b> · <b>আজকের সেল</b> · <b>মজুদ catnip</b> · 🎤 voice works too. You confirm every sale with a button before it is entered.' : 'Connect Telegram in the <b>Robot &amp; activity</b> tab first.';
+  renderJobs(); renderDrafts(); renderHist();
+  const rr = slRangeN === 0 ? SL.rep.today : SL.rep.range; if (rr && !slRepJob && !window._slRepShown) { window._slRepShown = 1; renderRep(rr); }
+  if (slRepJob) { const j = SL.jobs.find(x => x.id === slRepJob); if (j && j.status !== 'queued' && j.status !== 'running') { slRepJob = 0; if (j.status === 'done' && rr) renderRep(rr); else $('#slRep').innerHTML = `<div class="empty2">Report failed: ${esc(j.err || '')}</div>`; } }
+}
+async function newKey() { if (SL && SL.bridge.key && !confirm('Make a new bridge button? The old bookmark will stop working.')) return; try { await api('/admin/erp/bridge-key', {}); toast('Bridge button ready — drag it to the bookmarks bar'); loadSales(); } catch (e) { toast(e.message); } }
+function jobLine(j) {
+  const [i2, n] = JN[j.type] || ['•', j.type]; const d = j.data || {}, r = j.result || {};
+  let t = '';
+  if (j.type === 'sale') t = r.invoice ? `Invoice ${r.invoice} · ${tkx(r.total)} · ${(r.items || []).map(x => x.name + ' ×' + x.qty).join(', ')}` : (d.items || []).map(x => x.name + ' ×' + x.qty).join(', ');
+  else if (j.type === 'return' || j.type === 'return_info') t = 'Invoice ' + (d.invoice || '') + (r.total ? ' · ' + tkx(r.total) : '');
+  else if (j.type === 'match') t = (d.items || []).map(x => (x.said || x.q) + ' ×' + x.qty).join(', ');
+  else if (j.type === 'stock') t = d.q || ''; else if (j.type === 'report') t = (d.from || '') + (d.to && d.to !== d.from ? ' → ' + d.to : '');
+  return { i2, n, t };
+}
+function renderJobs() {
+  const L = SL.jobs || [];
+  $('#slJobs').innerHTML = L.length ? L.map((j, k) => { const x = jobLine(j); return `<div class="jb" style="animation-delay:${Math.min(k, 12) * 25}ms"><i>${x.i2}</i><div><b>${esc(x.n)} <small>· ${esc(j.who || '')}${j.via ? ' · ' + (j.via === 'bridge' ? 'shop PC' : 'cloud') : ''}</small></b><small>${esc(x.t)}${j.err && j.status !== 'done' ? ' — ' + esc(j.err) : ''}</small></div><div style="text-align:right"><span class="tagx ${j.status}">${JS[j.status] || j.status}</span><br><small>${ago(j.at)}</small></div></div>`; }).join('') : '<div class="empty2">Nothing yet — try “আজকের সেল”.</div>';
+}
+function renderDrafts() {
+  const L = (SL.jobs || []).filter(j => j.draft && j.dstate === 'open');
+  const box = $('#slDrafts'); const focus = document.activeElement && box.contains(document.activeElement); if (focus) return;
+  box.innerHTML = L.map(j => { const d = j.draft;
+    if (d.kind === 'sale') { let sub = 0; const rows = d.lines.map((l, i) => { const c = l.cands[l.pick || 0]; if (!c) return `<div class="dl miss"><div><b>❓ ${esc(l.q)}</b><small>Not found in the ERP — will be skipped</small></div></div>`; const rate = l.rate || c.rate, t = rate * l.qty; sub += t; return `<div class="dl"><div><b>${esc(c.name)}</b><small>${c.stock != null ? 'Stock ' + c.stock : 'service'}${c.stock != null && l.qty > c.stock ? ' · <span class="warn">not enough stock!</span>' : ''}${l.cands.length > 1 ? ` · <a href="#" data-dalt="${j.id}:${i}">🔁 other match</a>` : ''}</small></div><input class="in" type="number" min="0" step="any" value="${l.qty}" data-dq="${j.id}:${i}" title="Quantity"><input class="in" type="number" min="0" step="any" value="${rate}" data-dr="${j.id}:${i}" title="Price"><span class="tt">${tkx(t)}</span></div>`; }).join(''); const disc = Math.min(+d.discount || 0, sub);
+      return `<div class="draft"><h4>🧾 Sale draft #${j.id} <small>· from ${esc(j.who || '')}</small></h4>${rows}<div class="acts"><b>${disc ? 'Discount −' + tkx(disc) + ' · ' : ''}Total ${tkx(sub - disc)}</b><button class="btn sm" data-dop="${j.id}:x">Cancel</button><button class="btn pri sm" data-dop="${j.id}:c">✅ Confirm &amp; enter in ERP</button></div></div>`; }
+    let tot = 0; const rows = d.rows.map((r, i) => { const left = r.qty - r.ret; tot += (r.sel || 0) * r.rate; return `<div class="rr"><input type="checkbox" ${r.sel ? 'checked' : ''} ${left <= 0 ? 'disabled' : ''} data-rt="${j.id}:${i}"><div><b>${esc(r.name)}</b><small>Sold ${r.qty}${r.ret ? ' · returned before ' + r.ret : ''} × ${tkx(r.rate)}</small></div><input class="in" type="number" min="0" max="${left}" step="any" value="${r.sel || 0}" data-rq="${j.id}:${i}" ${left <= 0 ? 'disabled' : ''}></div>`; }).join('');
+    return `<div class="draft"><h4>↩️ Return draft #${j.id} <small>· invoice ${esc(d.sale.invoice)} · ${esc(d.sale.date)} · ${tkx(d.sale.total)}</small></h4>${rows}<div class="acts"><b>Refund ${tkx(tot)}</b><button class="btn sm" data-dop="${j.id}:x">Cancel</button><button class="btn pri sm" data-dop="${j.id}:c" ${tot ? '' : 'disabled'}>✅ Confirm return</button></div></div>`;
+  }).join('');
+}
+function renderHist() {
+  const L = SL.sales || []; let last = '', h = '<tr><th>Invoice</th><th>Items</th><th class="r">Amount</th></tr>';
+  const byDay = {}; L.forEach(x => { (byDay[x.date] = byDay[x.date] || { s: 0, r: 0 }); x.kind === 'sale' ? byDay[x.date].s += x.total : byDay[x.date].r += x.total; });
+  L.forEach(x => { if (x.date !== last) { last = x.date; const b = byDay[x.date]; h += `<tr class="day"><td colspan="2">${esc(new Date(x.date + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</td><td class="r">${tkx(b.s)}${b.r ? ' · ↩️ ' + tkx(b.r) : ''}</td></tr>`; } let it = []; try { it = JSON.parse(x.items); } catch (e) {} h += `<tr><td>${x.kind === 'return' ? '↩️' : '🧾'} <b>${esc(x.invoice)}</b><br><small class="mute">${esc(x.who || '')} · ${new Date(x.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</small></td><td>${it.map(i => esc(i.name) + ' ×' + i.qty).join('<br>')}${x.kind === 'sale' ? `<br><a href="#" data-ret="${esc(x.invoice)}" style="color:#FF9BC8;font-size:12px">Return…</a>` : ''}</td><td class="r">${x.kind === 'return' ? '−' : ''}${tkx(x.total)}</td></tr>`; });
+  $('#slHist').innerHTML = L.length ? h : '<tr><td class="mute">Sales entered by the robot appear here, grouped by date.</td></tr>';
+}
+function renderRep(r) {
+  const days = []; const end = new Date(r.to + 'T00:00Z'), start = new Date(r.from + 'T00:00Z'); for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) { const k = d.toISOString().slice(0, 10); days.push([k, (r.days[k] || { t: 0, n: 0 })]); }
+  const max = Math.max(1, ...days.map(([, v]) => v.t));
+  const chart = days.length > 1 ? `<div class="chart">${days.map(([k, v], i) => `<div class="bar" title="${k}: ${tkx(v.t)} · ${v.n} invoices"><em>${v.t ? (v.t >= 1000 ? (v.t / 1000).toFixed(1) + 'k' : Math.round(v.t)) : ''}</em><i style="height:${Math.max(2, v.t / max * 100)}%;animation-delay:${i * 30}ms"></i><span>${days.length > 10 ? (i % 3 ? '' : k.slice(8)) : k.slice(5)}</span></div>`).join('')}</div>` : '';
+  $('#slRep').innerHTML = `<div class="sl-kpi" style="margin:4px 0 12px">${[[tkx(r.total), 'Total sales'], [r.n, 'Invoices'], [tkx(r.due), 'Due (baki)'], [tkx(r.ret), 'Returns']].map(([v, l], i) => `<div class="stat" style="animation:fade .4s ${i * 50}ms both"><b style="font-size:22px">${v}</b><span>${l}</span></div>`).join('')}</div>${chart}<div class="mute" style="font-size:12px;margin-top:8px">${esc(r.from)}${r.to !== r.from ? ' → ' + esc(r.to) : ''} · updated ${ago(r.at)}${r.last && r.last.length ? ' · latest: ' + r.last.slice(0, 4).map(x => x.inv + ' ' + tkx(x.total)).join(', ') : ''}</div>`;
+}
+async function slRun(text) { text = String(text || '').trim(); if (!text) return; $('#slGo').disabled = true; try { const r = await api('/admin/erp/cmd', { text }); toast(r.msg ? r.msg.replace(/<[^>]+>/g, '') : 'Working…'); $('#slText').value = ''; setTimeout(() => loadSales(true), 1200); setTimeout(() => loadSales(true), 4000); } catch (e) { toast(e.message); } $('#slGo').disabled = false; }
+$('#slGo').onclick = () => slRun($('#slText').value);
+$('#slText').addEventListener('keydown', e => { if (e.key === 'Enter') slRun(e.target.value); });
+$('#slChips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const t = b.dataset.t; if (/ $/.test(t) || t.includes('…')) { $('#slText').value = t; $('#slText').focus(); } else if (/^সেল whiskas/.test(t)) { $('#slText').value = 'সেল '; $('#slText').focus(); } else slRun(t); });
+$('#slRefresh').onclick = () => loadSales();
+$('#slSave').onclick = async () => { const u2 = $('#slU').value.trim(), p2 = $('#slP').value; if (!u2 || !p2) { toast('Type the ERP username and password'); return; } $('#slSave').disabled = true; $('#slSave').lastChild.textContent = 'Testing…'; try { await api('/admin/erp/cred', { u: u2, p: p2 }); $('#slP').value = ''; window._slChange = false; toast('ERP connected ✓ — the robot logs in by itself from now on'); loadSales(); } catch (e) { toast(e.message); } $('#slSave').disabled = false; $('#slSave').lastChild.textContent = 'Save & test'; };
+$('#slRetry').onclick = async () => { try { await api('/admin/erp/retry-cloud', {}); toast('Cloud login works ✓'); } catch (e) { toast(e.message); } loadSales(); };
+$('#slChange').onclick = () => { window._slChange = true; loadSales(); };
+$('#slClear').onclick = async () => { if (!confirm('Remove the saved ERP login from the robot?')) return; await api('/admin/erp/cred-clear', {}); toast('Removed'); loadSales(); };
+$('#slRange').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b) return; $$('#slRange button').forEach(x => x.classList.toggle('on', x === b)); slRangeN = +b.dataset.r; const to = SL ? SL.today : new Date().toISOString().slice(0, 10); const f = new Date(to + 'T00:00Z'); f.setUTCDate(f.getUTCDate() - slRangeN); $('#slRep').innerHTML = '<div class="empty2">Loading from the ERP…</div>'; try { const r = await api('/admin/erp/report', { from: f.toISOString().slice(0, 10), to, key: slRangeN === 0 ? 'today' : 'range' }); slRepJob = r.id; await loadSales(true); if (!r.done && !r.bridge) $('#slRep').innerHTML = '<div class="empty2">Waiting for the ERP connection (cloud login or shop-PC bridge)…</div>'; } catch (er) { toast(er.message); } });
+document.addEventListener('click', async e => {
+  const op = e.target.closest('[data-dop]'); if (op) { const [id, o] = op.dataset.dop.split(':'); if (o === 'c' && !confirm('Enter this in the ERP now?')) return; op.disabled = true; try { const r = await api('/admin/erp/draft/' + id, { op: o }); toast(r.msg); } catch (er) { toast(er.message); } setTimeout(() => loadSales(true), 800); setTimeout(() => loadSales(true), 4000); return; }
+  const al = e.target.closest('[data-dalt]'); if (al) { e.preventDefault(); const [id, i] = al.dataset.dalt.split(':'); await api('/admin/erp/draft/' + id, { op: 'a', i: +i }); loadSales(true); return; }
+  const rt = e.target.closest('[data-rt]'); if (rt) { const [id, i] = rt.dataset.rt.split(':'); await api('/admin/erp/draft/' + id, { op: 't', i: +i }); rt.blur(); loadSales(true); return; }
+  const rn = e.target.closest('[data-ret]'); if (rn) { e.preventDefault(); slRun('রিটার্ন ' + rn.dataset.ret); scrollTo({ top: 0, behavior: 'smooth' }); }
+});
+document.addEventListener('change', async e => {
+  const q = e.target.closest('[data-dq],[data-dr]'); if (q) { const [id, i] = (q.dataset.dq || q.dataset.dr).split(':'); const row = q.closest('.dl'); await api('/admin/erp/draft/' + id, { op: 'q', i: +i, qty: row.querySelector('[data-dq]').value, rate: row.querySelector('[data-dr]').value }); q.blur(); loadSales(true); return; }
+  const rq = e.target.closest('[data-rq]'); if (rq) { const [id, i] = rq.dataset.rq.split(':'); await api('/admin/erp/draft/' + id, { op: 'q', i: +i, qty: rq.value }); rq.blur(); loadSales(true); }
+});
 /* ---------- publish ---------- */
 $('#discard').onclick = () => { if (!confirm('Discard all unpublished changes?')) return; D = JSON.parse(JSON.stringify(LIVE)); pending = {}; touch(); go('dash'); toast('Changes discarded'); };
 function step(txt, ok) { const li = document.createElement('li'); li.className = ok ? 'ok' : ''; li.innerHTML = (ok ? ic('check') : '<svg width="16" height="16"><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>') + esc(txt); $('#pubSteps').appendChild(li); }
