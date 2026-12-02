@@ -11,7 +11,7 @@ const DATA_URL = 'https://meownest-website.pages.dev/data/shop.js';
 const DATA_BASE = 'https://meownest-website.pages.dev/';
 const FS = 'https://firestore.googleapis.com/v1/projects/soniaz-website/databases/(default)/documents/shop/data?key=AIzaSyAoRWHFgCJQzgvgEtQrI9-Z-PxnXHaEbMI';
 const GRAPH = 'https://graph.facebook.com/v21.0';
-const MODELS = ['@cf/google/gemma-3-12b-it', '@cf/meta/llama-3.1-8b-instruct-fast'];
+const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-3.1-8b-instruct-fast'];
 const WA = '01722-328825';
 
 const CATS = { food: ['Food', 'খাবার'], treats: ['Treats', 'ট্রিটস'], litter: ['Litter', 'লিটার'], beds: ['Beds & houses', 'বেড ও ঘর'], toys: ['Toys', 'খেলনা'], scratch: ['Scratchers', 'স্ক্র্যাচার'], groom: ['Grooming', 'গ্রুমিং'], bath: ['Bath', 'গোসল'], bowls: ['Bowls & feeders', 'বাটি ও ফিডার'], collar: ['Collars & harness', 'কলার ও হারনেস'], dress: ['Clothes', 'পোশাক'], health: ['Health', 'স্বাস্থ্য'], travel: ['Travel', 'ট্রাভেল'] };
@@ -63,8 +63,23 @@ function catOf(q) { const t = String(q).toLowerCase(); for (const [k, ws] of Obj
 
 /* ---------- Messenger send helpers ---------- */
 async function send(env, psid, message, extra = {}) {
+  await setupOnce(env);
   const r = await fetch(`${GRAPH}/me/messages?access_token=${env.PAGE_TOKEN}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message, ...extra }) });
-  if (!r.ok) console.log('send fail', r.status, (await r.text()).slice(0, 300));
+  if (!r.ok) { const t = (await r.text()).slice(0, 300); console.log('send fail', r.status, t); return false; }
+  return true;
+}
+/* one-time page setup: allow our links/images inside Messenger, Get Started button, greeting */
+let SETUP = false;
+async function setupOnce(env, force) {
+  if (SETUP && !force) return; SETUP = true;
+  if (!force && await env.SZ.get('setup:v2')) return;
+  const r = await fetch(`${GRAPH}/me/messenger_profile?access_token=${env.PAGE_TOKEN}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
+    whitelisted_domains: ['https://soniazpetmart.github.io', 'https://meownest-website.pages.dev'],
+    get_started: { payload: 'GET_STARTED' },
+    greeting: [{ locale: 'default', text: 'আসসালামু আলাইকুম! 🌸 Soniaz Pet Mart-এ স্বাগতম। আমি তানিয়া — প্রোডাক্ট, দাম, অর্ডার সব কিছুতে সাহায্য করবো 🐾' }]
+  }) });
+  const t = await r.text(); console.log('setup', r.status, t.slice(0, 200));
+  if (r.ok) await env.SZ.put('setup:v2', '1');
 }
 const act = (env, psid, a) => fetch(`${GRAPH}/me/messages?access_token=${env.PAGE_TOKEN}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ recipient: { id: psid }, sender_action: a }) });
 const QR = (bn) => [
@@ -73,10 +88,12 @@ const QR = (bn) => [
   { content_type: 'text', title: bn ? '📦 অর্ডার করবো' : '📦 Order', payload: 'ORDER_HELP' },
   { content_type: 'text', title: bn ? '📍 দোকানের ঠিকানা' : '📍 Shop address', payload: 'SHOP_INFO' },
   { content_type: 'text', title: bn ? '👩 মানুষের সাথে কথা' : '👩 Talk to a person', payload: 'HUMAN' }];
+function listText(list, bn) { return list.slice(0, 8).map((p, i) => `${i + 1}. ${p.name}${p.size ? ' (' + p.size + ')' : ''} — ${taka(p.price)}${p.stock === 'out' ? (bn ? ' (স্টকে নেই)' : ' (out of stock)') : ''}\n   ${SITE}#p-${p.id}`).join('\n'); }
+async function sendCards(env, psid, S, list, bn) { if (!(await send(env, psid, cards(S, list, bn)))) await send(env, psid, { text: listText(list, bn).slice(0, 1900) }); }
 function cards(S, list, bn) {
   const els = list.slice(0, 10).map(p => ({
     title: p.name.slice(0, 80),
-    subtitle: `${taka(p.price)}${p.old > p.price ? ` (আগে ${taka(p.old)})` : ''} · ${p.brand}${p.size ? ' · ' + p.size : ''}\n${p.stock === 'out' ? (bn ? '❌ স্টকে নেই' : '❌ Out of stock') : p.stock === 'low' ? (bn ? '⚠️ অল্প আছে' : '⚠️ Few left') : (bn ? '✅ স্টকে আছে' : '✅ In stock')}`.slice(0, 80),
+    subtitle: `${taka(p.price)}${p.old > p.price ? ' (আগে ' + taka(p.old) + ')' : ''} · ${p.size || p.brand} · ${p.stock === 'out' ? (bn ? 'স্টকে নেই' : 'Out of stock') : p.stock === 'low' ? (bn ? 'অল্প আছে' : 'Few left') : (bn ? 'স্টকে আছে' : 'In stock')}`.slice(0, 80),
     image_url: p.img || SITE + 'logo.jpg',
     default_action: { type: 'web_url', url: `${SITE}#p-${p.id}` },
     buttons: [
@@ -84,7 +101,7 @@ function cards(S, list, bn) {
       { type: 'postback', title: bn ? 'ℹ️ বিস্তারিত' : 'ℹ️ Details', payload: 'P_' + p.id },
       { type: 'web_url', url: `${SITE}#p-${p.id}`, title: bn ? '🌐 ওয়েবসাইটে দেখুন' : '🌐 View on website' }]
   }));
-  return { attachment: { type: 'template', payload: { template_type: 'generic', image_aspect_ratio: 'square', elements: els } } };
+  return { attachment: { type: 'template', payload: { template_type: 'generic', elements: els } } };
 }
 const isBn = t => /[ঀ-৿]/.test(t || '');
 
@@ -190,7 +207,7 @@ async function handle(env, ev) {
   if (payload.startsWith('CAT_')) {
     const k = payload.slice(4), list = S.P.filter(p => p.cat === k && p.stock !== 'out').sort((a, b) => b.pop - a.pop).slice(0, 10);
     if (!list.length) await send(env, psid, { text: B ? 'দুঃখিত, এই ক্যাটাগরিতে এখন কিছু স্টকে নেই।' : 'Sorry, nothing in stock in this category right now.' });
-    else { await send(env, psid, { text: B ? `${CATS[k]?.[1] || k} — জনপ্রিয় প্রোডাক্টগুলো 👇 (ডানে স্ক্রল করুন)` : `${CATS[k]?.[0] || k} — popular picks 👇 (swipe)` }); await send(env, psid, cards(S, list, B)); st.lastShown = list.map(p => p.id); await send(env, psid, { text: B ? `সব দেখতে: ${SITE}` : `See all: ${SITE}`, quick_replies: QR(B) }); }
+    else { await send(env, psid, { text: B ? `${CATS[k]?.[1] || k} — জনপ্রিয় প্রোডাক্টগুলো 👇 (ডানে স্ক্রল করুন)` : `${CATS[k]?.[0] || k} — popular picks 👇 (swipe)` }); await sendCards(env, psid, S, list, B); st.lastShown = list.map(p => p.id); await send(env, psid, { text: B ? `সব দেখতে: ${SITE}` : `See all: ${SITE}`, quick_replies: QR(B) }); }
     await save(); return;
   }
   if (payload.startsWith('P_')) {
@@ -233,7 +250,7 @@ async function handle(env, ev) {
   const out = await think(env, S, st, text);
   if (!out) {
     const hits = search(S, text, 6);
-    if (hits.length) { await send(env, psid, { text: B ? 'এই প্রোডাক্টগুলো দেখুন 👇' : 'Have a look at these 👇' }); await send(env, psid, cards(S, hits, B)); st.lastShown = hits.map(p => p.id); }
+    if (hits.length) { await send(env, psid, { text: B ? 'এই প্রোডাক্টগুলো দেখুন 👇' : 'Have a look at these 👇' }); await sendCards(env, psid, S, hits, B); st.lastShown = hits.map(p => p.id); }
     else await send(env, psid, { text: B ? `ধন্যবাদ! আমাদের টিম শীঘ্রই রিপ্লাই দেবে। জরুরি হলে কল করুন ${WA} 😊` : `Thanks! Our team will reply soon. For urgent help call ${WA} 😊`, quick_replies: QR(B) });
     await save(); return;
   }
@@ -252,7 +269,7 @@ async function handle(env, ev) {
     if (reply) await send(env, psid, { text: reply, ...(out.handoff ? {} : {}) });
     let show = (Array.isArray(out.show) ? out.show : []).map(id => byId(S, id)).filter(Boolean).slice(0, 6);
     if (!show.length && out.cat && CATS[out.cat]) show = S.P.filter(p => p.cat === out.cat && p.stock !== 'out').sort((a, b) => b.pop - a.pop).slice(0, 8);
-    if (show.length) { await send(env, psid, cards(S, show, B)); st.lastShown = show.map(p => p.id); }
+    if (show.length) { await sendCards(env, psid, S, show, B); st.lastShown = show.map(p => p.id); }
     if (st.order.items.length && out.confirm === false && /অর্ডার|order|নিব|নেব|নিবো|কিনব/i.test(text)) { const ot = orderText(S, st.order, B); if (!reply.includes('৳')) await send(env, psid, { text: (B ? '🧾 আপনার অর্ডার:\n' : '🧾 Your order:\n') + ot.text }); }
   }
   st.hist.push({ role: 'user', content: text }, { role: 'assistant', content: reply || '(showed products)' });
@@ -326,6 +343,7 @@ export default {
       return new Response('EVENT_RECEIVED');
     }
     if (u.pathname.startsWith('/admin/')) return adminApi(req, env, u);
+    if (u.pathname === '/setup') { SETUP = false; await setupOnce(env, true); return new Response('setup done'); }
     if (u.pathname === '/health') { const S = await shop(env); return Response.json({ ok: true, products: S.P.length, token: !!env.PAGE_TOKEN, ai: !!env.AI }); }
     if (u.pathname === '/try') { // quick test of Tania's brain without Messenger (max 40 a day)
       const day = 'try:' + new Date().toISOString().slice(0, 10), n = +(await env.SZ.get(day)) || 0; if (n >= 40) return new Response('limit', { status: 429 }); await env.SZ.put(day, String(n + 1), { expirationTtl: 172800 });
