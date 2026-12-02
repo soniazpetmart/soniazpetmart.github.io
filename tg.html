@@ -314,6 +314,8 @@ else {
   if (P.get('tab') === 'sales') tab('sales');
 }
 bar();
+if (INIT) setInterval(() => { if (document.visibilityState === 'visible' && !busy) boot(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (INIT && document.visibilityState === 'visible') boot(); });
 </script>
 </body>
 </html>
