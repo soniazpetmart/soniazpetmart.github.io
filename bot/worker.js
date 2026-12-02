@@ -486,6 +486,8 @@ const HELP = `🤖 <b>Soniaz রোবট</b> — মুখের কথায�
 • <code>তানিয়া বন্ধ</code> / <code>তানিয়া চালু</code>
 • <code>রিপোর্ট</code> — আজকের হিসাব (Messenger)
 🧾 <b>দোকানের সেল (ERP)</b>
+• নিচের <b>🛒 সেল প্যানেল</b> — নাম লিখলেই পণ্য, দাম বদলে সেল
+• <code>আজকের সেলগুলো</code> — সব ইনভয়েস পণ্যের নামসহ
 • <code>সেল whiskas tuna 1.2kg 2টা, catnip 1টা</code> (দাম আলাদা: <code>@450</code>, ছাড়: <code>ছাড় 50</code>)
 • <code>রিটার্ন 2604410</code> · <code>রিটার্ন 2604410 সব</code>
 • <code>আজকের সেল</code> · <code>গতকালের সেল</code> · <code>এই মাসের সেল</code> · <code>সেল 25/11</code>
@@ -541,11 +543,12 @@ async function tgPhoto(env, msg) {
   return tgSay(env, chat, `✅ ছবি বদলানো হয়েছে: ${esc(L[0].name)}`);
 }
 async function tgUpdate(env, u) {
+  await tgHooks(env).catch(() => {});
   if (u.callback_query) return tgCallback(env, u.callback_query);
   const msg = u.message; if (!msg || !msg.chat) return; const chat = msg.chat.id; const owner = await DB(env).get('tg:owner');
   if (msg.contact) {
     const ph = String(msg.contact.phone_number || '').replace(/\D/g, '');
-    if (msg.contact.user_id === msg.from.id && ph.endsWith(OWNER_PHONE)) { await DB(env).put('tg:owner', String(chat)); await log(env, 'robot', 'Telegram', 'Owner connected'); return tgSay(env, chat, '✅ আপনি মালিক হিসেবে যুক্ত হয়েছেন! এখন থেকে নতুন অর্ডার আর কাস্টমারের মেসেজ এখানে আসবে।\n\n' + HELP, { reply_markup: { remove_keyboard: true } }); }
+    if (msg.contact.user_id === msg.from.id && ph.endsWith(OWNER_PHONE)) { await DB(env).put('tg:owner', String(chat)); await log(env, 'robot', 'Telegram', 'Owner connected'); await tgSay(env, chat, '✅ আপনি মালিক হিসেবে যুক্ত হয়েছেন! এখন থেকে নতুন অর্ডার আর কাস্টমারের মেসেজ এখানে আসবে।\n\n' + HELP, { reply_markup: KB() }); await DB(env).put('tg:kbsent', TG_VER); return tgHooks(env, true); }
     return tgSay(env, chat, '❌ এই নম্বরটা মালিকের নয়।');
   }
   if (String(chat) !== String(owner)) {
@@ -558,7 +561,15 @@ async function tgUpdate(env, u) {
     if (!text) return;
     if (msg.reply_to_message) { const psid = await DB(env).get('tgmap:' + msg.reply_to_message.message_id); if (psid) return tgSay(env, chat, await runAction(env, { action: 'reply', psid, value: text }, 'Owner (Telegram)')); }
     await log(env, 'robot', 'Owner (Telegram)', text);
-    let a = robot(text) || salesRobot(text), via = 'robot';
+    const sc = text.replace(/@\w+$/, '');
+    if (/^\/(?:start|menu)$|^(?:মেনু|menu)$/i.test(sc)) return tgSay(env, chat, '📋 শর্টকাট বাটনগুলো নিচে 👇  <b>🛒 সেল প্যানেল</b> চাপলে পণ্য খুঁজে সেল দিতে পারবেন।', { reply_markup: KB() });
+    if (/^\/sell$|^🛒/.test(sc)) return tgSay(env, chat, '🛒 <b>সেল প্যানেল</b> — নাম লিখতেই পণ্য আসবে, দাম/পরিমাণ বদলে সেল দিন:', { reply_markup: { inline_keyboard: [[{ text: '🛒 সেল প্যানেল খুলুন', web_app: { url: APP_URL } }]] } });
+    if (/^\/today$|^📊 আজকের সেল$/.test(sc)) { const out = await salesAct(env, { action: 'erp_report', ...periodOf('আজ') }, { kind: 'tg', chat }, 'Owner (Telegram)'); return out ? tgSay(env, chat, out) : null; }
+    if (/^\/sales$|^🧾 আজকের সেলগুলো$/.test(sc)) { const out = await salesAct(env, { action: 'erp_list', from: dhaka(), to: dhaka() }, { kind: 'tg', chat }, 'Owner (Telegram)'); return out ? tgSay(env, chat, out) : null; }
+    if (/^\/return$|^↩️ রিটার্ন$/.test(sc)) return tgSay(env, chat, '↩️ ইনভয়েস নম্বর দিয়ে লিখুন: <code>রিটার্ন 2604410</code>\nপুরোটা ফেরত: <code>রিটার্ন 2604410 সব</code>\nঅথবা <b>🛒 সেল প্যানেল → 🧾 সেলগুলো</b> থেকে ইনভয়েসের পাশে ↩️ চাপুন।', { reply_markup: { inline_keyboard: [[{ text: '🧾 সেলগুলো খুলুন', web_app: { url: APP_URL + '#sales' } }]] } });
+    if (/^\/stock$|^📦 মজুদ$/.test(sc)) return tgSay(env, chat, '📦 লিখুন: <code>মজুদ whiskas</code> — অথবা <b>🛒 সেল প্যানেলে</b> নাম লিখলেই প্রতিটি পণ্যের মজুদ দেখা যায়।', { reply_markup: { inline_keyboard: [[{ text: '📦 প্যানেলে খুঁজুন', web_app: { url: APP_URL } }]] } });
+    if (/^\/help$|^❓ হেল্প$/.test(sc)) return tgSay(env, chat, HELP, { reply_markup: KB() });
+    let a = robot(sc) || salesRobot(sc), via = 'robot';
     if (!a) { a = await ownerAI(env, text); via = 'ai'; }
     if (!a) return tgSay(env, chat, 'বুঝতে পারিনি 😅 AI এখন ব্যস্ত, কমান্ড দিয়ে বলুন:\n\n' + HELP);
     if (a.action === 'help') return tgSay(env, chat, HELP);
@@ -665,11 +676,27 @@ function erpOps(call, page) {
     return { from: j.from, to: j.to, n: L.length, total: N(total), ret: N(ret), due: N(due), disc: N(disc), paid: N(cash), days, last: L.slice(0, 12).map(s => ({ inv: s.invoice, date: s.date, total: N(s.total), cust: s.customer_name || (s.customer && s.customer.name) || '' })) };
   }
   async function ping() { const L = await search('a'); return { products: L.length }; }
+  async function catalog() {
+    const seen = new Map(); const r = await call('/get-product', {}); ((r && r.data && r.data.products) || []).forEach(p => seen.set(+p.id, p));
+    if (seen.size >= 500) for (const c of 'aeioustrnlmc0123456789'.split('')) { const x = await call('/get-product', { name: c, brandId: '' }); ((x && x.data && x.data.products) || []).forEach(p => seen.set(+p.id, p)); }
+    const st = {}; try { const s = await call('/current-stock', { categoryId: '' }); (Array.isArray(s) ? s : (s && s.data) || []).forEach(x => st[+x.product_id] = N(x.current_quantity)); } catch (e) {}
+    const items = [...seen.values()].filter(p => p.status === 'a' || p.status == null).map(p => [+p.id, p.code || '', p.name, N(p.sale_rate), svc(p) ? null : (st[+p.id] != null ? st[+p.id] : 0), (p.unit && p.unit.name) || '', (p.category && p.category.name) || '']);
+    items.sort((a, b) => a[2].localeCompare(b[2])); return { at: Date.now(), items };
+  }
+  async function salesList(j) {
+    const a = await call('/get-sale-details', { dateFrom: j.from, dateTo: j.to }), b = await call('/get-sale', { dateFrom: j.from, dateTo: j.to });
+    const det = (a && a.data && a.data.sales) || [], S = (b && b.data && b.data.sales) || []; const map = {};
+    S.forEach(s => map[s.invoice] = { inv: String(s.invoice), date: s.date, time: String(s.created_at || '').slice(11, 16), total: N(s.total), disc: N(s.discountAmount), ret: N(s.returnAmount), due: N(s.due), cust: s.customer_name || (s.customer && s.customer.name) || '', items: [] });
+    det.forEach(d => { const m = map[d.invoice] || (map[d.invoice] = { inv: String(d.invoice), date: d.date, time: String(d.created_at || '').slice(11, 16), total: 0, disc: 0, ret: 0, due: 0, cust: d.customer_name || '', items: [] }); m.items.push({ name: d.name, qty: N(d.quantity), rate: N(d.unit_price), total: N(d.total) }); });
+    const list = Object.values(map).sort((x, y) => (+y.inv || 0) - (+x.inv || 0));
+    list.forEach(m => { if (!m.total) m.total = N(m.items.reduce((s, i) => s + i.total, 0)); });
+    return { from: j.from, to: j.to, total: N(list.reduce((s, m) => s + m.total, 0)), list };
+  }
   async function run(job) {
     const d = job.data || {};
     switch (job.type) {
       case 'match': return match(d); case 'stock': return stockInfo(d); case 'sale': return sale(d);
-      case 'return_info': return returnInfo(d); case 'return': return saleReturn(d); case 'report': return report(d); case 'ping': return ping();
+      case 'return_info': return returnInfo(d); case 'return': return saleReturn(d); case 'report': return report(d); case 'ping': return ping(); case 'catalog': return catalog(); case 'sales_list': return salesList(d);
     }
     throw biz('unknown job ' + job.type);
   }
@@ -733,7 +760,7 @@ const jrow = r => r && ({ ...r, data: r.data ? JSON.parse(r.data) : {}, result: 
 async function jobGet(env, id) { await jobsInit(env); return jrow(await env.DB.prepare('SELECT * FROM jobs WHERE id=?').bind(id).first()); }
 async function jobClaim(env, id, via) { return jrow(await env.DB.prepare("UPDATE jobs SET status='running', via=?, upd=? WHERE id=? AND status='queued' RETURNING *").bind(via, Date.now(), id).first()); }
 async function jobNext(env) { await jobsInit(env); return jrow(await env.DB.prepare("UPDATE jobs SET status='running', via='bridge', upd=? WHERE id=(SELECT id FROM jobs WHERE status='queued' ORDER BY id LIMIT 1) AND status='queued' RETURNING *").bind(Date.now()).first()); }
-const JOBNAME = { match: 'পণ্য খোঁজা', stock: 'স্টক দেখা', sale: 'সেল এন্ট্রি', return_info: 'ইনভয়েস দেখা', return: 'রিটার্ন এন্ট্রি', report: 'রিপোর্ট', ping: 'সংযোগ পরীক্ষা' };
+const JOBNAME = { match: 'পণ্য খোঁজা', stock: 'স্টক দেখা', sale: 'সেল এন্ট্রি', return_info: 'ইনভয়েস দেখা', return: 'রিটার্ন এন্ট্রি', report: 'রিপোর্ট', ping: 'সংযোগ পরীক্ষা', catalog: 'পণ্যের তালিকা আনা', sales_list: 'সেলের তালিকা' };
 
 /* create a job and run it right away in the cloud if possible; otherwise it waits for the shop-PC bridge */
 async function dispatch(env, type, data, src, who) {
@@ -757,7 +784,7 @@ async function dispatch(env, type, data, src, who) {
 }
 async function jobFinish(env, job, ok, res, err, unsure) {
   const status = ok ? 'done' : unsure ? 'check' : 'failed';
-  await env.DB.prepare('UPDATE jobs SET status=?, upd=?, result=?, err=? WHERE id=?').bind(status, Date.now(), res ? JSON.stringify(res).slice(0, 60000) : null, err ? String(err).slice(0, 400) : null, job.id).run();
+  await env.DB.prepare('UPDATE jobs SET status=?, upd=?, result=?, err=? WHERE id=?').bind(status, Date.now(), res ? (s => s.length < 60000 ? s : JSON.stringify({ big: true }))(JSON.stringify(res)) : null, err ? String(err).slice(0, 400) : null, job.id).run();
   try { await afterJob(env, { ...job, status, result: res, err }); } catch (e) { console.log('afterJob', String(e && e.stack || e)); }
 }
 async function setDraft(env, id, draft, dstate) { await env.DB.prepare('UPDATE jobs SET draft=?, dstate=? WHERE id=?').bind(JSON.stringify(draft), dstate, id).run(); }
@@ -825,7 +852,7 @@ async function afterJob(env, job) {
     return;
   }
   if (job.type === 'sale' || job.type === 'return') {
-    const kind = job.type; await env.DB.prepare('INSERT INTO sales (at, date, kind, invoice, total, items, who, via, job) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(Date.now(), job.data.date || dhaka(), kind, String(res.invoice), res.total, JSON.stringify(res.items), who, job.via || '', job.id).run();
+    const kind = job.type; await DB(env).put('erp:catstale', String(Date.now())); await env.DB.prepare('INSERT INTO sales (at, date, kind, invoice, total, items, who, via, job) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(Date.now(), job.data.date || dhaka(), kind, String(res.invoice), res.total, JSON.stringify(res.items), who, job.via || '', job.id).run();
     await log(env, 'sales', who, `${kind === 'sale' ? 'Sale' : 'Return'} ${res.invoice} · ${tk(res.total)} · ` + res.items.map(i => i.name + ' ×' + i.qty).join(', ').slice(0, 300), { job: job.id, via: job.via });
     const lines = res.items.map(i => `• ${esc(i.name)} × ${qn(i.qty)}${i.total != null ? ' = ' + tk(i.total) : ''}`).join('\n');
     const txt = kind === 'sale' ? `✅ <b>সেল এন্ট্রি হয়েছে!</b>\nইনভয়েস: <b>${res.invoice}</b>\n${lines}\n${res.disc ? 'ছাড়: −' + tk(res.disc) + '\n' : ''}<b>মোট: ${tk(res.total)}</b> · ${job.via === 'bridge' ? 'শপ পিসি ব্রিজ' : 'ক্লাউড'} দিয়ে\n<i>ফেরত নিতে লিখুন: রিটার্ন ${res.invoice}</i>` : `✅ <b>রিটার্ন এন্ট্রি হয়েছে!</b>\nইনভয়েস: <b>${res.invoice}</b>\n${lines}\n<b>ফেরত: ${tk(res.total)}</b>`;
@@ -834,6 +861,14 @@ async function afterJob(env, job) {
   if (job.type === 'report') { await DB(env).put('erp:rep:' + (job.data.key || 'x'), JSON.stringify({ ...res, at: Date.now() })); if (src.kind === 'admin') return; return ownerSay(env, src, repText(res, job.data.title)); }
   if (job.type === 'stock') { if (src.kind === 'admin') return; return ownerSay(env, src, res.list.length ? `📦 <b>ERP স্টক</b> — "${esc(res.q)}"\n` + res.list.map(p => `• ${esc(p.name)} — <b>${p.stock == null ? 'সার্ভিস' : qn(p.stock) + ' ' + esc(p.unit || '')}</b> · ${tk(p.rate)}`).join('\n') : `"${esc(res.q)}" ERP-তে পাওয়া যায়নি 😕`); }
   if (job.type === 'ping') { await DB(env).put('erp:ping', JSON.stringify({ at: Date.now(), via: job.via, ...res })); }
+  if (job.type === 'catalog') { await DB(env).put('erp:cat', JSON.stringify(res)); }
+  if (job.type === 'sales_list' && src.kind === 'tg') {
+    const L = res.list; if (!L.length) return ownerSay(env, src, `🧾 ${res.from === res.to ? res.from : res.from + ' → ' + res.to} — কোনো সেল নেই।`);
+    let msg = `🧾 <b>সেলগুলো</b> (${res.from === res.to ? res.from : res.from + ' → ' + res.to}) · ${L.length}টি · <b>${tk(res.total)}</b>\n`;
+    for (const m of L) { const blk = `\n<b>${esc(m.inv)}</b> · ${tk(m.total)}${m.time ? ' · ' + m.time : ''}${m.cust && m.cust !== 'Cash Customer' ? ' · ' + esc(m.cust) : ''}${m.ret ? ' · ↩️' + tk(m.ret) : ''}\n` + m.items.map(i => `  • ${esc(i.name)} × ${qn(i.qty)} @${tk(i.rate)}`).join('\n') + '\n';
+      if ((msg + blk).length > 3800) { await ownerSay(env, src, msg); msg = ''; } msg += blk; }
+    return ownerSay(env, src, msg + '\n<i>ফেরত নিতে: রিটার্ন [ইনভয়েস]</i>');
+  }
 }
 
 /* ---------- understanding the owner (robot patterns + AI backup) ---------- */
@@ -862,6 +897,7 @@ function periodOf(t) {
 }
 function salesRobot(text) {
   const t = bnNum(String(text).trim()); let m;
+  if (/^\/?(?:sales|সেল\s*লিস্ট|সেলের\s*লিস্ট|বিক্রির\s*লিস্ট|(?:আজকের|আজ|গতকালের|গতকাল|কালকের|এই\s*সপ্তাহের|সপ্তাহের)\s*(?:সেলগুলো|সেলগুলা|সেলের\s*লিস্ট|সব\s*সেল|ইনভয়েস|ইনভয়েসগুলো))(?:\s|$|\?|।)/i.test(t)) { const p = periodOf(t); return { action: 'erp_list', from: p.from, to: p.to }; }
   if (/^\/?(?:sales?\s*report|সেল\s*রিপোর্ট|বিক্রি\s*রিপোর্ট|(?:আজকের|আজ|গতকালের|গতকাল|কালকের|এই\s*সপ্তাহের|সপ্তাহের|এই\s*মাসের|মাসের)\s*(?:সেল|বিক্রি|বেচা\s*কেনা)|(?:আজ|আজকে)\s*কত\s*(?:সেল|বিক্রি)|today'?s?\s*sales?)(?:\s|$|\?|।)/i.test(t) || /^\/?(?:সেল|বিক্রি|sales?)\s+(?:\d{4}-\d{1,2}-\d{1,2}|\d{1,2}[\/.]\d{1,2}(?:[\/.]\d{2,4})?)\s*$/i.test(t)) return { action: 'erp_report', ...periodOf(t) };
   if ((m = t.match(/^\/?(?:রিটার্ন|return|ফেরত|রিটান)\s*[:\-]?\s*#?(\d{5,10})\s*(.*)$/i))) { const rest = m[2].trim(); return { action: 'erp_return', invoice: m[1], want: !rest ? null : /^(?:সব|সবগুলো|all|পুরো|পুরা)$/i.test(rest) ? 'all' : parseItems(rest).items }; }
   if ((m = t.match(/^\/?(?:মজুদ|erp\s*stock|স্টক\s*কত|কয়টা\s*আছে|কতগুলো\s*আছে)\s*[:\-]?\s*(.+)$/i)) || (m = t.match(/^(.+?)\s+(?:কয়টা|কতগুলো|কত\s*পিস|কত)\s*আছে\??$/i))) return { action: 'erp_stock', query: m[1].trim() };
@@ -882,6 +918,7 @@ async function salesAct(env, a, src, who) {
   const hasCloud = !!(await DB(env).get('erp:cred')), bkey = !!(await DB(env).get('erp:bkey'));
   if (!hasCloud && !bkey) return '⚙️ সেল রোবট এখনো ERP-র সাথে যুক্ত হয়নি। অ্যাডমিন প্যানেল → <b>Sales robot</b> এ গিয়ে একবার ERP লগইন দিন (বা শপ পিসির ব্রিজ চালু করুন)।';
   const wait = r => r.done ? '' : r.bridge ? '⏳ শপ পিসির ব্রিজ দিয়ে করা হচ্ছে… কয়েক সেকেন্ড।' : (hasCloud ? '⏳ লাইনে রাখা হলো — ক্লাউড লগইন এখন কাজ করছে না, ' : '⏳ লাইনে রাখা হলো — ') + 'শপ পিসিতে ERP ট্যাবে ব্রিজ চালু হলেই হয়ে যাবে।';
+  if (a.action === 'erp_list') { const r = await dispatch(env, 'sales_list', { from: a.from, to: a.to }, src, who); return wait(r) || null; }
   if (a.action === 'erp_report') { const r = await dispatch(env, 'report', { from: a.from, to: a.to, title: a.title, key: a.key || (a.from === a.to && a.from === dhaka() ? 'today' : 'x') }, src, who); return wait(r) || null; }
   if (a.action === 'erp_stock') { const [it] = await toEnglish(env, [{ q: a.query }]); const r = await dispatch(env, 'stock', { q: it.q }, src, who); return wait(r) || null; }
   if (a.action === 'erp_return') { const want = Array.isArray(a.want) ? await toEnglish(env, a.want) : a.want; const r = await dispatch(env, 'return_info', { invoice: String(a.invoice), want }, src, who); return wait(r) || null; }
@@ -926,10 +963,16 @@ async function tgCallback(env, cq) {
   const r = await draftAct(env, +m[3], op, +m[4] || 0, 'Owner (Telegram)', { kind: 'tg', chat });
   return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: r.msg });
 }
-async function tgHooks(env) {
-  if ((await DB(env).get('tg:wh')) === '2') return; const tok = await tgToken(env), sec = await DB(env).get('tg:secret'); if (!tok || !sec) return;
+const APP_URL = 'https://soniazpetmart.github.io/tg.html?v=1';
+const TG_VER = '3';
+const KB = () => ({ keyboard: [[{ text: '🛒 সেল প্যানেল', web_app: { url: APP_URL } }], [{ text: '📊 আজকের সেল' }, { text: '🧾 আজকের সেলগুলো' }], [{ text: '↩️ রিটার্ন' }, { text: '📦 মজুদ' }, { text: '❓ হেল্প' }]], resize_keyboard: true, is_persistent: true, input_field_placeholder: 'সেল whiskas 2টা · রিটার্ন 2604410 · 🎤' });
+async function tgHooks(env, force) {
+  if (!force && (await DB(env).get('tg:wh')) === TG_VER) return; const tok = await tgToken(env), sec = await DB(env).get('tg:secret'); if (!tok || !sec) return;
   const j = await (await fetch(`https://api.telegram.org/bot${tok}/setWebhook`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: `${SELF}/tg/${sec}`, secret_token: sec, allowed_updates: ['message', 'callback_query'] }) })).json();
-  if (j.ok) await DB(env).put('tg:wh', '2');
+  await tg(env, 'setMyCommands', { commands: [{ command: 'sell', description: '🛒 সেল প্যানেল — পণ্য খুঁজে সেল দিন' }, { command: 'today', description: '📊 আজকের সেলের হিসাব' }, { command: 'sales', description: '🧾 আজকের সব সেল (পণ্যের নামসহ)' }, { command: 'return', description: '↩️ রিটার্ন নিন' }, { command: 'stock', description: '📦 ERP মজুদ দেখুন' }, { command: 'orders', description: '🛍️ Messenger অর্ডার' }, { command: 'menu', description: '📋 শর্টকাট বাটন দেখান' }, { command: 'help', description: '❓ সব কমান্ড' }] });
+  const owner = await DB(env).get('tg:owner');
+  if (owner) { await tg(env, 'setChatMenuButton', { chat_id: +owner, menu_button: { type: 'web_app', text: '🛒 সেল', web_app: { url: APP_URL } } }); if ((await DB(env).get('tg:kbsent')) !== TG_VER) { await tgSay(env, owner, '✨ <b>নতুন:</b> নিচের <b>🛒 সেল প্যানেল</b> বাটন চাপুন — নাম লিখতেই ERP-র সব পণ্য চলে আসবে, দাম বদলে সেল দিতে পারবেন। শর্টকাট বাটনগুলোও নিচে আছে 👇', { reply_markup: KB() }); await DB(env).put('tg:kbsent', TG_VER); } }
+  if (j.ok) await DB(env).put('tg:wh', TG_VER);
 }
 /* voice notes → text (Workers AI Whisper, free) */
 async function tgVoice(env, msg) {
@@ -1001,7 +1044,51 @@ async function sweepJobs(env) {
   await jobsInit(env); const old = Date.now() - 5 * 60e3;
   const L = (await env.DB.prepare("UPDATE jobs SET status='check', err='কাজের মাঝপথে ব্রিজ বন্ধ হয়ে গেছে — ERP-তে দেখে নিন' WHERE status='running' AND upd < ? RETURNING *").bind(old).all()).results || [];
   for (const r of L) { const j = jrow(r); if (j.type === 'sale' || j.type === 'return') await ownerSay(env, j.src, `⚠️ <b>${JOBNAME[j.type]} #${j.id}</b> — শেষ হয়েছে কিনা নিশ্চিত না। ERP-র Sale Record দেখে নিন।`); }
-  await env.DB.prepare("UPDATE jobs SET status='failed', err='অনেকক্ষণ অপেক্ষার পর বাতিল' WHERE status='queued' AND type IN ('match','stock','report','return_info','ping') AND at < ?").bind(Date.now() - 30 * 60e3).run();
+  await env.DB.prepare("UPDATE jobs SET status='failed', err='অনেকক্ষণ অপেক্ষার পর বাতিল' WHERE status='queued' AND type IN ('match','stock','report','return_info','ping','catalog','sales_list') AND at < ?").bind(Date.now() - 30 * 60e3).run();
+}
+
+/* ---------- Telegram mini app (🛒 সেল প্যানেল) — only the owner, checked with Telegram's signature ---------- */
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function tgInitOk(env, init) {
+  try {
+    const tok = await tgToken(env), owner = await DB(env).get('tg:owner'); if (!tok || !owner || !init) return null;
+    const p = new URLSearchParams(init); const hash = p.get('hash'); p.delete('hash');
+    const dcs = [...p.entries()].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, v]) => k + '=' + v).join('\n'); const enc = new TextEncoder();
+    const k1 = await crypto.subtle.importKey('raw', enc.encode('WebAppData'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const k2 = await crypto.subtle.importKey('raw', await crypto.subtle.sign('HMAC', k1, enc.encode(tok)), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    if (hex(await crypto.subtle.sign('HMAC', k2, enc.encode(dcs))) !== hash) return null;
+    if (Date.now() / 1000 - +p.get('auth_date') > 7 * 86400) return null;
+    const u = JSON.parse(p.get('user') || '{}'); return String(u.id) === String(owner) ? { ...u, chat: owner } : null;
+  } catch (e) { return null; }
+}
+async function catalogFresh(env, force) {
+  const cat = await DB(env).get('erp:cat', 'json'); const stale = +(await DB(env).get('erp:catstale')) || 0;
+  const old = !cat || force || cat.at < stale || Date.now() - cat.at > 15 * 60e3; if (!old) return { cat, refreshing: false };
+  const busy = await env.DB.prepare("SELECT id FROM jobs WHERE type='catalog' AND status IN ('queued','running') AND at > ? LIMIT 1").bind(Date.now() - 10 * 60e3).first();
+  if (busy) return { cat, refreshing: true };
+  const r = await dispatch(env, 'catalog', {}, { kind: 'app' }, 'Sale panel');
+  return { cat: r.done ? await DB(env).get('erp:cat', 'json') : cat, refreshing: !r.done };
+}
+async function tgApp(req, env, u) {
+  const H = CORS; if (req.method === 'OPTIONS') return new Response(null, { headers: H });
+  const j = x => Response.json(x, { headers: H }); const b = await req.json().catch(() => ({}));
+  const me = await tgInitOk(env, b.init); if (!me) return Response.json({ error: 'শুধু মালিক টেলিগ্রাম থেকে খুলতে পারবেন 🔒' }, { status: 401, headers: H });
+  await jobsInit(env); const who = 'Owner (Sale panel)', src = { kind: 'tg', chat: me.chat };
+  const conn = async () => ({ cloud: await cloudReady(env), bridge: Date.now() - (+(await DB(env).get('erp:bseen')) || 0) < 90e3 });
+  if (u.pathname === '/tgapp/boot') { const c = await catalogFresh(env, !!b.fresh); return j({ ...c, ...(await conn()), today: dhaka(), name: me.first_name || '' }); }
+  if (u.pathname === '/tgapp/cat') { const cat = await DB(env).get('erp:cat', 'json'); return j({ cat, at: cat && cat.at }); }
+  if (u.pathname === '/tgapp/sale') {
+    const items = (Array.isArray(b.items) ? b.items : []).slice(0, 40).map(i => ({ id: +i.id, code: String(i.code || ''), name: String(i.name || '').slice(0, 200), qty: Math.round(+i.qty * 1000) / 1000, rate: Math.round(+i.rate * 100) / 100 })).filter(i => i.id && i.qty > 0 && i.rate >= 0);
+    if (!items.length) return j({ error: 'কার্টে কোনো পণ্য নেই' });
+    const key = String(b.key || '').slice(0, 40); if (key) { const dup = await DB(env).get('appsale:' + key); if (dup) return j({ id: +dup, dup: true }); }
+    const r = await dispatch(env, 'sale', { items, discount: Math.max(0, +b.discount || 0), date: dhaka(), note: 'Telegram sale panel' }, src, who);
+    if (key) await DB(env).put('appsale:' + key, String(r.id), { expirationTtl: 86400 });
+    const job = await jobGet(env, r.id); return j({ id: r.id, status: job.status, result: job.result, err: job.err, ...(await conn()) });
+  }
+  if (u.pathname === '/tgapp/job') { const job = await jobGet(env, +b.id); if (!job) return j({ error: 'not found' }); return j({ id: job.id, status: job.status, result: job.result && !job.result.big ? job.result : null, err: job.err }); }
+  if (u.pathname === '/tgapp/sales') { const from = /^\d{4}-\d{2}-\d{2}$/.test(b.from) ? b.from : dhaka(), to = /^\d{4}-\d{2}-\d{2}$/.test(b.to) ? b.to : from; const r = await dispatch(env, 'sales_list', { from, to }, { kind: 'app' }, who); const job = await jobGet(env, r.id); return j({ id: r.id, status: job.status, result: job.result, err: job.err, ...(await conn()) }); }
+  if (u.pathname === '/tgapp/return') { const inv = String(b.invoice || '').replace(/\D/g, ''); if (!inv) return j({ error: 'ইনভয়েস নম্বর?' }); const out = await salesAct(env, { action: 'erp_return', invoice: inv, want: null }, src, who); return j({ ok: true, msg: out }); }
+  return j({ error: 'unknown' });
 }
 
 /* ---------- admin panel API for the sales robot ---------- */
@@ -1122,6 +1209,7 @@ export default {
       }
       return new Response('EVENT_RECEIVED');
     }
+    if (u.pathname.startsWith('/tgapp/')) { try { if (!env.DB) throw new Error('D1 missing'); return await tgApp(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: CORS }); } }
     if (u.pathname.startsWith('/erp/')) { try { return await bridgeApi(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: BRIDGE_CORS(req.headers.get('origin') || '') }); } }
     if (u.pathname.startsWith('/admin/')) { try { return await adminApi(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: CORS }); } }
     if (req.method === 'POST' && u.pathname.startsWith('/tg/')) {
