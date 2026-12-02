@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kpi div{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);animation:up .3s both}.kpi b{display:block;font-size:21px;font-weight:800}.kpi span{font-size:12px;color:var(--mute)}
 .sc{border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;overflow:hidden;animation:up .3s both}
 .sc .hd{display:flex;align-items:center;gap:10px;padding:12px}.sc .hd i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,79,154,.14)}
-.sc .hd div{flex:1;min-width:0}.sc .hd b{display:block}.sc .hd small{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .hd strong{font-size:15px}
+.sc .hd strong{text-align:right}.sc .it b{text-align:right}.sc .hd div{flex:1;min-width:0}.sc .hd b{display:block}.sc .hd small{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .hd strong{font-size:15px}
 .sc .bd{display:none;padding:0 12px 12px}.sc.open .bd{display:block}
 .sc .it{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.sc .it small{color:var(--mute)}
 .sc .ac{display:flex;gap:8px;margin-top:8px}.sc .ac button{flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.05);border-radius:12px;padding:9px;font-weight:700;font-size:13px}
@@ -113,7 +113,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </main>
 
 <main class="wrap hide" id="sales">
-  <div class="dates" id="dates"><button class="on" data-d="0">আজ</button><button data-d="1">গতকাল</button><button data-d="7">৭ দিন</button><input type="date" id="dpick"></div>
+  <div class="dates" id="dates"><button class="on" data-d="0">আজ</button><button data-d="1">গতকাল</button><button data-d="7">৭ দিন</button><button data-d="m">এই মাস</button><input type="date" id="dpick"></div>
   <div id="slist"></div>
 </main>
 
@@ -270,19 +270,19 @@ let TAB = 'sell', SD = 0;
 $$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
 function tab(t) { TAB = t; $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); $('#sell').classList.toggle('hide', t !== 'sell'); $('#sellTop').classList.toggle('hide', t !== 'sell'); $('#sales').classList.toggle('hide', t !== 'sales'); bar(); hap(); if (t === 'sales') loadSales(); scrollTo(0, 0); }
 const dstr = d => new Date(Date.now() + 6 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
-$('#dates').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SD = +b.dataset.d; $$('#dates button').forEach(x => x.classList.toggle('on', x === b)); $('#dpick').value = ''; loadSales(); });
+$('#dates').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SD = b.dataset.d === 'm' ? 'm' : +b.dataset.d; $$('#dates button').forEach(x => x.classList.toggle('on', x === b)); $('#dpick').value = ''; loadSales(); });
 $('#dpick').addEventListener('change', e => { if (!e.target.value) return; $$('#dates button').forEach(x => x.classList.remove('on')); loadSales(e.target.value, e.target.value); });
 let slSeq = 0;
 async function loadSales(from, to) {
-  if (!from) { if (SD === 7) { from = dstr(6); to = dstr(0); } else { from = to = dstr(SD); } }
+  if (!from) { if (SD === 'm') { to = dstr(0); from = to.slice(0, 8) + '01'; } else if (SD === 7) { from = dstr(6); to = dstr(0); } else { from = to = dstr(SD); } }
   const my = ++slSeq; $('#slist').innerHTML = '<div class="kpi"><div class="skel" style="height:66px"></div><div class="skel" style="height:66px"></div></div><div class="skel"></div><div class="skel" style="margin-top:8px"></div>';
   try {
     let r = await call('/tgapp/sales', { from, to }); if (r.status === 'queued' || r.status === 'running') { if (!r.cloud && !r.bridge) throw new Error('ERP সংযোগ নেই — ক্লাউড লগইন বা শপ পিসির ব্রিজ দরকার'); r = await waitJob(r.id, 30); }
     if (my !== slSeq) return; if (r.status !== 'done' || !r.result) throw new Error(r.err || 'আনা যায়নি');
     const R = r.result, L = R.list; const items = L.reduce((s, m) => s + m.items.length, 0);
-    $('#slist').innerHTML = `<div class="kpi"><div><b>${tk(R.total)}</b><span>মোট বিক্রি · ${from === to ? from : from + ' → ' + to}</span></div><div style="animation-delay:60ms"><b>${L.length}</b><span>ইনভয়েস · ${items}টি লাইন</span></div></div>` +
-      (L.length ? L.map((m, i) => `<div class="sc" style="animation-delay:${Math.min(i, 12) * 25}ms"><div class="hd"><i>🧾</i><div><b>${esc(m.inv)} <small style="display:inline;color:var(--mute);font-weight:600">${m.time ? '· ' + esc(m.time) : ''}${from !== to ? ' · ' + esc(m.date) : ''}</small></b><small>${m.items.map(x => esc(x.name) + ' ×' + qn(x.qty)).join(', ')}</small></div><strong>${tk(m.total)}</strong></div>
-        <div class="bd">${m.items.map(x => `<div class="it"><span>${esc(x.name)}<br><small>${qn(x.qty)} × ${tk(x.rate)}</small></span><b>${tk(x.total)}</b></div>`).join('')}${m.disc ? `<div class="it"><span>ছাড়</span><b>−${tk(m.disc)}</b></div>` : ''}${m.ret ? `<div class="it"><span>↩️ ফেরত হয়েছে</span><b>${tk(m.ret)}</b></div>` : ''}${m.cust && m.cust !== 'Cash Customer' ? `<div class="it"><span>কাস্টমার</span><b>${esc(m.cust)}</b></div>` : ''}
+    $('#slist').innerHTML = `<div class="kpi"><div><b>${tk(R.total)}</b><span>মোট বিক্রি · ${from === to ? from : from + ' → ' + to}</span></div><div style="animation-delay:60ms"><b>${L.length}</b><span>ইনভয়েস · ${items}টি লাইন</span></div><div style="animation-delay:120ms;background:linear-gradient(135deg,rgba(52,211,153,.16),var(--card));border-color:rgba(52,211,153,.35)"><b style="color:#6ee7b7">${tk(R.profit)}</b><span>💰 লাভ${R.total > 0 ? ' · ' + Math.round(R.profit / R.total * 1000) / 10 + '%' : ''}</span></div><div style="animation-delay:180ms"><b>${tk(R.cost)}</b><span>📦 কেনা দাম</span></div></div>${R.zeroCost ? `<div class="warnbox" style="margin-bottom:10px">⚠️ ${R.zeroCost}টি লাইনে ERP-তে কেনা দাম ০ — লাভ একটু বেশি দেখাতে পারে।</div>` : ''}` +
+      (L.length ? L.map((m, i) => `<div class="sc" style="animation-delay:${Math.min(i, 12) * 25}ms"><div class="hd"><i>🧾</i><div><b>${esc(m.inv)} <small style="display:inline;color:var(--mute);font-weight:600">${m.time ? '· ' + esc(m.time) : ''}${from !== to ? ' · ' + esc(m.date) : ''}</small></b><small>${m.items.map(x => esc(x.name) + ' ×' + qn(x.qty)).join(', ')}</small></div><strong>${tk(m.total)}<br><small style="color:#6ee7b7;font-size:11.5px;font-weight:700">লাভ ${tk(m.profit)}</small></strong></div>
+        <div class="bd">${m.items.map(x => `<div class="it"><span>${esc(x.name)}<br><small>${qn(x.qty)} × ${tk(x.rate)} · কেনা ${tk(x.cost)}</small></span><b>${tk(x.total)}<br><small style="color:#6ee7b7">+${tk(x.total - x.cost * x.qty)}</small></b></div>`).join('')}${m.disc ? `<div class="it"><span>ছাড়</span><b>−${tk(m.disc)}</b></div>` : ''}${m.ret ? `<div class="it"><span>↩️ ফেরত হয়েছে</span><b>${tk(m.ret)}</b></div>` : ''}${m.cust && m.cust !== 'Cash Customer' ? `<div class="it"><span>কাস্টমার</span><b>${esc(m.cust)}</b></div>` : ''}
         <div class="ac"><button data-ret="${esc(m.inv)}">↩️ রিটার্ন নিন</button><button data-again='${esc(JSON.stringify(m.items.map(x => [x.name, x.qty, x.rate])))}'>🔁 আবার বিক্রি</button></div></div></div>`).join('') : '<div class="empty"><i>🧾</i>এই দিনে কোনো সেল নেই।</div>');
   } catch (e) { if (my === slSeq) $('#slist').innerHTML = `<div class="empty"><i>⚠️</i>${esc(e.message)}<br><br><button class="btn2" onclick="loadSales()" style="border:1px solid var(--line2);background:none;border-radius:12px;padding:9px 14px;font-weight:700">আবার চেষ্টা</button></div>`; }
 }
