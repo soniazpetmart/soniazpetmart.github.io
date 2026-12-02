@@ -790,9 +790,31 @@ if ('IntersectionObserver' in window) {
   const po = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '80px' });
   ['#hero', '.logos .marq'].forEach(s2 => { const el = $(s2); if (el) po.observe(el); });
 }
+/* shop data written by the admin panel (Firebase Firestore, read-only for visitors) */
+async function loadShopData() {
+  const FB = window.SZ_FIREBASE, timed = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error('timeout')), ms))]);
+  if (FB && FB.projectId) {
+    try {
+      const base = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
+      const r = await timed(fetch(`${base}/shop/data?key=${FB.apiKey}`, { cache: 'no-store' }), 3000);
+      if (r.ok) {
+        const d = await r.json(), js = d.fields && d.fields.json && d.fields.json.stringValue;
+        if (js) {
+          const j = JSON.parse(js);
+          if (js.includes('fsimg:')) {
+            try { const ri = await timed(fetch(`${base}/images?pageSize=300&key=${FB.apiKey}`, { cache: 'no-store' }), 4000); if (ri.ok) { const li = await ri.json(), map = {}; (li.documents || []).forEach(x => { map[x.name.split('/').pop()] = x.fields && x.fields.d && x.fields.d.stringValue; }); const swap = v => typeof v === 'string' && v.startsWith('fsimg:') ? (map[v.slice(6)] || 'logo.jpg') : v; Object.values(j.products || {}).forEach(o => { if (o.img) o.img = swap(o.img); }); (j.added || []).forEach(o => { if (o.img) o.img = swap(o.img); }); (j.slides || []).forEach(o => { if (o.img) o.img = swap(o.img); }); } } catch (e) {}
+          }
+          return j;
+        }
+      }
+    } catch (e) {}
+  }
+  try { const r = await timed(fetch('soniaz-data.json?t=' + Date.now(), { cache: 'no-store' }), 2500); if (r.ok) return await r.json(); } catch (e) {}
+  return null;
+}
 async function boot() {
   const ok = loadData();
-  if (ok) { try { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 2500); const r = await fetch('soniaz-data.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal }); clearTimeout(tm); if (r.ok) applyOverrides(await r.json()); } catch (e) {} }
+  if (ok) { const j = await loadShopData(); if (j) applyOverrides(j); }
   renderAll(); season();
   if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div>`; $('#moreBox').style.display = 'none'; return; }
   const m = location.hash.match(/^#p-(\d+)$/); if (m) openProduct(m[1]);
