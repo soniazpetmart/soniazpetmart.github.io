@@ -817,6 +817,9 @@ async function runCloud(env, job) {
 }
 async function drainQueue(env, max = 4) {
   if (!env.DB) return; await jobsInit(env); const t0 = Date.now();
+  // old look-ups nobody waits for any more are dropped quietly; repeated button presses run only once
+  await env.DB.prepare("UPDATE jobs SET status='failed', err='পুরোনো অনুরোধ — বাদ দেওয়া হলো' WHERE status='queued' AND type IN ('match','stock','report','return_info','ping','catalog','sales_list','profit') AND at < ?").bind(Date.now() - 8 * 60e3).run();
+  await env.DB.prepare("UPDATE jobs SET status='failed', err='একই অনুরোধ আবার এসেছে' WHERE status='queued' AND type IN ('report','sales_list','profit','catalog','stock') AND EXISTS (SELECT 1 FROM jobs j2 WHERE j2.status IN ('queued','running','done') AND j2.type=jobs.type AND j2.data=jobs.data AND j2.id>jobs.id AND j2.at > ?)").bind(Date.now() - 10 * 60e3).run();
   for (let i = 0; i < max && Date.now() - t0 < 20e3; i++) {
     if (!(await cloudReady(env))) return;
     const row = await env.DB.prepare("SELECT id FROM jobs WHERE status='queued' ORDER BY id LIMIT 1").first(); if (!row) return;
