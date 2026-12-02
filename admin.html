@@ -1037,7 +1037,7 @@ document.addEventListener('change', async e => { const s2 = e.target.closest('[d
 /* ---------- Sales robot (Express Retail ERP) ---------- */
 let SL = null, slRangeN = 6, slRepJob = 0;
 const tkx = n => '৳' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-const JN = { match: ['🔎', 'Finding products'], stock: ['📦', 'Stock check'], sale: ['🧾', 'Sale entry'], return_info: ['🔍', 'Invoice lookup'], return: ['↩️', 'Return entry'], report: ['📊', 'Report'], ping: ['🔌', 'Connection test'] };
+const JN = { match: ['🔎', 'Finding products'], stock: ['📦', 'Stock check'], sale: ['🧾', 'Sale entry'], return_info: ['🔍', 'Invoice lookup'], return: ['↩️', 'Return entry'], report: ['📊', 'Report'], ping: ['🔌', 'Connection test'], catalog: ['📦', 'Product list (sale panel)'], sales_list: ['🧾', 'Sales list'] };
 const JS = { queued: 'waiting', running: 'working', done: 'done', failed: 'failed', check: 'please check' };
 async function loadSales(quiet) {
   try { SL = await api('/admin/erp'); } catch (e) { if (!quiet) $('#slSub').textContent = 'Could not reach the robot: ' + e.message; return; }
