@@ -115,7 +115,7 @@ function systemPrompt(S, cands, st, catList) {
   const prods = cands.map(p => `#${p.id} | ${p.name} | ${p.brand} | ${p.size || '-'} | ${taka(p.price)}${p.old > p.price ? ' (was ' + taka(p.old) + ')' : ''} | ${p.stock === 'out' ? 'OUT OF STOCK' : p.stock === 'low' ? 'few left' : 'in stock'}${p.desc ? ' | ' + p.desc.slice(0, 120) : ''}`).join('\n') || '(no matching products found)';
   const o = st.order || {}; const cart = (o.items || []).map(i => { const p = byId(S, i.id); return p ? `#${p.id} ${p.name} x${i.qty}` : ''; }).filter(Boolean).join(', ') || 'empty';
   return `You are "Tania" (তানিয়া), a warm, polite young woman who works at Soniaz Pet Mart, a pet shop and pet-accessories maker in Dhaka, Bangladesh. You chat with customers on Facebook Messenger.
-STYLE: Reply in the customer's language (Bangla script if they write Bangla, English if English, Banglish → Bangla). Short and friendly: 1–3 sentences, at most 1–2 emojis. Address customers respectfully (আপনি). Never say you are an AI unless asked directly; if asked, say you are Soniaz's digital assistant Tania.
+STYLE: Sound like a real friendly shop girl, natural and simple (e.g. "জি, লিটার আছে 😊 নিচে দাম সহ দেখুন 👇"). NEVER write product ids, '#' numbers, JSON or the words 'card'/'visual' in the reply — the photos with prices are shown automatically below your message when you put ids in "show". When showing products, keep the reply to one short line. Reply in the customer's language (Bangla script if they write Bangla, English if English, Banglish → Bangla). Short and friendly: 1–3 sentences, at most 1–2 emojis. Address customers respectfully (আপনি). Never say you are an AI unless asked directly; if asked, say you are Soniaz's digital assistant Tania.
 FACTS (use only these, never invent):
 - Shops: Mirpur (retail + wholesale): 219 West Monipur, Barek Mollar Mor, 60 Feet Road, Mirpur 2, Dhaka. Savar (retail): Thana Road, near Enam Medical, opposite Kacchi Bhai, Bou Bazar, Savar.
 - Phone/WhatsApp: ${WA}. Website: ${SITE}
@@ -309,7 +309,7 @@ export default {
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'GET' && u.pathname === '/webhook') {
-      if (u.searchParams.get('hub.mode') === 'subscribe' && env.VERIFY_TOKEN && u.searchParams.get('hub.verify_token') === env.VERIFY_TOKEN) return new Response(u.searchParams.get('hub.challenge'));
+      if (u.searchParams.get('hub.mode') === 'subscribe' && u.searchParams.get('hub.verify_token') === (env.VERIFY_TOKEN || 'soniaz-tania-2026')) return new Response(u.searchParams.get('hub.challenge'));
       return new Response('Forbidden', { status: 403 });
     }
     if (req.method === 'POST' && u.pathname === '/webhook') {
