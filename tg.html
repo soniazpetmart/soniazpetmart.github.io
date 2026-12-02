@@ -153,18 +153,30 @@ if (T) { T.ready(); T.expand(); try { T.setHeaderColor('#150812'); T.setBackgrou
 
 /* ---------- catalog & search ---------- */
 let CAT = ls.get('cat', null), CONN = {}, catF = '';
-const BN = { 'হুইস্কাস': 'whiskas', 'উইস্কাস': 'whiskas', 'ক্যাটনিপ': 'catnip', 'লিটার': 'litter', 'মিও': 'me-o', 'মিয়াও': 'me-o', 'স্মার্টহার্ট': 'smart heart', 'রিফ্লেক্স': 'reflex', 'ক্যাট': 'cat', 'বিড়াল': 'cat', 'ডগ': 'dog', 'কুকুর': 'dog', 'শ্যাম্পু': 'shampoo', 'খাবার': 'food', 'ট্রিট': 'treat', 'কিটেন': 'kitten', 'বেল্ট': 'belt', 'কলার': 'collar', 'খেলনা': 'toy', 'বাটি': 'bowl', 'ওয়ানপি': 'wanpy', 'বায়োলাইন': 'bioline', 'জেরা': 'jerhigh', 'টুনা': 'tuna', 'চিকেন': 'chicken', 'ক্যান': 'can', 'কেজি': 'kg', 'গ্রাম': 'g' };
-const bnd = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
-const norm = s => bnd(String(s).toLowerCase()).split(/\s+/).map(w => BN[w] || w).join(' ');
-const toks = s => norm(s).split(/[^a-z0-9.ঀ-৿]+/).filter(Boolean);
-function search(q) {
-  const items = (CAT && CAT.items) || []; const tq = toks(q);
-  let L = items.filter(r => !catF || r[6] === catF);
-  if (!tq.length) return L;
-  const out = [];
-  for (const r of L) { const hay = (r[2] + ' ' + r[1]).toLowerCase(); let s = 0, ok = true; for (const t of tq) { const i = hay.indexOf(t); if (i < 0) { ok = false; break; } s += i === 0 ? 6 : /[\s(\-\/]/.test(hay[i - 1]) ? 4 : 1; } if (ok) out.push([s - hay.length / 200, r]); }
-  return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+/* ERP-style product search: phrase → all words → fuzzy (typos, part of a word) */
+const FIND_BN = { 'হুইস্কাস': 'whiskas', 'উইস্কাস': 'whiskas', 'ক্যাটনিপ': 'catnip', 'লিটার': 'litter', 'মিও': 'me-o', 'মিয়াও': 'me-o', 'স্মার্টহার্ট': 'smart heart', 'রিফ্লেক্স': 'reflex', 'ক্যাট': 'cat', 'বিড়াল': 'cat', 'ডগ': 'dog', 'কুকুর': 'dog', 'শ্যাম্পু': 'shampoo', 'খাবার': 'food', 'ট্রিট': 'treat', 'কিটেন': 'kitten', 'বেল্ট': 'belt', 'কলার': 'collar', 'খেলনা': 'toy', 'বাটি': 'bowl', 'ওয়ানপি': 'wanpy', 'বায়োলাইন': 'bioline', 'টুনা': 'tuna', 'চিকেন': 'chicken', 'ক্যান': 'can', 'কেজি': 'kg', 'গ্রাম': 'g', 'সিঙ্গেল': 'single', 'ডায়াপার': 'diaper', 'চিরুনি': 'comb', 'ব্যাগ': 'bag', 'বল': 'ball', 'ফিডার': 'feeder' };
+function findNorm(s) { return String(s || '').toLowerCase().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).split(/\s+/).map(w => FIND_BN[w] || w).join(' ').replace(/[^a-z0-9.ঀ-৿]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function findLev(a, b, max) { if (Math.abs(a.length - b.length) > max) return max + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; let best = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, c[j]); } if (best > max) return max + 1; p = c; } return p[b.length]; }
+function findWord(t, words) { let best = 0; for (const w of words) { if (w === t) return 3; if (w.startsWith(t)) best = Math.max(best, 2.5); else if (t.length >= 3 && w.includes(t)) best = Math.max(best, 2); else if (t.length >= 4) { const m = t.length >= 7 ? 2 : 1; if (findLev(t, w.slice(0, t.length + m), m) <= m || findLev(t, w, m) <= m) best = Math.max(best, 1); } } return best; }
+function erpFind(items, q, strong) {
+  const nameAt = 2, codeAt = 1;
+  const nq = findNorm(q); if (!nq) return items.slice();
+  const tq = nq.split(' '); const out = [];
+  for (const r of items) {
+    const name = findNorm(r[nameAt]), code = String(r[codeAt] || '').toLowerCase(), hay = name + ' ' + code;
+    let s = 0;
+    if (code && code === nq) s = 1000;
+    else if (hay.includes(nq)) s = 500 + (name.startsWith(nq) ? 50 : 0) + (/(^| )/.test(name[name.indexOf(nq) - 1] || ' ') ? 20 : 0);
+    else { const words = hay.split(' '); let all = 0, n = 0; for (const t of tq) { const m = findWord(t, words); if (m) { n++; all += m; } } if (n === tq.length) s = 200 + all * 10; else if (n && tq.length > 1) s = n / tq.length * 100 + all; }
+    if (s) out.push([s - name.length / 100, r]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  const top = out.length ? out[0][0] : 0; const cut = strong ? 199 : top >= 200 ? 150 : 0;   // when good matches exist, hide weak "some words" matches
+  return out.filter(x => x[0] >= cut).map(x => x[1]);
 }
+
+const toks = s => findNorm(s).split(' ').filter(Boolean);
+function search(q) { const items = ((CAT && CAT.items) || []).filter(r => !catF || r[6] === catF); return erpFind(items, q); }
 function hl(name, q) { let h = esc(name); for (const t of toks(q).sort((a, b) => b.length - a.length)) { if (t.length < 1) continue; h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); } return h; }
 const stk = r => r[4] == null ? '<span class="st ok">সার্ভিস</span>' : r[4] <= 0 ? '<span class="st no">স্টক নেই</span>' : `<span class="st ${r[4] <= 3 ? 'low' : 'ok'}">স্টক ${qn(r[4])}${r[5] ? ' ' + esc(r[5]) : ''}</span>`;
 let renderN = 60;
@@ -279,6 +291,7 @@ $('#slist').addEventListener('click', async e => {
 /* ---------- start ---------- */
 function status() { const d = $('#dot'), s = $('#stx'); if (CONN.cloud || CONN.bridge) { d.className = 'dot'; s.textContent = 'ERP যুক্ত · ' + (CONN.cloud ? 'ক্লাউড' : 'শপ পিসি'); } else { d.className = 'dot off'; s.textContent = 'ERP সংযোগ নেই — লাইনে রাখা হবে'; } }
 async function boot(fresh, n = 0) {
+  const pending = !CAT;
   try {
     const r = await call('/tgapp/boot', { fresh: !!fresh }); CONN = r; status();
     if (r.cat && r.cat.items) { CAT = r.cat; ls.set('cat', CAT); }
@@ -289,7 +302,13 @@ async function boot(fresh, n = 0) {
   } catch (e) { $('#stx').textContent = e.message; $('#dot').className = 'dot off'; if (!CAT) $('#res').innerHTML = `<div class="empty"><i>🔒</i>${esc(e.message)}</div>`; }
 }
 if (!INIT) { $('#res').innerHTML = '<div class="empty"><i>✈️</i>এই প্যানেল শুধু টেলিগ্রামের Soniaz রোবট থেকে খোলে।<br><small>রোবটের চ্যাটে নিচের “🛒 সেল প্যানেল” বাটন চাপুন।</small></div>'; $('#stx').textContent = 'টেলিগ্রাম থেকে খুলুন'; }
-else { if (CAT) { renderCats(); render(); } boot(); if (location.hash === '#sales') tab('sales'); }
+else {
+  const P = new URLSearchParams(location.search); const pq = P.get('q'), add = +P.get('add');
+  if (pq) $('#q').value = pq;
+  if (CAT) { renderCats(); render(); }
+  boot().then(() => { if (add && CAT) { addItem(add); openSheet(); } });
+  if (P.get('tab') === 'sales') tab('sales');
+}
 bar();
 </script>
 </body>
