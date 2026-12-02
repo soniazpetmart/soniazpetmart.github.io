@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Soniaz সেল প্যানেল</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#150812;--card:#22101d;--card2:#2c1526;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);--txt:#fbeef5;--mute:#c4a3b6;--pink:#ff4f9a;--vio:#a879ff;--ok:#34d399;--warn:#fbbf24;--bad:#f87171}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Inter,'Hind Siliguri',system-ui,sans-serif}
+body{min-height:100vh;padding-bottom:110px;background:radial-gradient(90% 50% at 100% 0%,rgba(255,79,154,.16),transparent 60%),radial-gradient(80% 40% at 0% 10%,rgba(168,121,255,.14),transparent 60%),var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:20;padding:12px 14px 10px;background:linear-gradient(180deg,rgba(21,8,18,.98) 70%,rgba(21,8,18,.85));backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--vio));font-size:19px;box-shadow:0 8px 22px -8px rgba(255,79,154,.9);animation:bob 3s ease-in-out infinite}
+.brand b{font-size:16px;display:block;line-height:1.2}.brand small{color:var(--mute);font-size:12px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 1.8s infinite}.dot.off{background:var(--bad);animation:none}.dot.wait{background:var(--warn)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(255,255,255,.05);padding:4px;border-radius:14px;margin-bottom:10px}
+.tabs button{border:0;background:none;border-radius:11px;padding:9px;font-weight:700;color:var(--mute);transition:.25s}
+.tabs button.on{background:linear-gradient(135deg,var(--pink),var(--vio));color:#fff;box-shadow:0 6px 18px -8px rgba(255,79,154,.9)}
+.srch{position:relative}
+.srch input{width:100%;height:46px;border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--txt);padding:0 40px 0 42px;font:inherit;font-size:16px;outline:none;transition:.2s}
+.srch input:focus{border-color:var(--pink);box-shadow:0 0 0 3px rgba(255,79,154,.2)}
+.srch svg{position:absolute;left:13px;top:13px;width:20px;height:20px;color:var(--mute)}
+.srch .x{position:absolute;right:6px;top:6px;width:34px;height:34px;border:0;background:none;color:var(--mute);font-size:18px;display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:600;color:var(--mute);transition:.2s}
+.chips button.on{border-color:var(--pink);color:#fff;background:rgba(255,79,154,.18)}
+.wrap{padding:4px 14px}
+.info{color:var(--mute);font-size:12.5px;padding:6px 2px 8px;display:flex;justify-content:space-between;gap:8px}
+.list{display:grid;gap:8px}
+.pi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);animation:up .3s both;transition:transform .15s,border-color .2s}
+.pi:active{transform:scale(.98)}
+.pi.in{border-color:rgba(255,79,154,.55);background:linear-gradient(135deg,rgba(255,79,154,.12),var(--card))}
+.pi b{display:block;font-size:14.5px;font-weight:700;line-height:1.3}
+.pi mark{background:rgba(255,79,154,.3);color:#fff;border-radius:3px;padding:0 1px}
+.pi small{display:flex;gap:8px;flex-wrap:wrap;color:var(--mute);font-size:12px;margin-top:3px}
+.st{font-weight:700}.st.ok{color:var(--ok)}.st.low{color:var(--warn)}.st.no{color:var(--bad)}
+.pr{text-align:right}.pr b{font-size:15px}.add{margin-top:5px;border:0;border-radius:10px;padding:5px 12px;font-weight:800;font-size:13px;background:linear-gradient(135deg,var(--pink),var(--vio));color:#fff}
+.pi.in .add{background:rgba(255,255,255,.1)}
+.empty{text-align:center;color:var(--mute);padding:40px 16px}.empty i{display:block;font-size:40px;font-style:normal;margin-bottom:8px;animation:bob 3s ease-in-out infinite}
+.skel{height:62px;border-radius:16px;background:linear-gradient(90deg,var(--card),var(--card2),var(--card));background-size:200% 100%;animation:sh 1.2s infinite}
+/* cart bar + sheet */
+.bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:none;align-items:center;gap:10px;padding:10px 10px 10px 14px;border-radius:18px;background:linear-gradient(135deg,#ff4f9a,#a879ff);box-shadow:0 16px 40px -12px rgba(255,79,154,.9);animation:up .35s both}
+.bar.show{display:flex}.bar b{flex:1;font-size:15px}.bar small{display:block;font-weight:600;opacity:.9;font-size:12px}
+.bar button{border:0;border-radius:12px;background:#fff;color:#7a1048;font-weight:800;padding:10px 14px}
+.bar .cnt{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800}
+.bump{animation:bump .35s}
+.sheet{position:fixed;inset:0;z-index:40;display:none}.sheet.open{display:block}
+.sheet .bg{position:absolute;inset:0;background:rgba(0,0,0,.55);animation:fade .25s both}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;background:#1d0b19;border-top:1px solid var(--line2);padding:8px 14px calc(18px + env(safe-area-inset-bottom));animation:slide .32s cubic-bezier(.2,.8,.2,1) both}
+.grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:4px auto 10px}
+.sheet h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}.sheet h3 button{border:0;background:none;color:var(--mute);font-size:13px}
+.ci{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;animation:up .25s both}
+.ci .nm{display:flex;justify-content:space-between;gap:8px}.ci .nm b{font-size:14px;line-height:1.3}.ci .nm button{border:0;background:rgba(248,113,113,.14);color:var(--bad);border-radius:9px;width:30px;height:30px;flex:none}
+.ci .row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:end;margin-top:10px}
+.qty{display:flex;align-items:center;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.qty button{border:0;background:rgba(255,255,255,.06);width:36px;height:40px;font-size:18px;font-weight:700}
+.qty input{width:52px;height:40px;border:0;background:none;color:var(--txt);text-align:center;font:inherit;font-weight:800;outline:none}
+.price label{display:block;font-size:11px;color:var(--mute);margin-bottom:3px}.price .pw{display:flex;align-items:center;border:1px solid var(--line2);border-radius:12px;padding-left:10px;background:rgba(0,0,0,.25)}
+.price input{width:100%;height:40px;border:0;background:none;color:var(--txt);font:inherit;font-weight:800;font-size:16px;outline:none;padding:0 8px}
+.price.chg .pw{border-color:var(--warn);background:rgba(251,191,36,.08)}.price em{font-style:normal;font-size:11px;color:var(--warn);display:block;margin-top:3px}
+.lt{text-align:right;font-weight:800;font-size:15px;min-width:74px}.lt small{display:block;font-weight:600;color:var(--warn);font-size:11px}
+.sum{border-top:1px dashed var(--line2);margin-top:6px;padding-top:12px;display:grid;gap:8px}
+.sum .r{display:flex;justify-content:space-between;align-items:center}.sum .r input{width:110px;height:38px;border-radius:11px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--txt);text-align:right;padding:0 10px;font:inherit;font-weight:700;outline:none}
+.sum .tot{font-size:20px;font-weight:800}
+.go{width:100%;height:52px;border:0;border-radius:16px;margin-top:12px;background:linear-gradient(135deg,var(--pink),var(--vio));color:#fff;font-weight:800;font-size:16px;box-shadow:0 14px 34px -12px rgba(255,79,154,.95)}
+.go:disabled{opacity:.6}
+.warnbox{font-size:12.5px;color:var(--warn);background:rgba(251,191,36,.1);border-radius:12px;padding:8px 10px;margin-top:8px}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(10,3,8,.88);backdrop-filter:blur(6px);text-align:center;padding:24px}.ov.open{display:grid}
+.ov .bx{max-width:320px;animation:pop .4s both}.ov h2{margin:14px 0 6px;font-size:20px}.ov p{margin:0 0 16px;color:var(--mute)}
+.ring{width:72px;height:72px;margin:auto;border-radius:50%;border:5px solid rgba(255,255,255,.1);border-top-color:var(--pink);animation:rot 1s linear infinite}
+.okc{width:80px;height:80px;margin:auto;border-radius:50%;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle,rgba(52,211,153,.3),rgba(52,211,153,.05));animation:pop .5s both}
+.inv{font-size:26px;font-weight:800;letter-spacing:.02em;color:#fff;background:rgba(255,255,255,.07);border-radius:14px;padding:8px 14px;display:inline-block;margin:4px 0 14px}
+.ov .btn2{border:1px solid var(--line2);background:rgba(255,255,255,.06);border-radius:14px;padding:12px 18px;font-weight:700}
+.conf{position:fixed;top:-10px;width:8px;height:14px;z-index:61;border-radius:2px;animation:fall 1.6s ease-in forwards}
+/* sales */
+.dates{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}.dates button,.dates input{flex:none;border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--mute);font-family:inherit}
+.dates button.on{border-color:var(--pink);color:#fff;background:rgba(255,79,154,.18)}.dates input{color-scheme:dark;color:var(--txt)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.kpi div{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);animation:up .3s both}.kpi b{display:block;font-size:21px;font-weight:800}.kpi span{font-size:12px;color:var(--mute)}
+.sc{border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;overflow:hidden;animation:up .3s both}
+.sc .hd{display:flex;align-items:center;gap:10px;padding:12px}.sc .hd i{font-style:normal;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:rgba(255,79,154,.14)}
+.sc .hd div{flex:1;min-width:0}.sc .hd b{display:block}.sc .hd small{color:var(--mute);font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sc .hd strong{font-size:15px}
+.sc .bd{display:none;padding:0 12px 12px}.sc.open .bd{display:block}
+.sc .it{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}.sc .it small{color:var(--mute)}
+.sc .ac{display:flex;gap:8px;margin-top:8px}.sc .ac button{flex:1;border:1px solid var(--line2);background:rgba(255,255,255,.05);border-radius:12px;padding:9px;font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-80px);z-index:70;background:#2c1526;border:1px solid var(--line2);border-radius:14px;padding:10px 14px;font-size:13.5px;font-weight:600;transition:transform .35s cubic-bezier(.2,.8,.2,1);max-width:92vw;box-shadow:0 14px 30px -10px rgba(0,0,0,.6)}.toast.show{transform:translate(-50%,0)}
+.hide{display:none!important}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}@keyframes fade{from{opacity:0}}@keyframes slide{from{transform:translateY(100%)}}@keyframes pop{from{opacity:0;transform:scale(.85)}}
+@keyframes rot{to{transform:rotate(360deg)}}@keyframes bob{50%{transform:translateY(-3px) rotate(-4deg)}}@keyframes sh{to{background-position:-200% 0}}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}@keyframes bump{40%{transform:scale(1.06)}}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand"><div class="logo">🐾</div><div><b>Soniaz সেল প্যানেল</b><small><span class="dot wait" id="dot"></span><span id="stx">সংযোগ হচ্ছে…</span></small></div></div>
+  <div class="tabs"><button class="on" data-t="sell">🛒 বিক্রি</button><button data-t="sales">🧾 সেলগুলো</button></div>
+  <div id="sellTop">
+    <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="text" placeholder="পণ্যের নাম বা কোড লিখুন… (whiskas, catnip)" autocomplete="off" enterkeyhint="search"><button class="x" id="qx">✕</button></div>
+    <div class="chips" id="cats"></div>
+  </div>
+</div>
+
+<main class="wrap" id="sell">
+  <div class="info"><span id="cnt"></span><span id="upd"></span></div>
+  <div class="list" id="res"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+</main>
+
+<main class="wrap hide" id="sales">
+  <div class="dates" id="dates"><button class="on" data-d="0">আজ</button><button data-d="1">গতকাল</button><button data-d="7">৭ দিন</button><input type="date" id="dpick"></div>
+  <div id="slist"></div>
+</main>
+
+<div class="bar" id="bar"><span class="cnt" id="bcnt">0</span><b><span id="btot">৳0</span><small>কার্ট দেখুন, দাম বদলান</small></b><button id="bopen">সেল দিন →</button></div>
+
+<div class="sheet" id="sheet"><div class="bg" id="sbg"></div><div class="pn"><div class="grab"></div>
+  <h3>🛒 সেল কার্ট <button id="clr">সব মুছুন</button></h3>
+  <div id="cart"></div>
+  <div class="sum">
+    <div class="r"><span>সাবটোটাল</span><b id="sub">৳0</b></div>
+    <div class="r"><span>ছাড় (টাকা)</span><input id="disc" type="number" inputmode="decimal" min="0" placeholder="0"></div>
+    <div class="r"><span>মোট</span><span class="tot" id="tot">৳0</span></div>
+    <div id="warns"></div>
+  </div>
+  <button class="go" id="go">✅ সেল কনফার্ম — ERP-তে এন্ট্রি দিন</button>
+  <div style="text-align:center;color:var(--mute);font-size:12px;margin-top:8px">ক্যাশ কাস্টমার · আজকের তারিখে এন্ট্রি হবে</div>
+</div></div>
+
+<div class="ov" id="ov"><div class="bx" id="ovb"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'https://tania.soniazpetsavar.workers.dev';
+const T = window.Telegram && Telegram.WebApp; const INIT = T ? T.initData : '';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tk = n => '৳' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const qn = n => Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 3 });
+const hap = (t = 'light') => { try { T && T.HapticFeedback && T.HapticFeedback.impactOccurred(t); } catch (e) {} };
+const ls = { get(k, d) { try { return JSON.parse(localStorage.getItem('szp_' + k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('szp_' + k, JSON.stringify(v)); } catch (e) {} } };
+let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+async function call(path, body) { const r = await fetch(API + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ init: INIT, ...(body || {}) }) }); const j = await r.json().catch(() => ({})); if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status); return j; }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function waitJob(id, max = 90) { for (let i = 0; i < max; i++) { const j = await call('/tgapp/job', { id }); if (j.status !== 'queued' && j.status !== 'running') return j; await sleep(i < 10 ? 1200 : 2500); } return { status: 'timeout' }; }
+
+if (T) { T.ready(); T.expand(); try { T.setHeaderColor('#150812'); T.setBackgroundColor('#150812'); } catch (e) {} }
+
+/* ---------- catalog & search ---------- */
+let CAT = ls.get('cat', null), CONN = {}, catF = '';
+const BN = { 'হুইস্কাস': 'whiskas', 'উইস্কাস': 'whiskas', 'ক্যাটনিপ': 'catnip', 'লিটার': 'litter', 'মিও': 'me-o', 'মিয়াও': 'me-o', 'স্মার্টহার্ট': 'smart heart', 'রিফ্লেক্স': 'reflex', 'ক্যাট': 'cat', 'বিড়াল': 'cat', 'ডগ': 'dog', 'কুকুর': 'dog', 'শ্যাম্পু': 'shampoo', 'খাবার': 'food', 'ট্রিট': 'treat', 'কিটেন': 'kitten', 'বেল্ট': 'belt', 'কলার': 'collar', 'খেলনা': 'toy', 'বাটি': 'bowl', 'ওয়ানপি': 'wanpy', 'বায়োলাইন': 'bioline', 'জেরা': 'jerhigh', 'টুনা': 'tuna', 'চিকেন': 'chicken', 'ক্যান': 'can', 'কেজি': 'kg', 'গ্রাম': 'g' };
+const bnd = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+const norm = s => bnd(String(s).toLowerCase()).split(/\s+/).map(w => BN[w] || w).join(' ');
+const toks = s => norm(s).split(/[^a-z0-9.ঀ-৿]+/).filter(Boolean);
+function search(q) {
+  const items = (CAT && CAT.items) || []; const tq = toks(q);
+  let L = items.filter(r => !catF || r[6] === catF);
+  if (!tq.length) return L;
+  const out = [];
+  for (const r of L) { const hay = (r[2] + ' ' + r[1]).toLowerCase(); let s = 0, ok = true; for (const t of tq) { const i = hay.indexOf(t); if (i < 0) { ok = false; break; } s += i === 0 ? 6 : /[\s(\-\/]/.test(hay[i - 1]) ? 4 : 1; } if (ok) out.push([s - hay.length / 200, r]); }
+  return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+}
+function hl(name, q) { let h = esc(name); for (const t of toks(q).sort((a, b) => b.length - a.length)) { if (t.length < 1) continue; h = h.replace(new RegExp('(' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'ig'), '<mark>$1</mark>'); } return h; }
+const stk = r => r[4] == null ? '<span class="st ok">সার্ভিস</span>' : r[4] <= 0 ? '<span class="st no">স্টক নেই</span>' : `<span class="st ${r[4] <= 3 ? 'low' : 'ok'}">স্টক ${qn(r[4])}${r[5] ? ' ' + esc(r[5]) : ''}</span>`;
+let renderN = 60;
+function render() {
+  const q = $('#q').value; $('#qx').style.display = q ? 'block' : 'none';
+  if (!CAT) return; const L = search(q);
+  $('#cnt').textContent = (q || catF) ? `${L.length}টি পণ্য মিলেছে` : `মোট ${CAT.items.length}টি পণ্য`;
+  $('#res').innerHTML = L.length ? L.slice(0, renderN).map((r, i) => { const inC = CART[r[0]]; return `<div class="pi ${inC ? 'in' : ''}" data-id="${r[0]}" style="animation-delay:${Math.min(i, 14) * 18}ms"><div><b>${hl(r[2], q)}</b><small>${r[1] ? esc(r[1]) + ' · ' : ''}${stk(r)}${r[6] ? ' · ' + esc(r[6]) : ''}</small></div><div class="pr"><b>${tk(r[3])}</b><br><button class="add">${inC ? '✓ ' + qn(inC.qty) : '+ যোগ'}</button></div></div>`; }).join('') + (L.length > renderN ? `<button class="go" id="more" style="background:rgba(255,255,255,.07);box-shadow:none;height:44px;font-size:14px">আরও ${L.length - renderN}টি দেখুন</button>` : '')
+    : `<div class="empty"><i>🔎</i>“${esc(q)}” নামে কিছু পাওয়া যায়নি।<br><small>বানান একটু বদলে বা ব্র্যান্ডের নাম দিয়ে খুঁজুন।</small></div>`;
+}
+function renderCats() { if (!CAT) return; const c = {}; CAT.items.forEach(r => r[6] && (c[r[6]] = (c[r[6]] || 0) + 1)); const top = Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, 14); $('#cats').innerHTML = `<button class="${catF ? '' : 'on'}" data-c="">সব</button>` + top.map(([k]) => `<button class="${catF === k ? 'on' : ''}" data-c="${esc(k)}">${esc(k)}</button>`).join(''); }
+$('#q').addEventListener('input', () => { renderN = 60; render(); });
+$('#qx').onclick = () => { $('#q').value = ''; render(); $('#q').focus(); };
+$('#cats').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; catF = b.dataset.c; renderCats(); render(); hap(); });
+$('#res').addEventListener('click', e => { if (e.target.id === 'more') { renderN += 80; render(); return; } const p = e.target.closest('.pi'); if (!p) return; addItem(+p.dataset.id); });
+
+/* ---------- cart ---------- */
+let CART = ls.get('cart', {});
+const byId = id => CAT && CAT.items.find(r => r[0] === +id);
+function save() { ls.set('cart', CART); }
+function addItem(id) {
+  const r = byId(id); if (!r) return; const c = CART[id];
+  if (c) c.qty = Math.round((c.qty + 1) * 1000) / 1000; else CART[id] = { id: r[0], code: r[1], name: r[2], qty: 1, rate: r[3], erp: r[3], stock: r[4], unit: r[5] };
+  save(); hap(); bar(); render(); $('#bar').classList.remove('bump'); void $('#bar').offsetWidth; $('#bar').classList.add('bump');
+  toast('✓ ' + r[2] + ' — কার্টে যোগ হয়েছে');
+}
+function totals() { const L = Object.values(CART); const sub = L.reduce((s, c) => s + c.qty * c.rate, 0); const disc = Math.min(Math.max(0, +$('#disc').value || 0), sub); return { L, sub, disc, total: sub - disc }; }
+function bar() { const t = totals(); $('#bar').classList.toggle('show', t.L.length > 0 && !$('#sheet').classList.contains('open') && TAB === 'sell'); $('#bcnt').textContent = t.L.length; $('#btot').textContent = tk(t.total); mainBtn(); }
+function renderCart() {
+  const t = totals();
+  $('#cart').innerHTML = t.L.length ? t.L.map(c => { const chg = +c.rate !== +c.erp, low = c.stock != null && c.qty > c.stock; return `<div class="ci" data-id="${c.id}"><div class="nm"><b>${esc(c.name)}<br><small style="color:var(--mute);font-weight:600">${esc(c.code)} · ${c.stock == null ? 'সার্ভিস' : 'স্টক ' + qn(c.stock)}</small></b><button data-rm title="মুছুন">✕</button></div>
+    <div class="row"><div><div class="price" style="margin-bottom:3px"><label>পরিমাণ</label></div><div class="qty"><button data-dq="-1">−</button><input data-q type="number" inputmode="decimal" min="0" step="any" value="${c.qty}"><button data-dq="1">+</button></div></div>
+    <div class="price ${chg ? 'chg' : ''}"><label>দাম (প্রতি ${esc(c.unit || 'টি')})</label><div class="pw">৳<input data-r type="number" inputmode="decimal" min="0" step="any" value="${c.rate}"></div>${chg ? `<em>ERP দাম ${tk(c.erp)} · <a href="#" data-reset style="color:var(--warn)">আগের দামে</a></em>` : ''}</div>
+    <div class="lt">${tk(c.qty * c.rate)}${low ? '<small>⚠️ স্টক কম</small>' : ''}</div></div></div>`; }).join('') : '<div class="empty"><i>🛒</i>কার্ট খালি — পণ্য খুঁজে “+ যোগ” চাপুন।</div>';
+  sums();
+}
+function sums() { const t = totals(); $('#sub').textContent = tk(t.sub); $('#tot').textContent = tk(t.total); const lows = t.L.filter(c => c.stock != null && c.qty > c.stock); $('#warns').innerHTML = lows.length ? `<div class="warnbox">⚠️ ${lows.map(c => esc(c.name)).join(', ')} — ERP-তে যত আছে তার বেশি। ERP এই সেল নেবে না, পরিমাণ ঠিক করুন।</div>` : ''; $('#go').disabled = !t.L.length; $('#go').textContent = t.L.length ? `✅ সেল কনফার্ম — ${tk(t.total)}` : '✅ সেল কনফার্ম'; bar(); }
+$('#cart').addEventListener('input', e => { const ci = e.target.closest('.ci'); if (!ci) return; const c = CART[ci.dataset.id]; if (e.target.matches('[data-q]')) c.qty = Math.max(0, +e.target.value || 0); if (e.target.matches('[data-r]')) c.rate = Math.max(0, +e.target.value || 0); save(); ci.querySelector('.lt').firstChild.textContent = tk(c.qty * c.rate); ci.querySelector('.price:not([style])').classList.toggle('chg', +c.rate !== +c.erp); sums(); });
+$('#cart').addEventListener('change', () => renderCart());
+$('#cart').addEventListener('click', e => { const ci = e.target.closest('.ci'); if (!ci) return; const id = ci.dataset.id, c = CART[id];
+  if (e.target.closest('[data-rm]')) { delete CART[id]; save(); hap('medium'); renderCart(); render(); if (!Object.keys(CART).length) closeSheet(); return; }
+  const d = e.target.closest('[data-dq]'); if (d) { c.qty = Math.max(0, Math.round((c.qty + +d.dataset.dq) * 1000) / 1000); if (!c.qty) delete CART[id]; save(); hap(); renderCart(); render(); return; }
+  if (e.target.closest('[data-reset]')) { e.preventDefault(); c.rate = c.erp; save(); renderCart(); } });
+$('#disc').addEventListener('input', sums);
+$('#clr').onclick = () => { const go = () => { CART = {}; save(); $('#disc').value = ''; renderCart(); render(); closeSheet(); }; T && T.showConfirm ? T.showConfirm('কার্টের সব পণ্য মুছে ফেলবেন?', ok => ok && go()) : confirm('কার্ট খালি করবেন?') && go(); };
+function openSheet() { renderCart(); $('#sheet').classList.add('open'); bar(); try { T.BackButton.show(); } catch (e) {} }
+function closeSheet() { $('#sheet').classList.remove('open'); bar(); try { T.BackButton.hide(); } catch (e) {} }
+$('#bopen').onclick = openSheet; $('#bar').onclick = e => { if (e.target.id !== 'bopen') openSheet(); }; $('#sbg').onclick = closeSheet;
+function mainBtn() { if (!T || !T.MainButton) return; const t = totals(); if ($('#sheet').classList.contains('open') && t.L.length) { T.MainButton.setParams({ text: '✅ সেল কনফার্ম — ' + tk(t.total), color: '#ff4f9a', text_color: '#ffffff', is_visible: true }); } else T.MainButton.hide(); }
+if (T && T.MainButton) T.MainButton.onClick(() => confirmSale());
+if (T && T.BackButton) T.BackButton.onClick(() => { if ($('#ov').classList.contains('open')) $('#ov').classList.remove('open'); else if ($('#sheet').classList.contains('open')) closeSheet(); else T.close(); });
+
+/* ---------- confirm & enter in the ERP ---------- */
+let busy = false;
+$('#go').onclick = () => confirmSale();
+function confirmSale() {
+  if (busy) return; const t = totals(); if (!t.L.length) return; const bad = t.L.find(c => !(c.qty > 0)); if (bad) { toast('পরিমাণ ০ হতে পারে না: ' + bad.name); return; }
+  const msg = `${t.L.length}টি পণ্য · মোট ${tk(t.total)}${t.disc ? ' (ছাড় ' + tk(t.disc) + ')' : ''}\nERP-তে সেল এন্ট্রি দেবো?`;
+  T && T.showConfirm ? T.showConfirm(msg, ok => ok && doSale()) : (confirm(msg) && doSale());
+}
+function ov(html) { $('#ovb').innerHTML = html; $('#ov').classList.add('open'); }
+async function doSale() {
+  busy = true; const t = totals(); const key = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  ov('<div class="ring"></div><h2>ERP-তে এন্ট্রি হচ্ছে…</h2><p>কয়েক সেকেন্ড লাগবে</p>');
+  try {
+    let r = await call('/tgapp/sale', { key, items: t.L.map(c => ({ id: c.id, code: c.code, name: c.name, qty: c.qty, rate: c.rate })), discount: t.disc });
+    if (r.status === 'queued' || r.status === 'running') {
+      if (!r.cloud && !r.bridge) { done(null, 'queued'); return; }
+      ov('<div class="ring"></div><h2>' + (r.cloud ? 'ERP-তে এন্ট্রি হচ্ছে…' : 'শপ পিসির ব্রিজ এন্ট্রি দিচ্ছে…') + '</h2><p>একটু অপেক্ষা করুন</p>'); r = await waitJob(r.id, 40);
+    } else if (!r.status) r = await waitJob(r.id, 40);
+    if (r.status === 'done') done(r.result); else if (r.status === 'timeout' || r.status === 'queued') done(null, 'queued'); else fail(r.err || 'সেল হয়নি', r.status === 'check');
+  } catch (e) { fail(e.message); }
+  busy = false;
+}
+function confetti() { const cs = ['#ff4f9a', '#a879ff', '#34d399', '#fbbf24', '#fff']; for (let i = 0; i < 40; i++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cs[i % cs.length]; d.style.animationDelay = Math.random() * .5 + 's'; document.body.appendChild(d); setTimeout(() => d.remove(), 2400); } }
+function done(res, queued) {
+  CART = {}; save(); $('#disc').value = ''; closeSheet(); render(); bar();
+  if (queued) { ov('<div class="okc" style="background:radial-gradient(circle,rgba(251,191,36,.3),transparent)">⏳</div><h2>লাইনে রাখা হলো</h2><p>ERP সংযোগ পেলেই এন্ট্রি হবে (ক্লাউড লগইন বা শপ পিসির ব্রিজ)। হলে টেলিগ্রামে ইনভয়েস নম্বর জানিয়ে দেবো।</p><button class="btn2" id="ovx">ঠিক আছে</button>'); }
+  else { try { T && T.HapticFeedback && T.HapticFeedback.notificationOccurred('success'); } catch (e) {} confetti();
+    ov(`<div class="okc">✅</div><h2>সেল এন্ট্রি হয়েছে!</h2><div class="inv">${esc(res.invoice)}</div><p>${(res.items || []).map(i => esc(i.name) + ' × ' + qn(i.qty)).join('<br>')}<br><b style="color:#fff">মোট ${tk(res.total)}</b></p><button class="btn2" id="ovx">নতুন সেল</button>`); boot(true); }
+  $('#ovx').onclick = () => { $('#ov').classList.remove('open'); $('#q').value = ''; render(); };
+}
+function fail(m, check) { try { T && T.HapticFeedback && T.HapticFeedback.notificationOccurred('error'); } catch (e) {} ov(`<div class="okc" style="background:radial-gradient(circle,rgba(248,113,113,.3),transparent)">${check ? '⚠️' : '❌'}</div><h2>${check ? 'নিশ্চিত হওয়া যায়নি' : 'সেল হয়নি'}</h2><p>${esc(m)}</p><button class="btn2" id="ovx">${check ? 'ঠিক আছে' : 'কার্টে ফিরে যান'}</button>`); $('#ovx').onclick = () => { $('#ov').classList.remove('open'); if (!check) openSheet(); }; }
+
+/* ---------- sales list ---------- */
+let TAB = 'sell', SD = 0;
+$$('.tabs button').forEach(b => b.onclick = () => tab(b.dataset.t));
+function tab(t) { TAB = t; $$('.tabs button').forEach(x => x.classList.toggle('on', x.dataset.t === t)); $('#sell').classList.toggle('hide', t !== 'sell'); $('#sellTop').classList.toggle('hide', t !== 'sell'); $('#sales').classList.toggle('hide', t !== 'sales'); bar(); hap(); if (t === 'sales') loadSales(); scrollTo(0, 0); }
+const dstr = d => new Date(Date.now() + 6 * 3600e3 - d * 864e5).toISOString().slice(0, 10);
+$('#dates').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; SD = +b.dataset.d; $$('#dates button').forEach(x => x.classList.toggle('on', x === b)); $('#dpick').value = ''; loadSales(); });
+$('#dpick').addEventListener('change', e => { if (!e.target.value) return; $$('#dates button').forEach(x => x.classList.remove('on')); loadSales(e.target.value, e.target.value); });
+let slSeq = 0;
+async function loadSales(from, to) {
+  if (!from) { if (SD === 7) { from = dstr(6); to = dstr(0); } else { from = to = dstr(SD); } }
+  const my = ++slSeq; $('#slist').innerHTML = '<div class="kpi"><div class="skel" style="height:66px"></div><div class="skel" style="height:66px"></div></div><div class="skel"></div><div class="skel" style="margin-top:8px"></div>';
+  try {
+    let r = await call('/tgapp/sales', { from, to }); if (r.status === 'queued' || r.status === 'running') { if (!r.cloud && !r.bridge) throw new Error('ERP সংযোগ নেই — ক্লাউড লগইন বা শপ পিসির ব্রিজ দরকার'); r = await waitJob(r.id, 30); }
+    if (my !== slSeq) return; if (r.status !== 'done' || !r.result) throw new Error(r.err || 'আনা যায়নি');
+    const R = r.result, L = R.list; const items = L.reduce((s, m) => s + m.items.length, 0);
+    $('#slist').innerHTML = `<div class="kpi"><div><b>${tk(R.total)}</b><span>মোট বিক্রি · ${from === to ? from : from + ' → ' + to}</span></div><div style="animation-delay:60ms"><b>${L.length}</b><span>ইনভয়েস · ${items}টি লাইন</span></div></div>` +
+      (L.length ? L.map((m, i) => `<div class="sc" style="animation-delay:${Math.min(i, 12) * 25}ms"><div class="hd"><i>🧾</i><div><b>${esc(m.inv)} <small style="display:inline;color:var(--mute);font-weight:600">${m.time ? '· ' + esc(m.time) : ''}${from !== to ? ' · ' + esc(m.date) : ''}</small></b><small>${m.items.map(x => esc(x.name) + ' ×' + qn(x.qty)).join(', ')}</small></div><strong>${tk(m.total)}</strong></div>
+        <div class="bd">${m.items.map(x => `<div class="it"><span>${esc(x.name)}<br><small>${qn(x.qty)} × ${tk(x.rate)}</small></span><b>${tk(x.total)}</b></div>`).join('')}${m.disc ? `<div class="it"><span>ছাড়</span><b>−${tk(m.disc)}</b></div>` : ''}${m.ret ? `<div class="it"><span>↩️ ফেরত হয়েছে</span><b>${tk(m.ret)}</b></div>` : ''}${m.cust && m.cust !== 'Cash Customer' ? `<div class="it"><span>কাস্টমার</span><b>${esc(m.cust)}</b></div>` : ''}
+        <div class="ac"><button data-ret="${esc(m.inv)}">↩️ রিটার্ন নিন</button><button data-again='${esc(JSON.stringify(m.items.map(x => [x.name, x.qty, x.rate])))}'>🔁 আবার বিক্রি</button></div></div></div>`).join('') : '<div class="empty"><i>🧾</i>এই দিনে কোনো সেল নেই।</div>');
+  } catch (e) { if (my === slSeq) $('#slist').innerHTML = `<div class="empty"><i>⚠️</i>${esc(e.message)}<br><br><button class="btn2" onclick="loadSales()" style="border:1px solid var(--line2);background:none;border-radius:12px;padding:9px 14px;font-weight:700">আবার চেষ্টা</button></div>`; }
+}
+$('#slist').addEventListener('click', async e => {
+  const rb = e.target.closest('[data-ret]'); if (rb) { const inv = rb.dataset.ret; const go = async () => { try { await call('/tgapp/return', { invoice: inv }); toast('↩️ টেলিগ্রাম চ্যাটে রিটার্ন ড্রাফট পাঠানো হয়েছে'); setTimeout(() => T && T.close && T.close(), 1300); } catch (er) { toast(er.message); } }; T && T.showConfirm ? T.showConfirm(`ইনভয়েস ${inv} থেকে রিটার্ন নেবেন? চ্যাটে পণ্য বেছে কনফার্ম করবেন।`, ok => ok && go()) : go(); return; }
+  const ag = e.target.closest('[data-again]'); if (ag) { let n = 0; JSON.parse(ag.dataset.again).forEach(([name, qty, rate]) => { const r = CAT && CAT.items.find(x => x[2] === name); if (r) { CART[r[0]] = { id: r[0], code: r[1], name: r[2], qty, rate, erp: r[3], stock: r[4], unit: r[5] }; n++; } }); save(); toast(n + 'টি পণ্য কার্টে'); tab('sell'); render(); if (n) openSheet(); return; }
+  const h = e.target.closest('.hd'); if (h) { h.parentElement.classList.toggle('open'); hap(); }
+});
+
+/* ---------- start ---------- */
+function status() { const d = $('#dot'), s = $('#stx'); if (CONN.cloud || CONN.bridge) { d.className = 'dot'; s.textContent = 'ERP যুক্ত · ' + (CONN.cloud ? 'ক্লাউড' : 'শপ পিসি'); } else { d.className = 'dot off'; s.textContent = 'ERP সংযোগ নেই — লাইনে রাখা হবে'; } }
+async function boot(fresh, n = 0) {
+  try {
+    const r = await call('/tgapp/boot', { fresh: !!fresh }); CONN = r; status();
+    if (r.cat && r.cat.items) { CAT = r.cat; ls.set('cat', CAT); }
+    $('#upd').textContent = CAT ? 'আপডেট ' + new Date(CAT.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + (r.refreshing ? ' · নতুন আনছি…' : '') : '';
+    if (!CAT) $('#res').innerHTML = r.refreshing ? '<div class="empty"><i>📦</i>ERP থেকে পণ্যের তালিকা আনা হচ্ছে…</div><div class="skel"></div><div class="skel" style="margin-top:8px"></div>' : '<div class="empty"><i>🔌</i>ERP সংযোগ নেই।<br><small>অ্যাডমিন প্যানেল → Sales robot এ ক্লাউড লগইন দিন, বা শপ পিসিতে ব্রিজ চালু করুন।</small></div>';
+    else { renderCats(); render(); }
+    if (r.refreshing && n < 20) setTimeout(() => boot(false, n + 1), 3000);
+  } catch (e) { $('#stx').textContent = e.message; $('#dot').className = 'dot off'; if (!CAT) $('#res').innerHTML = `<div class="empty"><i>🔒</i>${esc(e.message)}</div>`; }
+}
+if (!INIT) { $('#res').innerHTML = '<div class="empty"><i>✈️</i>এই প্যানেল শুধু টেলিগ্রামের Soniaz রোবট থেকে খোলে।<br><small>রোবটের চ্যাটে নিচের “🛒 সেল প্যানেল” বাটন চাপুন।</small></div>'; $('#stx').textContent = 'টেলিগ্রাম থেকে খুলুন'; }
+else { if (CAT) { renderCats(); render(); } boot(); if (location.hash === '#sales') tab('sales'); }
+bar();
+</script>
+</body>
+</html>
