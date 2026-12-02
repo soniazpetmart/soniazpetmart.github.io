@@ -566,10 +566,11 @@ async function tgUpdate(env, u) {
     if (/^\/sell$|^🛒/.test(sc)) return tgSay(env, chat, '🛒 <b>সেল প্যানেল</b> — নাম লিখতেই পণ্য আসবে, দাম/পরিমাণ বদলে সেল দিন:', { reply_markup: { inline_keyboard: [[{ text: '🛒 সেল প্যানেল খুলুন', web_app: { url: APP_URL } }]] } });
     if (/^\/today$|^📊 আজকের সেল$/.test(sc)) { const out = await salesAct(env, { action: 'erp_report', ...periodOf('আজ') }, { kind: 'tg', chat }, 'Owner (Telegram)'); return out ? tgSay(env, chat, out) : null; }
     if (/^\/sales$|^🧾 আজকের সেলগুলো$/.test(sc)) { const out = await salesAct(env, { action: 'erp_list', from: dhaka(), to: dhaka() }, { kind: 'tg', chat }, 'Owner (Telegram)'); return out ? tgSay(env, chat, out) : null; }
-    if (/^\/return$|^↩️ রিটার্ন$/.test(sc)) return tgSay(env, chat, '↩️ ইনভয়েস নম্বর দিয়ে লিখুন: <code>রিটার্ন 2604410</code>\nপুরোটা ফেরত: <code>রিটার্ন 2604410 সব</code>\nঅথবা <b>🛒 সেল প্যানেল → 🧾 সেলগুলো</b> থেকে ইনভয়েসের পাশে ↩️ চাপুন।', { reply_markup: { inline_keyboard: [[{ text: '🧾 সেলগুলো খুলুন', web_app: { url: APP_URL + '#sales' } }]] } });
+    if (/^\/return$|^↩️ রিটার্ন$/.test(sc)) return tgSay(env, chat, '↩️ ইনভয়েস নম্বর দিয়ে লিখুন: <code>রিটার্ন 2604410</code>\nপুরোটা ফেরত: <code>রিটার্ন 2604410 সব</code>\nঅথবা <b>🛒 সেল প্যানেল → 🧾 সেলগুলো</b> থেকে ইনভয়েসের পাশে ↩️ চাপুন।', { reply_markup: { inline_keyboard: [[{ text: '🧾 সেলগুলো খুলুন', web_app: { url: APP_URL + '&tab=sales' } }]] } });
     if (/^\/stock$|^📦 মজুদ$/.test(sc)) return tgSay(env, chat, '📦 লিখুন: <code>মজুদ whiskas</code> — অথবা <b>🛒 সেল প্যানেলে</b> নাম লিখলেই প্রতিটি পণ্যের মজুদ দেখা যায়।', { reply_markup: { inline_keyboard: [[{ text: '📦 প্যানেলে খুঁজুন', web_app: { url: APP_URL } }]] } });
     if (/^\/help$|^❓ হেল্প$/.test(sc)) return tgSay(env, chat, HELP, { reply_markup: KB() });
     let a = robot(sc) || salesRobot(sc), via = 'robot';
+    if (!a && !sc.startsWith('/') && sc.split(/\s+/).length <= 7 && env.DB) { await jobsInit(env); if (await erpChatFind(env, chat, sc)) return; }
     if (!a) { a = await ownerAI(env, text); via = 'ai'; }
     if (!a) return tgSay(env, chat, 'বুঝতে পারিনি 😅 AI এখন ব্যস্ত, কমান্ড দিয়ে বলুন:\n\n' + HELP);
     if (a.action === 'help') return tgSay(env, chat, HELP);
@@ -963,8 +964,8 @@ async function tgCallback(env, cq) {
   const r = await draftAct(env, +m[3], op, +m[4] || 0, 'Owner (Telegram)', { kind: 'tg', chat });
   return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: r.msg });
 }
-const APP_URL = 'https://soniazpetmart.github.io/tg.html?v=1';
-const TG_VER = '3';
+const APP_URL = 'https://soniazpetmart.github.io/tg.html?v=2';
+const TG_VER = '4';
 const KB = () => ({ keyboard: [[{ text: '🛒 সেল প্যানেল', web_app: { url: APP_URL } }], [{ text: '📊 আজকের সেল' }, { text: '🧾 আজকের সেলগুলো' }], [{ text: '↩️ রিটার্ন' }, { text: '📦 মজুদ' }, { text: '❓ হেল্প' }]], resize_keyboard: true, is_persistent: true, input_field_placeholder: 'সেল whiskas 2টা · রিটার্ন 2604410 · 🎤' });
 async function tgHooks(env, force) {
   if (!force && (await DB(env).get('tg:wh')) === TG_VER) return; const tok = await tgToken(env), sec = await DB(env).get('tg:secret'); if (!tok || !sec) return;
@@ -1045,6 +1046,39 @@ async function sweepJobs(env) {
   const L = (await env.DB.prepare("UPDATE jobs SET status='check', err='কাজের মাঝপথে ব্রিজ বন্ধ হয়ে গেছে — ERP-তে দেখে নিন' WHERE status='running' AND upd < ? RETURNING *").bind(old).all()).results || [];
   for (const r of L) { const j = jrow(r); if (j.type === 'sale' || j.type === 'return') await ownerSay(env, j.src, `⚠️ <b>${JOBNAME[j.type]} #${j.id}</b> — শেষ হয়েছে কিনা নিশ্চিত না। ERP-র Sale Record দেখে নিন।`); }
   await env.DB.prepare("UPDATE jobs SET status='failed', err='অনেকক্ষণ অপেক্ষার পর বাতিল' WHERE status='queued' AND type IN ('match','stock','report','return_info','ping','catalog','sales_list') AND at < ?").bind(Date.now() - 30 * 60e3).run();
+}
+
+/* ERP-style product search: phrase → all words → fuzzy (typos, part of a word) */
+const FIND_BN = { 'হুইস্কাস': 'whiskas', 'উইস্কাস': 'whiskas', 'ক্যাটনিপ': 'catnip', 'লিটার': 'litter', 'মিও': 'me-o', 'মিয়াও': 'me-o', 'স্মার্টহার্ট': 'smart heart', 'রিফ্লেক্স': 'reflex', 'ক্যাট': 'cat', 'বিড়াল': 'cat', 'ডগ': 'dog', 'কুকুর': 'dog', 'শ্যাম্পু': 'shampoo', 'খাবার': 'food', 'ট্রিট': 'treat', 'কিটেন': 'kitten', 'বেল্ট': 'belt', 'কলার': 'collar', 'খেলনা': 'toy', 'বাটি': 'bowl', 'ওয়ানপি': 'wanpy', 'বায়োলাইন': 'bioline', 'টুনা': 'tuna', 'চিকেন': 'chicken', 'ক্যান': 'can', 'কেজি': 'kg', 'গ্রাম': 'g', 'সিঙ্গেল': 'single', 'ডায়াপার': 'diaper', 'চিরুনি': 'comb', 'ব্যাগ': 'bag', 'বল': 'ball', 'ফিডার': 'feeder' };
+function findNorm(s) { return String(s || '').toLowerCase().replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).split(/\s+/).map(w => FIND_BN[w] || w).join(' ').replace(/[^a-z0-9.ঀ-৿]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+function findLev(a, b, max) { if (Math.abs(a.length - b.length) > max) return max + 1; let p = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { const c = [i]; let best = i; for (let j = 1; j <= b.length; j++) { c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); best = Math.min(best, c[j]); } if (best > max) return max + 1; p = c; } return p[b.length]; }
+function findWord(t, words) { let best = 0; for (const w of words) { if (w === t) return 3; if (w.startsWith(t)) best = Math.max(best, 2.5); else if (t.length >= 3 && w.includes(t)) best = Math.max(best, 2); else if (t.length >= 4) { const m = t.length >= 7 ? 2 : 1; if (findLev(t, w.slice(0, t.length + m), m) <= m || findLev(t, w, m) <= m) best = Math.max(best, 1); } } return best; }
+function erpFind(items, q, strong) {
+  const nameAt = 2, codeAt = 1;
+  const nq = findNorm(q); if (!nq) return items.slice();
+  const tq = nq.split(' '); const out = [];
+  for (const r of items) {
+    const name = findNorm(r[nameAt]), code = String(r[codeAt] || '').toLowerCase(), hay = name + ' ' + code;
+    let s = 0;
+    if (code && code === nq) s = 1000;
+    else if (hay.includes(nq)) s = 500 + (name.startsWith(nq) ? 50 : 0) + (/(^| )/.test(name[name.indexOf(nq) - 1] || ' ') ? 20 : 0);
+    else { const words = hay.split(' '); let all = 0, n = 0; for (const t of tq) { const m = findWord(t, words); if (m) { n++; all += m; } } if (n === tq.length) s = 200 + all * 10; else if (n && tq.length > 1) s = n / tq.length * 100 + all; }
+    if (s) out.push([s - name.length / 100, r]);
+  }
+  out.sort((a, b) => b[0] - a[0]);
+  const top = out.length ? out[0][0] : 0; const cut = strong ? 199 : top >= 200 ? 150 : 0;   // when good matches exist, hide weak "some words" matches
+  return out.filter(x => x[0] >= cut).map(x => x[1]);
+}
+
+async function erpChatFind(env, chat, q) {
+  let cat = await DB(env).get('erp:cat', 'json'); if (!cat) { try { cat = (await catalogFresh(env)).cat; } catch (e) {} } if (!cat || !cat.items) return false;
+  const L = erpFind(cat.items, q, true); if (!L.length) return false;
+  const st = r => r[4] == null ? '' : r[4] <= 0 ? ' · ❌ স্টক নেই' : ` · স্টক ${qn(r[4])}`;
+  const msg = `🔎 <b>ERP-তে "${esc(q)}"</b> — ${L.length}টি পণ্য\n\n` + L.slice(0, 15).map((r, i) => `<b>${i + 1}.</b> ${esc(r[2])}\n     ${tk(r[3])}${st(r)}${r[1] ? ' · ' + esc(r[1]) : ''}`).join('\n') + (L.length > 15 ? `\n\n…আরও ${L.length - 15}টি — প্যানেলে দেখুন` : '') + '\n\n<i>নম্বর চাপলে প্যানেলে কার্টে যাবে — দাম বদলে সেল দিন</i>';
+  const btn = L.slice(0, 8).map((r, i) => ({ text: `🛒 ${i + 1}`, web_app: { url: APP_URL + '&add=' + r[0] } }));
+  const kb = []; for (let i = 0; i < btn.length; i += 4) kb.push(btn.slice(i, i + 4));
+  kb.push([{ text: `🔎 সবগুলো প্যানেলে দেখুন (${L.length})`, web_app: { url: APP_URL + '&q=' + encodeURIComponent(q) } }]);
+  await tgSay(env, chat, msg, { reply_markup: { inline_keyboard: kb } }); return true;
 }
 
 /* ---------- Telegram mini app (🛒 সেল প্যানেল) — only the owner, checked with Telegram's signature ---------- */
