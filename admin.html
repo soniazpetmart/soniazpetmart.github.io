@@ -272,7 +272,6 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
       <button data-v="slides"><svg><use href="#i-img"/></svg>Photo cards</button>
       <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
       <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO &amp; Google</button>
-      <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
     </nav>
     <div class="foot">
@@ -415,6 +414,7 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
     <button data-v="prod"><svg><use href="#i-box"/></svg>Products</button>
     <button data-v="slides"><svg><use href="#i-img"/></svg>Cards</button>
     <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
+    <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
   </nav>
 </div>
@@ -582,6 +582,7 @@ function renderStats() {
   const all = allProducts().filter(p => !p.hidden);
   const c = s => all.filter(p => p.stock === s).length, offers = all.filter(p => +p.old > +p.price).length;
   const st = [['Products live', all.length, 'rgba(255,79,154,.35)'], ['In stock', c('in'), 'rgba(52,211,153,.35)'], ['Low stock', c('low'), 'rgba(251,191,36,.35)'], ['Out of stock', c('out'), 'rgba(248,113,113,.35)'], ['On offer', offers, 'rgba(168,121,255,.35)'], ['Photo cards', D.slides.length || 'Auto', 'rgba(20,184,166,.35)'], ['Your own items', D.added.length, 'rgba(255,79,154,.35)'], ['Edited items', Object.keys(D.products).length, 'rgba(255,255,255,.2)']];
+  try { if ($('#qaSeo')) $('#qaSeo').textContent = '· ' + seoChecks().score + '%'; } catch (e) {}
   $('#stats').innerHTML = st.map(([l, v, g], i) => `<div class="stat" style="--g:${g};animation:fade .45s ${i * 40}ms both"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 }
 /* ---------- products ---------- */
@@ -744,8 +745,8 @@ const SEO_DEF = {
   title: 'Soniaz Pet Mart | Pet Shop in Dhaka — Cat & Dog Food, Accessories',
   desc: 'Soniaz Pet Mart — pet shop in Mirpur & Savar, Dhaka. Cat & dog food, litter, toys, beds and grooming. Pet accessories maker. Cash on delivery all over Bangladesh.',
   kw: 'pet shop Dhaka, pet shop Mirpur, pet shop Savar, cat food Bangladesh, dog food Bangladesh, cat litter, pet accessories Bangladesh, Soniaz Pet Mart',
-  img: '', phone: '+8801722328825', hours: 'Sa-Su 10:00-22:00',
-  mir: 'Barek Mollar Mor, 60 Feet Road, Mirpur, Dhaka', sav: 'Thana Road, near Enam Medical, opposite Kacchi Bhai, Bou Bazar, Savar, Dhaka',
+  img: '', phone: '+8801722328825', hours: 'Open every day',
+  mir: '219 West Monipur, Barek Mollar Mor, 60 Feet Road, Mirpur 2, Dhaka 1216', sav: 'Thana Road, near Enam Medical, opposite Kacchi Bhai, Bou Bazar, Savar, Dhaka',
   fb: 'https://www.facebook.com/soniazpetmart', ig: 'https://www.instagram.com/soniaz_pet_mart', track: [], done: {}
 };
 const SEO = () => ({ ...SEO_DEF, ...(D.seo || {}) });
