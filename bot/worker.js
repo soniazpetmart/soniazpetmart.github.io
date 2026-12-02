@@ -1200,11 +1200,11 @@ async function tgApp(req, env, u) {
 async function salesAdmin(req, env, u) {
   await jobsInit(env); const j = x => Response.json(x, { headers: CORS });
   if (req.method === 'GET' && u.pathname === '/admin/erp') {
-    await sweepJobs(env).catch(() => {}); await tgHooks(env).catch(() => {});
+    await sweepJobs(env).catch(() => {}); await tgHooks(env).catch(() => {}); let drainErr = ''; await drainQueue(env, 2).catch(e => drainErr = String(e && e.message || e));
     const jobs = ((await env.DB.prepare('SELECT * FROM jobs ORDER BY id DESC LIMIT 40').all()).results || []).map(jrow).map(x => ({ id: x.id, at: x.at, upd: x.upd, type: x.type, status: x.status, via: x.via, who: x.who, err: x.err, data: x.type === 'report' ? { from: x.data.from, to: x.data.to } : x.data, result: x.type === 'report' ? null : x.result, draft: x.dstate === 'open' ? x.draft : null, dstate: x.dstate, src: x.src.kind || '' }));
     const sales = (await env.DB.prepare('SELECT * FROM sales ORDER BY id DESC LIMIT 120').all()).results || [];
     const today = dhaka(); const sum = (await env.DB.prepare("SELECT kind, COUNT(*) n, SUM(total) t FROM sales WHERE date=? GROUP BY kind").bind(today).all()).results || [];
-    return j({ cloud: { has: !!(await DB(env).get('erp:cred')), user: (await DB(env).get('erp:user')) || '', bad: +(await DB(env).get('erp:cloudbad')) || 0, err: (await DB(env).get('erp:clouderr')) || '', ping: await DB(env).get('erp:ping', 'json') }, bridge: { key: (await DB(env).get('erp:bkey')) || '', seen: +(await DB(env).get('erp:bseen')) || 0 }, tg: !!(await DB(env).get('tg:owner')), jobs, sales, robotToday: sum, rep: { today: await DB(env).get('erp:rep:today', 'json'), range: await DB(env).get('erp:rep:range', 'json') }, today });
+    return j({ cloud: { has: !!(await DB(env).get('erp:cred')), user: (await DB(env).get('erp:user')) || '', bad: +(await DB(env).get('erp:cloudbad')) || 0, err: (await DB(env).get('erp:clouderr')) || '', ping: await DB(env).get('erp:ping', 'json') }, bridge: { key: (await DB(env).get('erp:bkey')) || '', seen: +(await DB(env).get('erp:bseen')) || 0 }, tg: !!(await DB(env).get('tg:owner')), jobs, sales, robotToday: sum, cron: +(await DB(env).get('cron:last')) || 0, drainErr, cool: +(await DB(env).get('erp:cool')) || 0, rep: { today: await DB(env).get('erp:rep:today', 'json'), range: await DB(env).get('erp:rep:range', 'json') }, today });
   }
   const b = await req.json().catch(() => ({}));
   if (u.pathname === '/admin/erp/cred') {
@@ -1295,7 +1295,7 @@ async function validSig(env, req, body) {
 }
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => { try { await drainQueue(env, 4); await sweepJobs(env); } catch (e) { console.log('cron', String(e)); } })()); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => { try { await DB(env).put('cron:last', String(Date.now())); await drainQueue(env, 4); await sweepJobs(env); } catch (e) { console.log('cron', String(e)); } })()); },
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'GET' && u.pathname === '/webhook') {
