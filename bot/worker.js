@@ -89,7 +89,15 @@ const QR = (bn) => [
   { content_type: 'text', title: bn ? '📍 দোকানের ঠিকানা' : '📍 Shop address', payload: 'SHOP_INFO' },
   { content_type: 'text', title: bn ? '👩 মানুষের সাথে কথা' : '👩 Talk to a person', payload: 'HUMAN' }];
 function listText(list, bn) { return list.slice(0, 8).map((p, i) => `${i + 1}. ${p.name}${p.size ? ' (' + p.size + ')' : ''} — ${taka(p.price)}${p.stock === 'out' ? (bn ? ' (স্টকে নেই)' : ' (out of stock)') : ''}\n   ${SITE}#p-${p.id}`).join('\n'); }
-async function sendCards(env, psid, S, list, bn) { if (!(await send(env, psid, cards(S, list, bn)))) await send(env, psid, { text: listText(list, bn).slice(0, 1900) }); }
+async function sendCards(env, psid, S, list, bn) {
+  // Messenger "business chat" may not draw card templates, so: photos + one clear price list + order buttons
+  const L = list.slice(0, 6), num = n => bn ? String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(n);
+  for (const p of L.slice(0, 3)) if (p.img) await send(env, psid, { attachment: { type: 'image', payload: { url: p.img, is_reusable: true } } });
+  const lines = L.map((p, i) => `${num(i + 1)}) ${p.name}${p.size ? ' (' + p.size + ')' : ''}\n   💰 ${taka(p.price)}${p.old > p.price ? (bn ? ' (আগে ' : ' (was ') + taka(p.old) + ')' : ''} · ${p.stock === 'out' ? (bn ? '❌ স্টকে নেই' : '❌ out of stock') : p.stock === 'low' ? (bn ? '⚠️ অল্প আছে' : '⚠️ few left') : (bn ? '✅ স্টকে আছে' : '✅ in stock')}\n   🔗 ${SITE}#p-${p.id}`).join('\n\n');
+  const qr = L.filter(p => p.stock !== 'out').slice(0, 5).map(p => ({ content_type: 'text', title: (bn ? '🛒 ' + num(L.indexOf(p) + 1) + ' নং অর্ডার' : '🛒 Order #' + (L.indexOf(p) + 1)), payload: 'ORDER_' + p.id }));
+  qr.push(...L.slice(0, 3).map(p => ({ content_type: 'text', title: (bn ? '📷 ' + num(L.indexOf(p) + 1) + ' নং বিস্তারিত' : '📷 Details #' + (L.indexOf(p) + 1)), payload: 'P_' + p.id })));
+  await send(env, psid, { text: (lines + (bn ? '\n\nঅর্ডার করতে নিচের বোতাম চাপুন বা নম্বর লিখুন 👇' : '\n\nTap a button below or type the number to order 👇')).slice(0, 1990), quick_replies: qr.slice(0, 13) });
+}
 function cards(S, list, bn) {
   const els = list.slice(0, 10).map(p => ({
     title: p.name.slice(0, 80),
@@ -207,7 +215,7 @@ async function handle(env, ev) {
   if (payload.startsWith('CAT_')) {
     const k = payload.slice(4), list = S.P.filter(p => p.cat === k && p.stock !== 'out').sort((a, b) => b.pop - a.pop).slice(0, 10);
     if (!list.length) await send(env, psid, { text: B ? 'দুঃখিত, এই ক্যাটাগরিতে এখন কিছু স্টকে নেই।' : 'Sorry, nothing in stock in this category right now.' });
-    else { await send(env, psid, { text: B ? `${CATS[k]?.[1] || k} — জনপ্রিয় প্রোডাক্টগুলো 👇 (ডানে স্ক্রল করুন)` : `${CATS[k]?.[0] || k} — popular picks 👇 (swipe)` }); await sendCards(env, psid, S, list, B); st.lastShown = list.map(p => p.id); await send(env, psid, { text: B ? `সব দেখতে: ${SITE}` : `See all: ${SITE}`, quick_replies: QR(B) }); }
+    else { await send(env, psid, { text: B ? `${CATS[k]?.[1] || k} — জনপ্রিয় প্রোডাক্টগুলো 👇` : `${CATS[k]?.[0] || k} — popular picks 👇` }); await sendCards(env, psid, S, list, B); st.lastShown = list.map(p => p.id); await send(env, psid, { text: B ? `সব দেখতে: ${SITE}` : `See all: ${SITE}`, quick_replies: QR(B) }); }
     await save(); return;
   }
   if (payload.startsWith('P_')) {
@@ -240,6 +248,8 @@ async function handle(env, ev) {
   }
   if (!text) return;
 
+  // "২ নং" / "order 2" → order that item from the last list
+  { const m = text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/^(?:order\s*#?|অর্ডার\s*)?(\d)\s*(?:নং|no|number|nombor)?\s*(?:টা|ta|order|অর্ডার)?\W*$/i); const lsn = st.lastShown || []; if (m && lsn[+m[1] - 1] && !st.order.items.length) { ev.postback = { payload: 'ORDER_' + lsn[+m[1] - 1] }; return handle(env, ev); } }
   // quick order fields typed directly (phone number etc.)
   const ph = (text.replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).match(/(?:\+?88)?01[3-9]\d{2}[\s-]?\d{3}[\s-]?\d{3}/) || [])[0];
   if (ph && st.order.items.length) st.order.phone = ph.replace(/[\s-]/g, '');
