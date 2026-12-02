@@ -113,9 +113,9 @@ let OV = { products: {}, added: [], slides: [], settings: {} };
 const SET = () => OV.settings || {};
 function applyOverrides(j) {
   if (!j || typeof j !== 'object') return;
-  OV = { products: j.products || {}, added: Array.isArray(j.added) ? j.added : [], slides: Array.isArray(j.slides) ? j.slides : [], settings: j.settings || {} };
+  OV = { products: j.products || {}, added: Array.isArray(j.added) ? j.added : [], slides: Array.isArray(j.slides) ? j.slides : [], settings: j.settings || {}, seo: j.seo && typeof j.seo === 'object' ? j.seo : {} };
   const own = v => v && !/^(https?:|data:)/.test(v) ? v : v;
-  P.forEach(p => { const o = OV.products[p.id]; if (!o) return; for (const k of ['name', 'brand', 'cat', 'sub', 'size', 'desc']) if (o[k] != null && o[k] !== '') p[k] = String(o[k]); for (const k of ['price', 'old', 'pop']) if (o[k] != null && o[k] !== '') p[k] = +o[k]; if (o.stock) p.stock = o.stock; if (o.img) p.img = own(o.img); if (o.hidden) p.hidden = true; if (o.badge) p.badge = o.badge; });
+  P.forEach(p => { const o = OV.products[p.id]; if (!o) return; for (const k of ['name', 'brand', 'cat', 'sub', 'size', 'desc', 'seoTitle', 'seoDesc']) if (o[k] != null && o[k] !== '') p[k] = String(o[k]); for (const k of ['price', 'old', 'pop']) if (o[k] != null && o[k] !== '') p[k] = +o[k]; if (o.stock) p.stock = o.stock; if (o.img) p.img = own(o.img); if (o.hidden) p.hidden = true; if (o.badge) p.badge = o.badge; });
   OV.added.forEach(a => { if (!a || !a.name || !(+a.price > 0)) return; const p = { id: +a.id, name: String(a.name), brand: String(a.brand || 'Soniaz'), cat: a.cat || 'toys', sub: a.sub || '', size: a.size || '', price: +a.price, old: +a.old || 0, stock: a.stock || 'in', pop: +a.pop || 50, desc: a.desc || '', img: own(a.img) || 'logo.jpg', hidden: !!a.hidden, badge: a.badge || '' }; const i = P.findIndex(x => x.id === p.id); if (i >= 0) P[i] = p; else P.unshift(p); });
   P = P.filter(p => !p.hidden && p.price > 0);
   byId = new Map(); P.forEach(p => { p.key = [p.name, p.brand, p.size, ...(CATS[p.cat] || []), ...(SUBS[p.sub] || [])].join(' ').toLowerCase(); byId.set(p.id, p); });
@@ -319,6 +319,7 @@ function renderSortSheet() {
 let pq = 1;
 function openProduct(id) {
   const p = byId.get(+id); if (!p) return;
+  seoProduct(p);
   pq = 1; const o = offPct(p), out = p.stock === 'out';
   const rel = P.filter(x => x.id !== p.id && x.cat === p.cat && inStock(x)).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub) || b.pop - a.pop).slice(0, 10);
   const buyBtns = out ? `<button class="btn b-pri" data-notify="${p.id}">${ic('bell')}${esc(t('notify'))}</button>`
@@ -492,7 +493,7 @@ function openOv(id) { if (id === 'menuOv') $('#menuBtn')?.classList.add('x'); la
 function closeOv(id) {
   const o = id ? $('#' + id) : $('.ov.open'); if (!o) return; o.classList.remove('open'); if (o.id === 'menuOv') $('#menuBtn')?.classList.remove('x');
   if (!$('.ov.open')) document.body.style.overflow = '';
-  if (o.id === 'prodOv') { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} renderRecent(); }
+  if (o.id === 'prodOv') { seoProduct(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} renderRecent(); }
   lastF && lastF.focus && lastF.focus({ preventScroll: true });
 }
 // swipe down to close bottom sheets on mobile
@@ -812,10 +813,36 @@ async function loadShopData() {
   try { const r = await timed(fetch('soniaz-data.json?t=' + Date.now(), { cache: 'no-store' }), 2500); if (r.ok) return await r.json(); } catch (e) {}
   return null;
 }
+/* ---------- SEO: apply the admin's SEO settings + product data for Google ---------- */
+const SITE = 'https://soniazpetmart.github.io/';
+let SEO0 = null;
+function meta(sel, attr, val) { if (!val) return; let m = document.head.querySelector(sel); if (!m) { m = document.createElement('meta'); const [, k, v] = sel.match(/\[(\w+(?::\w+)?)="([^"]+)"\]/) || []; if (k) m.setAttribute(k, v); document.head.appendChild(m); } m.setAttribute(attr, val); }
+function applySeo() {
+  const s = OV.seo || {};
+  if (s.title) { document.title = s.title; meta('meta[property="og:title"]', 'content', s.title); }
+  if (s.desc) { meta('meta[name="description"]', 'content', s.desc); meta('meta[property="og:description"]', 'content', s.desc); }
+  if (s.kw) meta('meta[name="keywords"]', 'content', s.kw);
+  if (s.img && /^https:/.test(s.img)) meta('meta[property="og:image"]', 'content', s.img);
+  SEO0 = { t: document.title, d: (document.head.querySelector('meta[name="description"]') || {}).content };
+  try {
+    const top = P.filter(inStock).sort((a, b) => b.pop - a.pop).slice(0, 40);
+    const abs = u => /^https?:/.test(u) ? u : SITE + u;
+    const ld = { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Soniaz Pet Mart — popular products', itemListElement: top.map((p, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: p.name, image: /^data:/.test(p.img) ? SITE + 'logo.jpg' : abs(p.img), brand: { '@type': 'Brand', name: p.brand }, category: p.cat, description: (p.seoDesc || p.desc || `${p.name} — ${p.brand}${p.size ? ', ' + p.size : ''}. Cash on delivery in Bangladesh.`).slice(0, 300), url: SITE + '#p-' + p.id, offers: { '@type': 'Offer', price: p.price, priceCurrency: 'BDT', availability: 'https://schema.org/' + (p.stock === 'out' ? 'OutOfStock' : p.stock === 'low' ? 'LimitedAvailability' : 'InStock'), seller: { '@id': SITE + '#org' } } } })) };
+    const sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.id = 'ldItems'; sc.textContent = JSON.stringify(ld);
+    const old = document.getElementById('ldItems'); old ? old.replaceWith(sc) : document.head.appendChild(sc);
+    if (s.phone || s.fb || s.ig) { const org = document.querySelector('script[type="application/ld+json"]:not(#ldItems)'); if (org) { const j = JSON.parse(org.textContent); j['@graph'].forEach(n => { if (s.phone && n.telephone) n.telephone = s.phone; if (n['@type'] === 'Organization') n.sameAs = [s.fb, s.ig].filter(Boolean).length ? [s.fb, s.ig].filter(Boolean) : n.sameAs; if (n['@id'] === SITE + '#mirpur' && s.mir) n.address.streetAddress = s.mir; if (n['@id'] === SITE + '#savar' && s.sav) n.address.streetAddress = s.sav; }); org.textContent = JSON.stringify(j); } }
+  } catch (e) {}
+}
+function seoProduct(p) {
+  if (!SEO0) SEO0 = { t: document.title, d: (document.head.querySelector('meta[name="description"]') || {}).content };
+  if (!p) { document.title = SEO0.t; meta('meta[name="description"]', 'content', SEO0.d); return; }
+  document.title = p.seoTitle || `${p.name} — ${p.brand} | Soniaz Pet Mart`;
+  meta('meta[name="description"]', 'content', (p.seoDesc || p.desc || `Buy ${p.name} (${p.brand}${p.size ? ', ' + p.size : ''}) at Soniaz Pet Mart, Dhaka. Cash on delivery all over Bangladesh.`).slice(0, 165));
+}
 async function boot() {
   const ok = loadData();
   if (ok) { const j = await loadShopData(); if (j) applyOverrides(j); }
-  renderAll(); season();
+  renderAll(); season(); applySeo();
   if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div>`; $('#moreBox').style.display = 'none'; return; }
   const m = location.hash.match(/^#p-(\d+)$/); if (m) openProduct(m[1]);
   onScroll();

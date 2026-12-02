@@ -1,6 +1,6 @@
 # Soniaz Pet Mart — website
 
-Happy Pets, Happy Life. Static site (HTML/CSS/JS), hosted on GitHub Pages.
+Happy Pets, Happy Life. Live at **https://soniazpetmart.github.io/** — static site (HTML/CSS/JS) on GitHub Pages.
 
 - `index.html` — page structure
 - `style.css` — design & animations
