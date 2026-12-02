@@ -207,14 +207,14 @@ function parseJSON(t) {
   if (a < 0 || b <= a) return null;
   try { return JSON.parse(s.slice(a, b + 1)); } catch (e) { try { return JSON.parse(s.slice(a, b + 1).replace(/,\s*([}\]])/g, '$1').replace(/[“”]/g, '"')); } catch (e2) { return null; } }
 }
-async function think(env, S, st, text) {
+async function think(env, S, st, text, extra) {
   let cands = search(S, text, 8);
   const c = catOf(text);
   if (cands.length < 3 && c) cands = cands.concat(S.P.filter(p => p.cat === c && p.stock !== 'out').sort((a, b) => b.pop - a.pop).slice(0, 6 - cands.length));
   (st.order.items || []).forEach(i => { const p = byId(S, i.id); if (p && !cands.includes(p)) cands.push(p); });
   (st.lastShown || []).forEach(id => { const p = byId(S, id); if (p && !cands.includes(p) && cands.length < 12) cands.push(p); });
   const catList = Object.entries(CATS).map(([k, v]) => `${k}=${v[0]}/${v[1]}`).join(', ');
-  const messages = [{ role: 'system', content: systemPrompt(S, cands, st, catList) }, ...(st.hist || []).slice(-8), { role: 'user', content: text }];
+  const messages = [{ role: 'system', content: systemPrompt(S, cands, st, catList) + (extra ? '\n' + extra : '') }, ...(st.hist || []).slice(-8), { role: 'user', content: text }];
   for (const m of MODELS) {
     try {
       const r = await env.AI.run(m, { messages, max_tokens: 420, temperature: 0.4 });
@@ -561,7 +561,7 @@ async function tgUpdate(env, u) {
     let text = String(msg.text || '').trim();
     if (!text && (msg.voice || msg.audio)) { text = await tgVoice(env, msg); if (!text) return tgSay(env, chat, '🎤 ভয়েসটা বুঝতে পারিনি, আরেকবার পরিষ্কার করে বলুন বা লিখে দিন।'); await tgSay(env, chat, '🎤 শুনলাম: <i>' + esc(text) + '</i>'); }
     if (!text) return;
-    if (msg.reply_to_message) { const psid = await DB(env).get('tgmap:' + msg.reply_to_message.message_id); if (psid) return tgSay(env, chat, await runAction(env, { action: 'reply', psid, value: text }, 'Owner (Telegram)')); }
+    if (msg.reply_to_message) { const psid = await DB(env).get('tgmap:' + msg.reply_to_message.message_id); if (psid && psid.startsWith('wa:')) { const to = psid.slice(3); const ok = await waText(env, to, text); const sk = 'wa:s:' + to, st = (await DB(env).get(sk, 'json')) || { hist: [], order: { items: [] }, greeted: Date.now() }; st.pausedUntil = Date.now() + 3 * 3600e3; st.hist = (st.hist || []).concat({ role: 'assistant', content: text }).slice(-12); await DB(env).put(sk, JSON.stringify(st), { expirationTtl: 60 * 60 * 24 * 60 }); await log(env, 'human', 'Owner (Telegram → WhatsApp)', text, { wa: to }); return tgSay(env, chat, ok ? '✅ WhatsApp-এ পাঠানো হয়েছে (তানিয়া ৩ ঘণ্টা এই চ্যাটে চুপ থাকবে)।' : '⚠️ পাঠানো যায়নি — WhatsApp সংযোগ বা ২৪ ঘণ্টার সীমা দেখুন।'); } if (psid) return tgSay(env, chat, await runAction(env, { action: 'reply', psid, value: text }, 'Owner (Telegram)')); }
     await log(env, 'robot', 'Owner (Telegram)', text);
     const sc = text.replace(/@\w+$/, '');
     if (/^\/(?:start|menu)$|^(?:মেনু|menu)$/i.test(sc)) return tgSay(env, chat, '📋 শর্টকাট বাটনগুলো নিচে 👇  <b>🛒 সেল প্যানেল</b> চাপলে পণ্য খুঁজে সেল দিতে পারবেন।', { reply_markup: KB() });
@@ -571,6 +571,7 @@ async function tgUpdate(env, u) {
     if (/^\/return$|^↩️ রিটার্ন$/.test(sc)) return tgSay(env, chat, '↩️ ইনভয়েস নম্বর দিয়ে লিখুন: <code>রিটার্ন 2604410</code>\nপুরোটা ফেরত: <code>রিটার্ন 2604410 সব</code>\nঅথবা <b>🛒 সেল প্যানেল → 🧾 সেলগুলো</b> থেকে ইনভয়েসের পাশে ↩️ চাপুন।', { reply_markup: { inline_keyboard: [[{ text: '🧾 সেলগুলো খুলুন', web_app: { url: APP_URL + '&tab=sales' } }]] } });
     if (/^\/stock$|^📦 মজুদ$/.test(sc)) return tgSay(env, chat, '📦 লিখুন: <code>মজুদ whiskas</code> — অথবা <b>🛒 সেল প্যানেলে</b> নাম লিখলেই প্রতিটি পণ্যের মজুদ দেখা যায়।', { reply_markup: { inline_keyboard: [[{ text: '📦 প্যানেলে খুঁজুন', web_app: { url: APP_URL } }]] } });
     if (/^\/help$|^❓ হেল্প$/.test(sc)) return tgSay(env, chat, HELP, { reply_markup: KB() });
+    if (/^\/shop$|^🏪|^(?:আজ\s*)?দোকান\s*(?:বন্ধ|খোলা)$/.test(sc)) { if (/বন্ধ$/.test(sc) && !/খোলা\/বন্ধ/.test(sc)) await waSetClosed(env, true, 'Owner (Telegram)'); else if (/খোলা$/.test(sc)) await waSetClosed(env, false, 'Owner (Telegram)'); const c = await waClosed(env), cfg = await waCfg(env); return tgSay(env, chat, `🏪 <b>WhatsApp (সাভার) — আজকের অবস্থা:</b> ${c ? '🔒 <b>দোকান বন্ধ মোড চালু</b>\nতানিয়া সবাইকে জানাবে আজ দোকান বন্ধ, কাল থেকে খোলা; প্রতিনিধি ব্যস্ত, দেখলে উত্তর দেবেন। দাম/স্টকের প্রশ্নের উত্তর দেবে।\n<i>রাত ১২টায় নিজে থেকে বন্ধ হয়ে যাবে।</i>' : '🔓 স্বাভাবিক (খোলা)'}${cfg.phoneId ? '' : '\n\n⚠️ WhatsApp এখনো রোবটের সাথে যুক্ত হয়নি।'}`, { reply_markup: { inline_keyboard: [[c ? { text: '🔓 দোকান খোলা করুন', callback_data: 'wa:open' } : { text: '🔒 আজ দোকান বন্ধ চালু করুন', callback_data: 'wa:close' }]] } }); }
     let a = robot(sc) || salesRobot(sc), via = 'robot';
     if (!a && !sc.startsWith('/') && sc.split(/\s+/).length <= 7 && env.DB) { await jobsInit(env); if (await erpChatFind(env, chat, sc)) return; }
     if (!a) { a = await ownerAI(env, text); via = 'ai'; }
@@ -1038,20 +1039,22 @@ async function draftAct(env, id, op, i, by, src) {
 async function tgCallback(env, cq) {
   const owner = await DB(env).get('tg:owner'); const chat = cq.message && cq.message.chat.id;
   if (!owner || String(chat) !== String(owner) || String(cq.from.id) !== String(owner)) return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: '🔒 শুধু মালিক' });
+  if (cq.data === 'wa:close' || cq.data === 'wa:open') { await waSetClosed(env, cq.data === 'wa:close', 'Owner (Telegram)'); return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: cq.data === 'wa:close' ? '🔒 আজ দোকান বন্ধ মোড চালু — রাত ১২টায় নিজে বন্ধ হবে' : '🔓 দোকান খোলা মোড', show_alert: true }); }
+  if (String(cq.data).startsWith('wp:')) { const to = cq.data.slice(3), sk = 'wa:s:' + to, st = (await DB(env).get(sk, 'json')) || { hist: [], order: { items: [] }, greeted: Date.now() }; const on = !(st.pausedUntil && st.pausedUntil > Date.now()); st.pausedUntil = on ? Date.now() + 3 * 3600e3 : 0; await DB(env).put(sk, JSON.stringify(st), { expirationTtl: 60 * 60 * 24 * 60 }); return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: on ? '⏸ তানিয়া এই কাস্টমারকে ৩ ঘণ্টা উত্তর দেবে না' : '▶️ তানিয়া আবার উত্তর দেবে' }); }
   const m = String(cq.data || '').match(/^(s|r)([cxat]):(\d+)(?::(\d+))?$/); if (!m) return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   const op = m[2] === 't' ? 't' : m[2];
   const r = await draftAct(env, +m[3], op, +m[4] || 0, 'Owner (Telegram)', { kind: 'tg', chat });
   return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: r.msg });
 }
 const APP_URL = 'https://soniazpetmart.github.io/tg.html?v=6';
-const TG_VER = '8';
-const KB = () => ({ keyboard: [[{ text: '🛒 সেল প্যানেল', web_app: { url: APP_URL } }], [{ text: '📊 আজকের সেল' }, { text: '💰 লাভ' }, { text: '🧾 আজকের সেলগুলো' }], [{ text: '↩️ রিটার্ন' }, { text: '📦 মজুদ' }, { text: '❓ হেল্প' }]], resize_keyboard: true, is_persistent: true, input_field_placeholder: 'সেল whiskas 2টা · রিটার্ন 2604410 · 🎤' });
+const TG_VER = '9';
+const KB = () => ({ keyboard: [[{ text: '🛒 সেল প্যানেল', web_app: { url: APP_URL } }], [{ text: '📊 আজকের সেল' }, { text: '💰 লাভ' }, { text: '🧾 আজকের সেলগুলো' }], [{ text: '↩️ রিটার্ন' }, { text: '📦 মজুদ' }, { text: '🏪 দোকান খোলা/বন্ধ' }, { text: '❓ হেল্প' }]], resize_keyboard: true, is_persistent: true, input_field_placeholder: 'সেল whiskas 2টা · রিটার্ন 2604410 · 🎤' });
 async function tgHooks(env, force) {
   if (!force && (await DB(env).get('tg:wh')) === TG_VER) return; const tok = await tgToken(env), sec = await DB(env).get('tg:secret'); if (!tok || !sec) return;
   const j = await (await fetch(`https://api.telegram.org/bot${tok}/setWebhook`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: `${SELF}/tg/${sec}`, secret_token: sec, allowed_updates: ['message', 'callback_query'] }) })).json();
-  await tg(env, 'setMyCommands', { commands: [{ command: 'sell', description: '🛒 সেল প্যানেল — পণ্য খুঁজে সেল দিন' }, { command: 'today', description: '📊 আজকের সেলের হিসাব' }, { command: 'sales', description: '🧾 আজকের সব সেল (পণ্যের নামসহ)' }, { command: 'profit', description: '💰 লাভ — আজ ও এই মাসে' }, { command: 'return', description: '↩️ রিটার্ন নিন' }, { command: 'stock', description: '📦 ERP মজুদ দেখুন' }, { command: 'orders', description: '🛍️ Messenger অর্ডার' }, { command: 'menu', description: '📋 শর্টকাট বাটন দেখান' }, { command: 'help', description: '❓ সব কমান্ড' }] });
+  await tg(env, 'setMyCommands', { commands: [{ command: 'sell', description: '🛒 সেল প্যানেল — পণ্য খুঁজে সেল দিন' }, { command: 'today', description: '📊 আজকের সেলের হিসাব' }, { command: 'sales', description: '🧾 আজকের সব সেল (পণ্যের নামসহ)' }, { command: 'profit', description: '💰 লাভ — আজ ও এই মাসে' }, { command: 'return', description: '↩️ রিটার্ন নিন' }, { command: 'stock', description: '📦 ERP মজুদ দেখুন' }, { command: 'orders', description: '🛍️ Messenger অর্ডার' }, { command: 'shop', description: '🏪 আজ দোকান বন্ধ/খোলা (WhatsApp)' }, { command: 'menu', description: '📋 শর্টকাট বাটন দেখান' }, { command: 'help', description: '❓ সব কমান্ড' }] });
   const owner = await DB(env).get('tg:owner');
-  if (owner) { await tg(env, 'setChatMenuButton', { chat_id: +owner, menu_button: { type: 'web_app', text: '🛒 সেল', web_app: { url: APP_URL } } }); if ((await DB(env).get('tg:kbsent')) !== TG_VER) { await tgSay(env, owner, '✨ <b>আপডেট:</b> ERP-তে নতুন পণ্য যোগ করলে বা দাম/স্টক বদলালে ৫ মিনিটের মধ্যে নিজে থেকেই সেল প্যানেলে চলে আসবে, আর নতুন পণ্য/দাম বদলের খবর এখানে জানিয়ে দেবো 👇', { reply_markup: KB() }); await DB(env).put('tg:kbsent', TG_VER); } }
+  if (owner) { await tg(env, 'setChatMenuButton', { chat_id: +owner, menu_button: { type: 'web_app', text: '🛒 সেল', web_app: { url: APP_URL } } }); if ((await DB(env).get('tg:kbsent')) !== TG_VER) { await tgSay(env, owner, '✨ <b>নতুন:</b> নিচে <b>🏪 দোকান খোলা/বন্ধ</b> বাটন — শুক্রবার বা যেদিন দোকান খুলবেন না, চাপুন; WhatsApp-এ তানিয়া সবাইকে জানিয়ে দেবে 👇', { reply_markup: KB() }); await DB(env).put('tg:kbsent', TG_VER); } }
   if (j.ok) { await DB(env).put('tg:wh', TG_VER); await DB(env).put('erp:catstale', String(Date.now())); }
 }
 /* voice notes → text (Workers AI Whisper, free) */
@@ -1216,7 +1219,7 @@ async function salesAdmin(req, env, u) {
     const jobs = ((await env.DB.prepare('SELECT * FROM jobs ORDER BY id DESC LIMIT 40').all()).results || []).map(jrow).map(x => ({ id: x.id, at: x.at, upd: x.upd, type: x.type, status: x.status, via: x.via, who: x.who, err: x.err, data: x.type === 'report' ? { from: x.data.from, to: x.data.to } : x.data, result: x.type === 'report' ? null : x.result, draft: x.dstate === 'open' ? x.draft : null, dstate: x.dstate, src: x.src.kind || '' }));
     const sales = (await env.DB.prepare('SELECT * FROM sales ORDER BY id DESC LIMIT 120').all()).results || [];
     const today = dhaka(); const sum = (await env.DB.prepare("SELECT kind, COUNT(*) n, SUM(total) t FROM sales WHERE date=? GROUP BY kind").bind(today).all()).results || [];
-    return j({ cloud: { has: !!(await DB(env).get('erp:cred')), user: (await DB(env).get('erp:user')) || '', bad: +(await DB(env).get('erp:cloudbad')) || 0, err: (await DB(env).get('erp:clouderr')) || '', ping: await DB(env).get('erp:ping', 'json') }, bridge: { key: (await DB(env).get('erp:bkey')) || '', seen: +(await DB(env).get('erp:bseen')) || 0 }, tg: !!(await DB(env).get('tg:owner')), jobs, sales, robotToday: sum, cron: +(await DB(env).get('cron:last')) || 0, drainErr, cool: +(await DB(env).get('erp:cool')) || 0, rep: { today: await DB(env).get('erp:rep:today', 'json'), range: await DB(env).get('erp:rep:range', 'json') }, today });
+    return j({ cloud: { has: !!(await DB(env).get('erp:cred')), user: (await DB(env).get('erp:user')) || '', bad: +(await DB(env).get('erp:cloudbad')) || 0, err: (await DB(env).get('erp:clouderr')) || '', ping: await DB(env).get('erp:ping', 'json') }, bridge: { key: (await DB(env).get('erp:bkey')) || '', seen: +(await DB(env).get('erp:bseen')) || 0 }, tg: !!(await DB(env).get('tg:owner')), jobs, sales, robotToday: sum, cron: +(await DB(env).get('cron:last')) || 0, wa: { ...(await waCfg(env)), token: !!(await waToken(env)), closed: await waClosed(env) }, drainErr, cool: +(await DB(env).get('erp:cool')) || 0, rep: { today: await DB(env).get('erp:rep:today', 'json'), range: await DB(env).get('erp:rep:range', 'json') }, today });
   }
   const b = await req.json().catch(() => ({}));
   if (u.pathname === '/admin/erp/cred') {
@@ -1227,6 +1230,7 @@ async function salesAdmin(req, env, u) {
   }
   if (u.pathname === '/admin/erp/cred-clear') { await DB(env).delete('erp:cred'); await DB(env).delete('erp:user'); await DB(env).delete('erp:sess'); ERPS = null; await log(env, 'sales', 'Admin panel', 'ERP cloud login removed'); return j({ ok: true }); }
   if (u.pathname === '/admin/erp/retry-cloud') { await DB(env).delete('erp:cloudbad'); try { ERPS = null; await DB(env).delete('erp:sess'); await erpLogin(env); await DB(env).delete('erp:clouderr'); return j({ ok: true }); } catch (e) { await DB(env).put('erp:cloudbad', String(Date.now())); await DB(env).put('erp:clouderr', String(e.message || e).slice(0, 200)); return j({ error: String(e.message || e) }); } }
+  if (u.pathname === '/admin/wa') { const cfg = await waCfg(env); if (b.phoneId !== undefined) cfg.phoneId = String(b.phoneId).replace(/\D/g, ''); if (b.off !== undefined) cfg.off = !!b.off; await DB(env).put('wa:cfg', JSON.stringify(cfg)); if (b.token) { const t = String(b.token).trim(); const ok = await fetch(`${GRAPH}/${cfg.phoneId}?fields=display_phone_number,verified_name`, { headers: { authorization: 'Bearer ' + t } }).then(r => r.json()); if (ok.error) return j({ error: 'Meta did not accept this token / phone id: ' + ok.error.message }); await DB(env).put('wa:token', t); cfg.number = ok.display_phone_number; cfg.vname = ok.verified_name; await DB(env).put('wa:cfg', JSON.stringify(cfg)); } if (b.closed !== undefined) await waSetClosed(env, b.closed, 'Admin panel'); return j({ ok: true, cfg: { ...cfg }, token: !!(await waToken(env)), closed: await waClosed(env) }); }
   if (u.pathname === '/admin/erp/bridge-key') { const k = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); await DB(env).put('erp:bkey', k); await log(env, 'sales', 'Admin panel', 'New shop-PC bridge key'); return j({ key: k }); }
   if (u.pathname === '/admin/erp/cmd') {
     const text = String(b.text || '').trim(); let a = salesRobot(text); if (!a) { const ai = await ownerAI(env, text); if (ai && /^erp_/.test(ai.action)) a = ai; }
@@ -1238,6 +1242,115 @@ async function salesAdmin(req, env, u) {
   const m = u.pathname.match(/^\/admin\/erp\/draft\/(\d+)$/);
   if (m) { const r = await draftAct(env, +m[1], b.op, +b.i || 0, 'Admin panel', { kind: 'admin', qty: b.qty, rate: b.rate }); return j({ ok: true, msg: r.msg, state: r.state }); }
   return j({ error: 'unknown' });
+}
+
+
+/* =====================================================================
+   WHATSAPP (Savar branch 01313230907) — Tania answers on WhatsApp too.
+   Friday / "shop closed today" switch from Telegram. Every message is shown in Telegram
+   with name, number and whether the customer is new or has talked before.
+   ===================================================================== */
+const WA_SHOP = '01313230907';
+const WA_HOURS = 'শনিবার থেকে বৃহস্পতিবার (সপ্তাহে ৬ দিন) সকাল ১০টা থেকে রাত ১০টা পর্যন্ত খোলা; শুক্রবার সাপ্তাহিক বন্ধ';
+const WA_VET = 'বিকেলে ভেট (পশু ডাক্তার) বসেন — আসার আগে অবশ্যই কল করে সিরিয়াল নিয়ে আসবেন';
+async function waCfg(env) { return (await DB(env).get('wa:cfg', 'json')) || {}; }
+async function waToken(env) { return env.WA_TOKEN || await DB(env).get('wa:token'); }
+async function waClosed(env) { const c = await DB(env).get('wa:closed', 'json'); return !!(c && c.on && c.day === dhaka()); }
+async function waSetClosed(env, on, who) { await DB(env).put('wa:closed', JSON.stringify({ on: !!on, day: dhaka(), at: Date.now() })); await log(env, 'robot', who || 'Owner', 'WhatsApp: shop ' + (on ? 'CLOSED today' : 'open')); }
+async function waApi(env, body) {
+  const cfg = await waCfg(env), tok = await waToken(env); if (!cfg.phoneId || !tok) return null;
+  const r = await fetch(`${GRAPH}/${cfg.phoneId}/messages`, { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', ...body }) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) console.log('wa send fail', JSON.stringify(j).slice(0, 300)); return r.ok ? j : null;
+}
+async function waText(env, to, text) { const ok = await waApi(env, { to, type: 'text', text: { body: String(text).slice(0, 4000), preview_url: true } }); if (ok) await log(env, 'out', 'Tania (WhatsApp)', text, { wa: to }); return ok; }
+async function waImage(env, to, link, caption) { return waApi(env, { to, type: 'image', image: { link, caption: String(caption || '').slice(0, 1000) } }); }
+const waNum = id => '+' + String(id).replace(/\D/g, '');
+function waClosedNotice(name) {
+  return `আসসালামু আলাইকুম${name ? ' ' + name : ''}! 🌸 আমি তানিয়া, Soniaz Pet Mart (সাভার)-এর শপ অ্যাসিস্ট্যান্ট।\n\n🔒 আজ আমাদের দোকান বন্ধ — আজ খোলা হবে না। আগামীকাল থেকে আবার খোলা পাবেন (শনিবার–বৃহস্পতিবার সকাল ১০টা – রাত ১০টা)।\n\nআমাদের প্রতিনিধি আজ ব্যস্ত থাকায় এখনই নিজে উত্তর দিতে পারছেন না — উনি মেসেজ দেখলেই আপনাকে রিপ্লাই করবেন। এর মধ্যে কোনো পণ্যের দাম, স্টক বা কোন খাবার আপনার পোষা প্রাণীর জন্য ভালো — আমাকে জিজ্ঞেস করতে পারেন 😊\n\n🩺 ${WA_VET}।\n📞 ${WA_SHOP}`;
+}
+function waGreeting(name) {
+  return `আসসালামু আলাইকুম${name ? ' ' + name : ''}! 🌸 আমি তানিয়া, Soniaz Pet Mart (সাভার)-এর শপ অ্যাসিস্ট্যান্ট (AI সহকারী)।\n\nআপনাকে কীভাবে সাহায্য করতে পারি? পণ্যের দাম, স্টক, খাবার বাছাই বা অর্ডার — যেকোনো কিছু জিজ্ঞেস করুন 🐾\n\n🕙 ${WA_HOURS}।\n🩺 ${WA_VET}।\n📞 ${WA_SHOP}`;
+}
+async function waHandle(env, m, contact, meta) {
+  const from = m.from; if (!from) return;
+  const S = await shop(env); const cfg = await waCfg(env);
+  const name = (contact && contact.profile && contact.profile.name) || '';
+  const ck = 'wa:c:' + from, cust = (await DB(env).get(ck, 'json')) || { n: 0, first: Date.now() };
+  const isNew = !cust.n && !cust.hist;
+  cust.n = (cust.n || 0) + 1; cust.prevLast = cust.last || 0; cust.last = Date.now(); if (name) cust.name = name;
+  await DB(env).put(ck, JSON.stringify(cust));
+  const sk = 'wa:s:' + from, st = (await DB(env).get(sk, 'json')) || { hist: [], order: { items: [] } }; st.order = st.order || { items: [] };
+  const save = () => DB(env).put(sk, JSON.stringify(st), { expirationTtl: 60 * 60 * 24 * 60 });
+  // what did they send?
+  let text = '';
+  if (m.type === 'text') text = m.text.body || '';
+  else if (m.type === 'button') text = m.button.text || '';
+  else if (m.type === 'interactive') text = (m.interactive.button_reply || m.interactive.list_reply || {}).title || '';
+  else if (m.type === 'image') { text = (m.image.caption || '') + ' [ছবি পাঠিয়েছেন]'; try { const tok = await waToken(env); const meta2 = await (await fetch(`${GRAPH}/${m.image.id}`, { headers: { authorization: 'Bearer ' + tok } })).json(); const img = new Uint8Array(await (await fetch(meta2.url, { headers: { authorization: 'Bearer ' + tok } })).arrayBuffer()); const r = await env.AI.run('@cf/llava-hf/llava-1.5-7b-hf', { image: [...img], prompt: 'This photo was sent to a pet shop. In one short sentence: what pet product is it (type, brand, words on the pack, size)? If it is a pet, say which animal.', max_tokens: 80 }); const d = String(r && (r.description || r.response) || '').trim(); if (d) text = (m.image.caption || '') + ' [photo: ' + d.slice(0, 250) + ']'; } catch (e) {} }
+  else if (m.type === 'audio') { try { const tok = await waToken(env); const meta2 = await (await fetch(`${GRAPH}/${m.audio.id}`, { headers: { authorization: 'Bearer ' + tok } })).json(); const buf = await (await fetch(meta2.url, { headers: { authorization: 'Bearer ' + tok } })).arrayBuffer(); const r = await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio: b64(buf), language: 'bn' }); text = String(r && r.text || '').trim(); } catch (e) {} if (!text) text = '[ভয়েস মেসেজ]'; }
+  else if (m.type === 'sticker' || m.type === 'reaction') text = '👍';
+  else text = '[' + m.type + ']';
+  st.last = Date.now();
+  await log(env, 'in', (name || waNum(from)) + ' · WhatsApp', text, { wa: from });
+  // Telegram notification with who it is
+  const ago2 = t => { const s = (Date.now() - t) / 1000; return s < 3600 ? Math.round(s / 60) + ' মিনিট' : s < 86400 ? Math.round(s / 3600) + ' ঘণ্টা' : Math.round(s / 86400) + ' দিন'; };
+  const who = isNew ? '🆕 <b>নতুন কাস্টমার</b>' : `🔁 <b>পুরোনো কাস্টমার</b> — আগে ${cust.n - 1}টি মেসেজ, প্রথম কথা ${ago2(cust.first)} আগে${cust.prevLast ? ', শেষ ' + ago2(cust.prevLast) + ' আগে' : ''}`;
+  const closed = await waClosed(env);
+  const paused = st.pausedUntil && Date.now() < st.pausedUntil;
+  const owner = await DB(env).get('tg:owner');
+  if (owner) { const j = await tgSay(env, owner, `🟢 <b>WhatsApp (সাভার)</b> · ${who}\n👤 ${esc(name || 'নাম নেই')} · 📞 <code>${waNum(from)}</code>\n💬 ${esc(text.slice(0, 500))}${closed ? '\n🔒 আজ দোকান বন্ধ মোড চালু' : ''}${paused ? '\n⏸ তানিয়া এই চ্যাটে চুপ (আপনি উত্তর দিচ্ছেন)' : ''}\n\n↩️ এই মেসেজে রিপ্লাই দিলে কাস্টমারের WhatsApp-এ যাবে · <a href="https://wa.me/${String(from).replace(/\D/g, '')}">WhatsApp-এ খুলুন</a>`, { reply_markup: { inline_keyboard: [[{ text: closed ? '🔓 দোকান খোলা করুন' : '🔒 আজ দোকান বন্ধ', callback_data: closed ? 'wa:open' : 'wa:close' }, { text: '⏸ তানিয়া চুপ', callback_data: 'wp:' + from }]] } }); if (j && j.ok) await DB(env).put('tgmap:' + j.result.message_id, 'wa:' + from, { expirationTtl: 60 * 60 * 24 * 7 }); }
+  if (cfg.off) { st.hist.push({ role: 'user', content: text }); st.hist = st.hist.slice(-12); await save(); return; }
+  if (paused) { st.hist.push({ role: 'user', content: text }); st.hist = st.hist.slice(-12); await save(); return; }
+  await waApi(env, { status: 'read', message_id: m.id });
+  // first message: greeting (or closed notice); closed notice once a day per customer
+  if (closed && st.closedDay !== dhaka()) {
+    st.closedDay = dhaka(); st.greeted = st.greeted || Date.now(); await waText(env, from, waClosedNotice(name));
+    if (/^\W*(hi+|hello+|hey|hlw|assalamu.*|salam|আসসালামু.*|সালাম|হাই|হ্যালো|👍)?\W*$/i.test(text)) { st.hist.push({ role: 'user', content: text }); await save(); return; }
+  } else if (!st.greeted) {
+    st.greeted = Date.now(); await waText(env, from, waGreeting(name));
+    if (/^\W*(hi+|hello+|hey|hlw|helo|assalamu.*|salam|aslm|আসসালামু.*|সালাম|হাই|হ্যালো|ভাই|আপু|👍)?\W*$/i.test(text)) { st.hist.push({ role: 'user', content: text }); await save(); return; }
+  }
+  // the shop's real stock (Express Retail ERP, Savar)
+  let erpLines = ''; try { const cat = await DB(env).get('erp:cat', 'json'); if (cat && cat.items) { const L = erpFind(cat.items, text.replace(/\[.*?\]/g, ' ')).slice(0, 6); if (L.length && L.length < 40) erpLines = L.map(r => `- ${r[2]} | ${taka(r[3])} | ${r[4] == null ? 'service' : r[4] > 0 ? 'in shop stock: ' + r[4] : 'OUT of stock in shop'}`).join('\n'); } } catch (e) {}
+  const extra = `CHANNEL: You are replying on WhatsApp for the SAVAR branch (number ${WA_SHOP}). Do not repeat the greeting or introduce yourself again unless asked.
+SHOP HOURS: ${WA_HOURS}. ${WA_VET}.
+${closed ? 'TODAY THE SHOP IS CLOSED (owner switched "closed today" ON). The shop will NOT open today at all. NEVER say the shop is open today or that they can come today; if they ask to come/visit/buy in person today, say politely the shop is closed today and they can come tomorrow from 10am, or order for delivery. The shop representative is busy today and may not reply himself; he will reply when he sees the message. You CAN still answer prices, stock and product questions.' : 'Today is a normal working day — do NOT say the shop is closed (unless the customer asks about Friday: Friday is the weekly holiday).'}
+${erpLines ? 'SAVAR SHOP STOCK (from the shop software — use this for availability in the shop):\n' + erpLines : ''}
+WhatsApp formatting: plain text, *bold* allowed, no markdown links. Product photos with prices are sent automatically when you put ids in "show".`;
+  st.hist.push({ role: 'user', content: text });
+  let out = null; try { out = await think(env, S, st, text, extra); } catch (e) {}
+  if (!out || !out.reply) out = { ...(out || {}), reply: closed ? `জি, আপনার মেসেজ পেয়েছি 😊 আজ দোকান বন্ধ, আমাদের প্রতিনিধি দেখলেই আপনাকে উত্তর দেবেন। জরুরি হলে 📞 ${WA_SHOP}` : `জি, আপনার মেসেজ পেয়েছি 😊 একটু অপেক্ষা করুন, আমাদের প্রতিনিধি এখনই দেখছেন। 📞 ${WA_SHOP}` };
+  (out.add || []).forEach(a => { const p = byId(S, a.id); if (!p) return; const ex = st.order.items.find(i => i.id === p.id); if (ex) ex.qty = Math.max(1, +a.qty || ex.qty); else st.order.items.push({ id: p.id, qty: Math.max(1, +a.qty || 1) }); });
+  if (out.name) st.order.name = out.name; if (out.address) st.order.address = out.address; if (out.area) st.order.area = out.area;
+  if (out.phone && validPhone(out.phone)) st.order.phone = String(out.phone).replace(/[\s-]/g, '');
+  if (!st.order.phone) st.order.phone = '0' + String(from).replace(/\D/g, '').replace(/^880?/, '');
+  await waText(env, from, String(out.reply).replace(/#\d+/g, '').trim());
+  const show = (out.show || []).map(id => byId(S, id)).filter(Boolean).slice(0, 4);
+  for (const p of show) { const img = p.img && !String(p.img).startsWith('fsimg:') ? (String(p.img).startsWith('http') ? p.img : DATA_BASE + p.img) : null; const cap = `*${p.name}*${p.size ? ' (' + p.size + ')' : ''}\n${taka(p.price)}${p.old > p.price ? ' ~' + taka(p.old) + '~' : ''}${p.stock === 'out' ? ' · স্টকে নেই' : ''}\n${SITE}#p-${p.id}`; if (img) await waImage(env, from, img, cap); else await waText(env, from, cap); }
+  if (show.length) st.lastShown = show.map(p => p.id);
+  st.hist.push({ role: 'assistant', content: String(out.reply) }); st.hist = st.hist.slice(-12);
+  if (out.confirm && st.order.items.length && st.order.name && st.order.address) {
+    const o = st.order, ot = orderText(S, o, true), id = 'SZ' + Date.now().toString(36).toUpperCase().slice(-6);
+    const rec = { id, at: new Date().toISOString(), wa: from, channel: 'WhatsApp', name: o.name, phone: o.phone, address: o.address, area: o.area || '', items: ot.items.map(i => ({ id: i.p.id, name: i.p.name, price: i.p.price, qty: i.qty })), sub: ot.sub, fee: ot.fee, total: ot.total, status: 'new' };
+    await DB(env).put('order:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 120 }); const list = (await DB(env).get('orders', 'json')) || []; list.unshift(id); await DB(env).put('orders', JSON.stringify(list.slice(0, 500)));
+    st.order = { items: [] }; await log(env, 'order', rec.name + ' · WhatsApp', `অর্ডার ${id} · ${taka(rec.total)}`, { wa: from, id });
+    await waText(env, from, `✅ ধন্যবাদ ${o.name}! আপনার অর্ডার নেওয়া হয়েছে।\nঅর্ডার নং: ${id}\n\n${ot.text}\n\n📍 ${o.address}\n📞 ${o.phone}\n\nক্যাশ অন ডেলিভারি। আমাদের টিম শীঘ্রই ফোন করে কনফার্ম করবে 💕`);
+    if (owner) await tgSay(env, owner, `🛒 <b>WhatsApp অর্ডার ${id}</b>\n👤 ${esc(rec.name)} · 📞 ${esc(rec.phone)}\n📍 ${esc(rec.address)}\n${rec.items.map(i => '• ' + esc(i.name) + ' ×' + i.qty).join('\n')}\n<b>মোট ${taka(rec.total)}</b>`);
+  }
+  if (out.handoff && owner) await tgSay(env, owner, `🙋 WhatsApp কাস্টমার ${esc(name || waNum(from))} মানুষের সাথে কথা বলতে চান — রিপ্লাই দিন।`);
+  await save();
+}
+/* WhatsApp webhook events (messages, and echoes of what you send from the phone app in coexistence) */
+async function waEvents(env, data) {
+  for (const e of data.entry || []) for (const ch of e.changes || []) {
+    const v = ch.value || {};
+    if (ch.field === 'messages' && v.messages) for (const m of v.messages) { const c = (v.contacts || []).find(x => x.wa_id === m.from) || (v.contacts || [])[0]; await waHandle(env, m, c, v.metadata).catch(err => console.log('wa err', String(err && err.stack || err).slice(0, 400))); }
+    if (ch.field === 'smb_message_echoes' && v.message_echoes) for (const m of v.message_echoes) {  // you replied from the phone → Tania stays quiet 3 h in that chat
+      const to = m.to; if (!to) continue; const sk = 'wa:s:' + to, st = (await DB(env).get(sk, 'json')) || { hist: [], order: { items: [] }, greeted: Date.now() };
+      st.pausedUntil = Date.now() + 3 * 3600e3; st.hist = (st.hist || []).concat({ role: 'assistant', content: (m.text && m.text.body) || '' }).slice(-12); await DB(env).put(sk, JSON.stringify(st), { expirationTtl: 60 * 60 * 24 * 60 });
+      await log(env, 'human', 'Owner (WhatsApp app)', (m.text && m.text.body) || '(media)', { wa: to });
+    }
+  }
 }
 
 /* ---------- admin API (orders) — only Soniaz admins signed in with Google (Firebase ID token) ---------- */
@@ -1260,7 +1373,7 @@ const CORS = { 'access-control-allow-origin': 'https://soniazpetmart.github.io',
 async function adminApi(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (!(await adminOk(req))) return Response.json({ error: 'not allowed' }, { status: 401, headers: CORS });
-  if (u.pathname === '/admin/erp' || u.pathname.startsWith('/admin/erp/')) { if (!env.DB) return Response.json({ error: 'D1 missing' }, { headers: CORS }); return salesAdmin(req, env, u); }
+  if (u.pathname === '/admin/erp' || u.pathname.startsWith('/admin/erp/') || u.pathname === '/admin/wa') { if (!env.DB) return Response.json({ error: 'D1 missing' }, { headers: CORS }); return salesAdmin(req, env, u); }
   if (req.method === 'GET' && u.pathname === '/admin/orders') {
     const ids = ((await DB(env).get('orders', 'json')) || []).slice(0, 100);
     const list = (await Promise.all(ids.map(id => DB(env).get('order:' + id, 'json')))).filter(Boolean);
@@ -1318,6 +1431,7 @@ export default {
       const body = await req.text();
       if (!(await validSig(env, req, body))) return new Response('bad signature', { status: 401 });
       let data; try { data = JSON.parse(body); } catch (e) { return new Response('bad json', { status: 400 }); }
+      if (data.object === 'whatsapp_business_account') { ctx.waitUntil(waEvents(env, data).catch(e => console.log('wa', String(e)))); return new Response('EVENT_RECEIVED'); }
       if (data.object === 'page') {
         for (const entry of data.entry || []) for (const ev of entry.messaging || []) {
           // a person from the page replied by hand → Tania stays quiet in that chat for 3 hours
