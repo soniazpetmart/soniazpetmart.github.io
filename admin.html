@@ -162,11 +162,92 @@ label.f{display:grid;gap:6px;font-size:13px;font-weight:700;color:var(--mute)}
 .steps svg{width:16px;height:16px;flex:none}
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 /* bottom tabs on phones */
+
+/* ===== orders + fix-it ===== */
+.obadge{margin-left:auto;min-width:20px;height:20px;border-radius:99px;background:var(--pink);color:#fff;font-size:11px;font-style:normal;font-weight:800;display:grid;place-items:center;padding:0 6px;animation:pop .4s}
+@keyframes pop{from{transform:scale(.3)}}
+.or-orb{background:linear-gradient(135deg,#f6c04a,var(--pink))}
+.or-kpi{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:900px){.or-kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+#orTabs button.on,#orDays button.on{background:rgba(255,79,154,.22);color:#fff}
+.or-kpi .stat small{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.or-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:900px){.or-grid{grid-template-columns:1fr}}
+.seg.sm button{height:30px;padding:0 10px;font-size:12px}
+.or-chart{height:220px;display:flex;align-items:flex-end;gap:6px;padding:8px 2px 0;border-bottom:1px solid var(--line)}
+.or-chart .col{flex:1;display:flex;flex-direction:column-reverse;align-items:stretch;height:100%;position:relative;cursor:default}
+.or-chart .col i{display:block;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,.9,.2,1) both;border-radius:3px 3px 0 0}
+.or-chart .col em{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--mute);font-style:normal;white-space:nowrap}
+.or-chart .col b{position:absolute;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;white-space:nowrap}
+.or-chart .col:hover i{filter:brightness(1.25)}
+@keyframes grow{from{transform:scaleY(0)}}
+.or-leg{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;font-size:12px;color:var(--mute)}
+.or-leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--c)}
+.l-new,.c-new{--c:#60a5fa}.l-confirmed,.c-confirmed{--c:#f6c04a}.l-shipped,.c-shipped{--c:#a879ff}.l-delivered,.c-delivered{--c:#34d399}.l-cancelled,.c-cancelled{--c:#f87171}
+.or-chart i.c-new,.or-chart i.c-confirmed,.or-chart i.c-shipped,.or-chart i.c-delivered,.or-chart i.c-cancelled{background:var(--c)}
+.or-top{display:grid;gap:10px}
+.or-top .tp{display:grid;gap:4px}.or-top .tp div{display:flex;justify-content:space-between;gap:8px;font-size:13px}.or-top .tp span{color:var(--mute)}
+.or-top .tp i{display:block;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--pink),var(--vio));transform-origin:left;animation:growx .8s cubic-bezier(.2,.9,.2,1) both}
+@keyframes growx{from{transform:scaleX(0)}}
+.or-list{display:grid;gap:10px}
+.oc{border:1px solid var(--line);border-radius:18px;padding:14px;background:rgba(255,255,255,.02);display:grid;gap:10px;animation:fade .4s both;border-left:4px solid var(--c)}
+.oc-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.oc-top b.id{font-size:16px}.oc-top .tot{margin-left:auto;font-size:18px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.pill.st{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 50%,transparent);color:#fff}
+.pill.newc{background:rgba(52,211,153,.15);border-color:rgba(52,211,153,.4)}.pill.oldc{background:rgba(246,192,74,.15);border-color:rgba(246,192,74,.4)}
+.oc-body{display:grid;grid-template-columns:1fr 1.2fr;gap:12px;font-size:13.5px}
+@media(max-width:760px){.oc-body{grid-template-columns:1fr}}
+.oc-body .who b{font-size:15px}.oc-body .who a{color:var(--pink);font-weight:700;text-decoration:none}
+.oc-items{margin:0;padding:0;list-style:none;display:grid;gap:3px}.oc-items li{display:flex;justify-content:space-between;gap:10px}
+.oc-sum{display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12.5px;border-top:1px dashed var(--line);padding-top:6px;margin-top:4px}
+.oc-flow{display:flex;align-items:center;gap:4px}.oc-flow i{flex:1;height:5px;border-radius:9px;background:var(--line)}.oc-flow i.on{background:var(--c)}
+.oc-act{display:flex;gap:8px;flex-wrap:wrap}
+.oc-act .btn{height:38px;font-size:13px}
+.btn.ok{background:linear-gradient(135deg,#34d399,#0ea371);color:#06281c;border:0}
+.btn.warn{background:linear-gradient(135deg,#f6c04a,#e0731f);color:#2b1300;border:0}
+.btn.danger2{background:rgba(248,113,113,.12);color:#fca5a5;border:1px solid rgba(248,113,113,.4)}
+.btn.vio{background:linear-gradient(135deg,#a879ff,#6d3fe0);color:#fff;border:0}
+.oc-hist{font-size:11.5px;color:var(--mute)}
+.cr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.cr-grid{grid-template-columns:1fr}}
+.cr{border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.cr b{font-size:14px}.cr .r3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cr label{font-size:11px;color:var(--mute);display:grid;gap:3px}.cr input{height:38px}
+.fx-hero{display:flex;gap:24px;align-items:center;padding:22px;border-radius:26px;background:radial-gradient(120% 140% at 0% 0%,rgba(52,211,153,.18),transparent 60%),radial-gradient(100% 140% at 100% 100%,rgba(168,121,255,.25),transparent 60%),var(--card);border:1px solid var(--line);position:relative;overflow:hidden;flex-wrap:wrap}
+.fx-hero::after{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,79,154,.08),transparent 30%);animation:spinb 9s linear infinite;pointer-events:none}
+@keyframes spinb{to{transform:rotate(360deg)}}
+.fx-ring{position:relative;width:150px;height:150px;flex:none;display:grid;place-items:center}
+.fx-ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.fx-ring circle{fill:none;stroke-width:10}.fx-ring .bg{stroke:rgba(255,255,255,.07)}
+.fx-ring .fg{stroke:url(#fxg);stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.9,.2,1)}
+.fx-ring>div{text-align:center;position:relative;z-index:2}.fx-ring b{font-size:34px;font-weight:800;display:block;line-height:1}.fx-ring small{color:var(--mute);font-size:12px}
+.fx-ring>i{position:absolute;inset:8px;border-radius:50%;border:2px solid rgba(255,143,192,.35);animation:ripple2 3.2s ease-out infinite}
+.fx-ring>i:nth-of-type(2){animation-delay:1.06s}.fx-ring>i:nth-of-type(3){animation-delay:2.12s}
+.fx-ring.busy svg{animation:spinb 1.4s linear infinite}
+.fx-txt{flex:1 1 280px;position:relative;z-index:2}.fx-txt h3{margin:0 0 6px;font-size:22px}.fx-txt p{margin:0 0 14px}
+.fx-btns{display:flex;gap:10px;flex-wrap:wrap}.btn.big{height:52px;padding:0 22px;font-size:15px}
+.fx-health{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.hc{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--card);display:grid;gap:4px;position:relative;overflow:hidden;animation:fade .45s both}
+.hc .dot{position:absolute;right:14px;top:14px;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--c);animation:pulse2 2s infinite}
+.hc.ok{--c:#34d399}.hc.warn{--c:#f6c04a}.hc.bad{--c:#f87171}.hc.wait{--c:#94a3b8}
+@keyframes pulse2{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--c) 70%,transparent)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.hc i.e{font-style:normal;font-size:22px}.hc b{font-size:14px}.hc small{color:var(--mute);font-size:12px}
+.fx-sub{margin:22px 0 10px;font-size:16px}
+.fx-tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ft{position:relative;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:20px;padding:16px;background:var(--card);display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;transition:transform .25s,border-color .25s,box-shadow .25s;color:inherit;text-decoration:none}
+.ft:hover{transform:translateY(-3px);border-color:rgba(255,79,154,.5);box-shadow:0 16px 30px -18px rgba(255,79,154,.7)}
+.ft .fi{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:linear-gradient(135deg,rgba(255,79,154,.3),rgba(168,121,255,.25))}
+.ft b{display:block;font-size:14.5px}.ft small{color:var(--mute);font-size:12.5px;line-height:1.35;display:block}
+.ft .bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:linear-gradient(90deg,#34d399,var(--pink),var(--vio))}
+.ft.run .bar{animation:fxbar 2.2s ease-in-out infinite}.ft.run .fi{animation:bob 1s ease-in-out infinite}
+.ft.done{border-color:rgba(52,211,153,.6)}.ft.done .fi{background:rgba(52,211,153,.25)}.ft.err{border-color:rgba(248,113,113,.6)}
+@keyframes fxbar{0%{width:0;left:0}50%{width:70%}100%{width:0;left:100%}}
+.fx-log{margin-top:14px}.fx-log ol{margin:0;padding-left:18px;display:grid;gap:6px;font-size:13px}.fx-log li.ok::marker{color:#34d399}.fx-log li.err{color:#fca5a5}
+
 .mnav{display:none}
 @media(max-width:900px){
   .app{grid-template-columns:1fr}
   .side{display:none}
-  .mnav{display:grid;grid-template-columns:repeat(8,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:20px;background:rgba(18,8,22,.97);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
+  .mnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(66px,1fr);overflow-x:auto;scrollbar-width:none;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:30;border-radius:20px;background:rgba(18,8,22,.97);border:1px solid var(--line2);box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}
   .mnav button{border:0;background:none;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:700;color:var(--mute)}
   .mnav button svg{width:21px;height:21px}
   .mnav button.on{color:#fff}
@@ -325,6 +406,8 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
 <symbol id="i-upd" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-dn" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bag2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g></symbol>
+<symbol id="i-fix" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L4 16.8V20h3.2l5.3-5.3a4 4 0 0 0 5.2-5.4l-2.5 2.5-2.3-.6-.6-2.3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></g></symbol>
 </defs></svg>
@@ -351,7 +434,9 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
       <button data-v="slides"><svg><use href="#i-img"/></svg>Photo cards</button>
       <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
       <button data-v="robot"><svg><use href="#i-bot"/></svg>Robot &amp; activity<i class="livedot2"></i></button>
+      <button data-v="orders"><svg><use href="#i-bag2"/></svg>Orders<i class="obadge hide" id="obadge"></i></button>
       <button data-v="sales"><svg><use href="#i-cart"/></svg>Sales robot</button>
+      <button data-v="fix"><svg><use href="#i-fix"/></svg>Fix-it center</button>
       <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO &amp; Google</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
     </nav>
@@ -515,6 +600,41 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
         <label class="f">Extra things Tania should know (offers, delivery news, rules…)<textarea class="in" id="tnNotes" placeholder="e.g. This week 10% off on all cat litter. Friday the Savar shop opens at 3 pm."></textarea></label>
       </div>
     </section>
+    <section class="view" id="v-orders">
+      <div class="rb-hero">
+        <div class="rb-orb or-orb"><span></span><span></span><span></span><svg><use href="#i-bag2"/></svg></div>
+        <div><h3>অর্ডার · Orders</h3><p class="mute" id="orSub">লোড হচ্ছে…</p></div>
+        <button class="btn sm" id="orRefresh"><svg><use href="#i-undo"/></svg>Refresh</button>
+      </div>
+      <div class="sl-kpi or-kpi" id="orKpi"></div>
+      <div class="or-grid">
+        <div class="card"><div class="rb-h"><h3>প্রতিদিনের অর্ডার</h3><div class="seg sm" id="orDays"><button data-d="7">৭ দিন</button><button data-d="14" class="on">১৪ দিন</button><button data-d="30">৩০ দিন</button></div></div><div id="orChart" class="or-chart"></div><div class="or-leg"><span class="l-new">নতুন</span><span class="l-confirmed">কনফার্ম</span><span class="l-shipped">পাঠানো</span><span class="l-delivered">ডেলিভার্ড</span><span class="l-cancelled">ক্যান্সেল</span></div></div>
+        <div class="card"><div class="rb-h"><h3>কোন পণ্য বেশি অর্ডার হচ্ছে</h3></div><div id="orTop" class="or-top"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="tools"><div class="seg" id="orTabs"><button data-s="" class="on">সব</button><button data-s="new">নতুন</button><button data-s="confirmed">কনফার্ম</button><button data-s="shipped">পাঠানো</button><button data-s="delivered">ডেলিভার্ড</button><button data-s="cancelled">ক্যান্সেল</button></div><input class="in" id="orQ" placeholder="নাম, ফোন, অর্ডার নং বা পণ্য খুঁজুন…"></div>
+        <div id="orList" class="or-list"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="rb-h"><h3>🚚 ডেলিভারি চার্জ (Steadfast)</h3><a class="btn sm" href="https://steadfast.com.bd/user/pricing" target="_blank" rel="noopener"><svg><use href="#i-ext"/></svg>Steadfast রেট দেখুন</a></div>
+        <p class="mute" style="margin:0 0 12px;font-size:13px">ওয়েবসাইটের চেকআউটে জেলা অনুযায়ী এই চার্জ দেখায়। Steadfast রেট বদলালে এখানে নতুন সংখ্যা লিখে “সেভ” চাপুন — সাথে সাথে ওয়েবসাইট ও অর্ডারে লাগবে। খালি রাখলে Steadfast-এর আসল টেবিল (delivery.json) থেকে নেবে।</p>
+        <div class="cr-grid" id="crGrid"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn pri" id="crSave"><svg><use href="#i-check"/></svg>সেভ করুন</button><button class="btn" id="crReset"><svg><use href="#i-undo"/></svg>Steadfast-এর আসল রেটে ফিরুন</button></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-fix">
+      <div class="fx-hero">
+        <div class="fx-ring" id="fxRing"><svg viewBox="0 0 120 120"><defs><linearGradient id="fxg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#34d399"/><stop offset=".5" stop-color="#ff4f9a"/><stop offset="1" stop-color="#a879ff"/></linearGradient></defs><circle cx="60" cy="60" r="50" class="bg"/><circle cx="60" cy="60" r="50" class="fg" id="fxArc"/></svg><div><b id="fxScore">…</b><small>সুস্থতা</small></div><i></i><i></i><i></i></div>
+        <div class="fx-txt"><h3 id="fxH">সিস্টেম চেক হচ্ছে…</h3><p class="mute" id="fxP">ওয়েবসাইট, রোবট, টেলিগ্রাম আর ERP — সব কিছু একসাথে পরীক্ষা করা হচ্ছে।</p>
+          <div class="fx-btns"><button class="btn pri big" id="fxAll"><svg><use href="#i-fix"/></svg>এক ক্লিকে সব ঠিক করুন</button><button class="btn" id="fxCheck"><svg><use href="#i-undo"/></svg>আবার চেক করুন</button></div></div>
+      </div>
+      <div class="fx-health" id="fxHealth"></div>
+      <h3 class="fx-sub">একটা একটা করে ঠিক করুন</h3>
+      <div class="fx-tools" id="fxTools"></div>
+      <div class="card fx-log"><div class="rb-h"><h3>কী করা হলো</h3></div><ol id="fxLog"><li class="mute">এখনো কিছু করা হয়নি।</li></ol></div>
+    </section>
+
     <section class="view" id="v-sales">
       <div class="rb-hero sl-hero">
         <div class="rb-orb"><span></span><span></span><span></span><svg><use href="#i-cart"/></svg></div>
@@ -581,7 +701,9 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
     <button data-v="slides"><svg><use href="#i-img"/></svg>Cards</button>
     <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
     <button data-v="robot"><svg><use href="#i-bot"/></svg>Robot</button>
+    <button data-v="orders"><svg><use href="#i-bag2"/></svg>Orders</button>
     <button data-v="sales"><svg><use href="#i-cart"/></svg>Sales</button>
+    <button data-v="fix"><svg><use href="#i-fix"/></svg>Fix-it</button>
     <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO</button>
     <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
   </nav>
@@ -734,12 +856,12 @@ let entered = false;
 onAuthStateChanged(auth, u => { if (u && !entered) { entered = true; enter(u).catch(() => { entered = false; $('#lockErr').textContent = 'Could not load. Please try again.'; }); } });
 $('#logout').onclick = async () => { await signOut(auth); location.reload(); };
 /* ---------- navigation ---------- */
-const TITLES = { dash: 'Dashboard', prod: 'Products', slides: 'Photo cards', offers: 'Offers', robot: 'Robot & activity', sales: 'Sales robot', seo: 'SEO & Google', set: 'Settings' };
+const TITLES = { orders: 'Orders · অর্ডার', fix: 'Fix-it center · সমস্যা সমাধান', dash: 'Dashboard', prod: 'Products', slides: 'Photo cards', offers: 'Offers', robot: 'Robot & activity', sales: 'Sales robot', seo: 'SEO & Google', set: 'Settings' };
 function go(v) {
   $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
   $$('[data-v]').forEach(b => b.closest('#nav,#mnav') && b.classList.toggle('on', b.dataset.v === v));
   $('#title').textContent = TITLES[v];
-  if (v === 'dash') renderStats(); if (v === 'prod') renderProducts(true); if (v === 'slides') renderSlides(); if (v === 'offers') { renderPick(); renderOffers(); } if (v === 'set') renderSettings(); if (v === 'seo') renderSeo(true); if (v === 'robot') { renderBotSettings(); loadRobot(); } clearInterval(window._rbT); if (v === 'robot') window._rbT = setInterval(() => document.visibilityState === 'visible' && loadRobot(true), 15000); clearInterval(window._slT); if (v === 'sales') { loadSales(); window._slT = setInterval(() => document.visibilityState === 'visible' && loadSales(true), 6000); }
+  if (v === 'dash') renderStats(); if (v === 'prod') renderProducts(true); if (v === 'slides') renderSlides(); if (v === 'offers') { renderPick(); renderOffers(); } if (v === 'set') renderSettings(); if (v === 'seo') renderSeo(true); if (v === 'robot') { renderBotSettings(); loadRobot(); } if (v === 'orders') loadOrders(); if (v === 'fix') loadFix(); clearInterval(window._rbT); if (v === 'robot') window._rbT = setInterval(() => document.visibilityState === 'visible' && loadRobot(true), 15000); clearInterval(window._slT); if (v === 'sales') { loadSales(); window._slT = setInterval(() => document.visibilityState === 'visible' && loadSales(true), 6000); }
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.addEventListener('click', e => {
@@ -1034,6 +1156,146 @@ document.addEventListener('click', async e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('[data-rin]')) document.querySelector(`[data-rsend="${CSS.escape(e.target.dataset.rin)}"]`).click(); });
 document.addEventListener('change', async e => { const s2 = e.target.closest('[data-ost]'); if (!s2) return; try { await api('/admin/orders/' + s2.dataset.ost, { status: s2.value }); s2.className = 'in st-' + s2.value; toast('Order updated — customer informed'); loadRobot(true); } catch (er) { toast(er.message); } });
+
+/* ---------- Orders ---------- */
+let OR = [], orF = '', orDays = 14, orTm = null;
+const OST = { new: ['নতুন', '🆕'], confirmed: ['কনফার্ম', '✅'], shipped: ['পাঠানো', '🚚'], delivered: ['ডেলিভার্ড', '🎉'], cancelled: ['ক্যান্সেল', '❌'] };
+const BRN = { savar: 'সাভার শাখা', mirpur: 'মিরপুর শাখা' };
+const tkb = n => '৳' + Number(n || 0).toLocaleString('en-IN');
+const dkey = t => new Date(new Date(t).getTime() + 6 * 3600e3).toISOString().slice(0, 10);
+async function loadOrders(quiet) {
+  clearInterval(orTm); orTm = setInterval(() => { if ($('#v-orders').classList.contains('on') && !document.hidden) loadOrders(true); }, 30000);
+  try { const j = await api('/admin/orders?n=600'); OR = j.orders || []; } catch (e) { if (!quiet) $('#orSub').textContent = 'লোড করা যায়নি: ' + e.message; return; }
+  renderOrdersAll(); renderCourier();
+}
+function renderOrdersAll() {
+  const today = dkey(Date.now()), month = today.slice(0, 7);
+  const tOrd = OR.filter(o => dkey(o.at) === today), mOrd = OR.filter(o => dkey(o.at).startsWith(month));
+  const pend = OR.filter(o => o.status === 'new').length, conf = OR.filter(o => o.status === 'confirmed' || o.status === 'shipped').length;
+  const mDel = mOrd.filter(o => o.status === 'delivered'), mCan = mOrd.filter(o => o.status === 'cancelled').length;
+  $('#orSub').textContent = `আজ ${tOrd.length}টি অর্ডার · ${pend}টি কনফার্মের অপেক্ষায় · প্রতি ৩০ সেকেন্ডে আপডেট`;
+  const b = $('#obadge'); b.textContent = pend; b.classList.toggle('hide', !pend);
+  const K = [[tOrd.length, 'আজকের অর্ডার', tkb(tOrd.reduce((a, o) => a + (o.total || 0), 0)), 'rgba(96,165,250,.35)'], [pend, 'কনফার্ম বাকি', 'ফোন করে কনফার্ম করুন', 'rgba(246,192,74,.35)'], [conf, 'ডেলিভারির পথে', 'কনফার্ম / পাঠানো', 'rgba(168,121,255,.35)'], [mDel.length, 'এই মাসে ডেলিভার্ড', tkb(mDel.reduce((a, o) => a + (o.total || 0), 0)), 'rgba(52,211,153,.35)'], [mCan, 'এই মাসে ক্যান্সেল', mOrd.length ? Math.round(mCan / mOrd.length * 100) + '% অর্ডার' : '-', 'rgba(248,113,113,.35)']];
+  if ($('#orKpi').children.length !== K.length) $('#orKpi').innerHTML = K.map(([, l, , g], i) => `<div class="stat" style="--g:${g};animation:fade .5s ${i * 60}ms both"><b data-v="0">0</b><span>${l}</span><small></small></div>`).join('');
+  $$('#orKpi .stat').forEach((el, i) => { count(el.querySelector('b'), K[i][0]); el.querySelector('small').textContent = K[i][2]; });
+  // chart
+  const days = []; for (let i = orDays - 1; i >= 0; i--) days.push(dkey(Date.now() - i * 864e5));
+  const by = {}; days.forEach(d => by[d] = { new: 0, confirmed: 0, shipped: 0, delivered: 0, cancelled: 0, n: 0 });
+  OR.forEach(o => { const d = dkey(o.at); if (by[d]) { by[d][o.status in by[d] ? o.status : 'new']++; by[d].n++; } });
+  const mx = Math.max(1, ...days.map(d => by[d].n));
+  $('#orChart').innerHTML = days.map((d, k) => { const x = by[d]; const nar = innerWidth < 700, lab = orDays > 14 || (nar && orDays > 7) ? (k % 3 === 0 ? d.slice(8) : '') : nar ? d.slice(8) : d.slice(8) + '/' + d.slice(5, 7); return `<div class="col" title="${d}: ${x.n}টি অর্ডার (নতুন ${x.new}, কনফার্ম ${x.confirmed}, পাঠানো ${x.shipped}, ডেলিভার্ড ${x.delivered}, ক্যান্সেল ${x.cancelled})">${['delivered', 'shipped', 'confirmed', 'new', 'cancelled'].map((s2, j) => x[s2] ? `<i class="c-${s2}" style="height:${x[s2] / mx * 92}%;animation-delay:${k * 30 + j * 40}ms"></i>` : '').join('')}${x.n ? `<b style="bottom:calc(${x.n / mx * 92}% + 2px);color:var(--ink)">${x.n}</b>` : ''}<em>${lab}</em></div>`; }).join('');
+  // top products in range
+  const from = days[0], cnt = {}; OR.filter(o => dkey(o.at) >= from && o.status !== 'cancelled').forEach(o => (o.items || []).forEach(i => { const k = i.name; cnt[k] = cnt[k] || { q: 0, t: 0 }; cnt[k].q += +i.qty || 1; cnt[k].t += (+i.price || 0) * (+i.qty || 1); }));
+  const top = Object.entries(cnt).sort((a, b2) => b2[1].q - a[1].q).slice(0, 8), tm = Math.max(1, ...top.map(x => x[1].q));
+  $('#orTop').innerHTML = top.length ? top.map(([n, v], i) => `<div class="tp"><div><b>${esc(n)}</b><span>${v.q} পিস · ${tkb(v.t)}</span></div><i style="width:${v.q / tm * 100}%;animation-delay:${i * 70}ms"></i></div>`).join('') : '<p class="mute">এই সময়ে কোনো অর্ডার নেই।</p>';
+  renderOrderList();
+}
+function renderOrderList() {
+  const q = ($('#orQ').value || '').toLowerCase().trim();
+  const L = OR.filter(o => (!orF || o.status === orF) && (!q || JSON.stringify([o.id, o.name, o.phone, o.address, (o.items || []).map(i => i.name)]).toLowerCase().includes(q))).slice(0, 150);
+  const step = { new: 1, confirmed: 2, shipped: 3, delivered: 4, cancelled: 0 };
+  $('#orList').innerHTML = L.length ? L.map((o, i) => { const st = o.status in OST ? o.status : 'new', k = step[st];
+    const acts = st === 'new' ? [['confirmed', 'ok', '✅ কনফার্ম'], ['cancelled', 'danger2', '❌ ক্যান্সেল']] : st === 'confirmed' ? [['delivered', 'ok', '🎉 ডেলিভার্ড (কমপ্লিট)'], ['shipped', 'vio', '🚚 কুরিয়ারে পাঠানো'], ['cancelled', 'danger2', '❌ ক্যান্সেল']] : st === 'shipped' ? [['delivered', 'ok', '🎉 ডেলিভার্ড (কমপ্লিট)'], ['cancelled', 'danger2', '❌ ক্যান্সেল / ফেরত']] : st === 'cancelled' ? [['new', 'warn', '↩️ আবার চালু করুন']] : [['confirmed', 'warn', '↩️ ডেলিভার্ড বাতিল']];
+    const ph = String(o.phone || ''), wa = '88' + ph.replace(/^\+?88/, '');
+    return `<div class="oc c-${st}" style="animation-delay:${Math.min(i, 12) * 25}ms">
+    <div class="oc-top"><b class="id">${esc(o.id)}</b><span class="pill st">${OST[st][1]} ${OST[st][0]}</span><span class="pill">${o.src === 'web' ? '🌐 ওয়েবসাইট' : o.psid ? '💬 Messenger' : '📝 অন্যান্য'}</span>${o.branch ? `<span class="pill">🏪 ${BRN[o.branch] || o.branch}</span>` : ''}${o.src === 'web' ? `<span class="pill ${o.returning ? 'oldc' : 'newc'}">${o.returning ? '🔁 পুরানো কাস্টমার' : '🆕 নতুন কাস্টমার'}</span>` : ''}<span class="tot">${tkb(o.total)}</span></div>
+    <div class="oc-flow">${[1, 2, 3, 4].map(n => `<i class="${k && n <= k ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="oc-body"><div class="who"><b>${esc(o.name)}</b><br><a href="tel:${esc(ph)}">📞 ${esc(ph)}</a> · <a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a><br>📍 ${esc(o.address)}${o.thana ? ', ' + esc(o.thana) : ''}${o.district ? ', ' + esc(o.district) : ''}${o.note ? `<br>📝 ${esc(o.note)}` : ''}<div class="oc-hist">${new Date(o.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}${(o.hist || []).slice(1).map(h => ` → ${OST[h.s] ? OST[h.s][0] : h.s} (${new Date(h.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })})`).join('')}</div></div>
+      <div><ul class="oc-items">${(o.items || []).map(it => `<li><span>${esc(it.name)} × ${it.qty}</span><b>${tkb(it.price * it.qty)}</b></li>`).join('')}</ul><div class="oc-sum"><span>পণ্য ${tkb(o.sub)}</span><span>ডেলিভারি ${o.fee ? tkb(o.fee) : 'ফ্রি'}${o.kg ? ' (~' + o.kg + 'kg)' : ''}</span><span>ক্যাশ অন ডেলিভারি</span></div></div></div>
+    <div class="oc-act">${acts.map(([s2, c, l]) => `<button class="btn ${c}" data-oset="${esc(o.id)}" data-to="${s2}">${l}</button>`).join('')}</div></div>`; }).join('') : '<p class="mute" style="padding:20px;text-align:center">কোনো অর্ডার নেই।</p>';
+}
+$('#orRefresh').onclick = () => loadOrders();
+$('#orTabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; orF = b.dataset.s; $$('#orTabs button').forEach(x => x.classList.toggle('on', x === b)); renderOrderList(); });
+$('#orDays').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; orDays = +b.dataset.d; $$('#orDays button').forEach(x => x.classList.toggle('on', x === b)); renderOrdersAll(); });
+$('#orQ').addEventListener('input', () => renderOrderList());
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-oset]'); if (!b) return;
+  const id = b.dataset.oset, to = b.dataset.to;
+  if (to === 'cancelled' && !confirm(`অর্ডার ${id} ক্যান্সেল করবেন?`)) return;
+  b.disabled = true; const h = b.innerHTML; b.innerHTML = '…';
+  try { const r = await api('/admin/orders/' + id, { status: to }); const i = OR.findIndex(o => o.id === id); if (i >= 0 && r.order) OR[i] = r.order; renderOrdersAll(); toast(`${id} → ${OST[to] ? OST[to][0] : to} ✓`); }
+  catch (err) { b.disabled = false; b.innerHTML = h; toast('হয়নি: ' + err.message); }
+});
+/* courier rates (Steadfast) */
+let DLVJ = null;
+const LANES = [['dhaka', 'ঢাকা সিটি', 1], ['sub', 'ঢাকা শহরতলী (সাভার, আশুলিয়া…)', 18], ['other', 'অন্য সব জেলা', 5]];
+async function renderCourier() {
+  if (!DLVJ) { try { DLVJ = await (await fetch('/delivery.json?t=' + Date.now())).json(); } catch (e) { DLVJ = { districts: [] }; } }
+  const cur = (D.settings || {}).courier || {};
+  $('#crGrid').innerHTML = LANES.map(([k, n, id]) => { const base = ((DLVJ.districts || []).find(d => d.id === id) || {}).f || ['', '', '']; const v = cur[k] || base; return `<div class="cr"><b>${n}</b><div class="r3">${['০.৫ কেজি', '১ কেজি', 'প্রতি বাড়তি কেজি'].map((l, j) => `<label>${l}<input class="in" type="number" min="0" data-cr="${k}" data-j="${j}" value="${esc(v[j])}" placeholder="${esc(base[j])}"></label>`).join('')}</div><small class="mute">Steadfast টেবিল: ৳${base.join(' / ৳')}${DLVJ.updated ? ' · ' + esc(DLVJ.updated) : ''}</small></div>`; }).join('');
+}
+async function saveLive(mut, msg) {
+  const X = JSON.parse(JSON.stringify(LIVE)); mut(X); X.updated = new Date().toISOString();
+  await setDoc(doc(db, 'shop', 'data'), { json: JSON.stringify(X), updated: serverTimestamp() });
+  LIVE = X; mut(D); toast(msg);
+}
+$('#crSave').onclick = async () => {
+  const c = {}; for (const [k] of LANES) { const v = [0, 1, 2].map(j => $(`[data-cr="${k}"][data-j="${j}"]`).value); if (v.every(x => x !== '' && +x >= 0)) c[k] = v.map(Number); }
+  try { await saveLive(X => { X.settings = { ...(X.settings || {}), courier: c }; }, 'ডেলিভারি চার্জ সেভ হয়েছে ✓ ওয়েবসাইটে লেগে গেছে'); } catch (e) { toast('সেভ হয়নি: ' + e.message); }
+};
+$('#crReset').onclick = async () => { try { await saveLive(X => { X.settings = { ...(X.settings || {}) }; delete X.settings.courier; }, 'Steadfast-এর আসল রেট চালু ✓'); renderCourier(); } catch (e) { toast('হয়নি: ' + e.message); } };
+
+/* ---------- Fix-it center ---------- */
+const FIXES = [
+  ['cache', '🔄', 'ওয়েবসাইট রিফ্রেশ করুন', 'সব ভিজিটরের ফোন/কম্পিউটারে পুরানো ক্যাশ মুছে নতুন ওয়েবসাইট লোড করাবে। ওয়েবসাইট আটকে গেলে বা পুরানো দাম দেখালে চাপুন।'],
+  ['shop', '📦', 'প্রোডাক্ট ডেটা রিলোড', 'রোবট (তানিয়া) আর অর্ডার সিস্টেমের প্রোডাক্ট-দাম নতুন করে লোড করবে।'],
+  ['delivery', '🚚', 'ডেলিভারি চার্জ রিলোড', 'Steadfast ডেলিভারি চার্জের টেবিল আবার পড়বে।'],
+  ['telegram', '✈️', 'টেলিগ্রাম বট ঠিক করুন', 'টেলিগ্রামে নোটিফিকেশন বা বাটন কাজ না করলে চাপুন — বট আবার সংযুক্ত হবে।'],
+  ['erp', '🧾', 'ERP আবার সংযোগ', 'সেল রোবট ERP-তে লগইন করতে না পারলে বা প্রোডাক্ট লিস্ট পুরানো থাকলে চাপুন।'],
+  ['queue', '🧹', 'আটকে থাকা কাজ পরিষ্কার', '১০ মিনিটের বেশি আটকে থাকা সেল/রিপোর্টের কাজ বাদ দেবে।'],
+  ['local', '💻', 'এই ডিভাইসের অ্যাডমিন রিফ্রেশ', 'শুধু এই ফোন/কম্পিউটারে অ্যাডমিন প্যানেল নতুন করে লোড করবে (না-পাবলিশ করা পরিবর্তন থাকবে)।'],
+  ['seo', '🌐', 'SEO পেজ আবার বানান', 'GitHub খুলবে — “Run workflow” চাপলে সব প্রোডাক্ট পেজ নতুন দামে বানানো হবে (এমনিতেও প্রতি ঘণ্টায় নিজে নিজে হয়)।'],
+];
+let FXH = null;
+async function loadFix() {
+  if (!$('#fxTools').children.length) $('#fxTools').innerHTML = FIXES.map(([k, i, t, d], n) => k === 'seo' ? `<a class="ft" href="https://github.com/soniazpetmart/soniazpetmart.github.io/actions/workflows/seo.yml" target="_blank" rel="noopener" style="animation:fade .45s ${n * 50}ms both"><span class="fi">${i}</span><div><b>${t}</b><small>${d}</small></div><span class="bar"></span></a>` : `<button class="ft" data-fx="${k}" style="animation:fade .45s ${n * 50}ms both"><span class="fi">${i}</span><div><b>${t}</b><small>${d}</small></div><span class="bar"></span></button>`).join('');
+  await runHealth();
+}
+const ms = v => v < 1000 ? v + ' ms' : (v / 1000).toFixed(1) + ' s';
+const agoS = v => v == null ? '—' : v < 90e3 ? Math.round(v / 1000) + ' সেকেন্ড আগে' : v < 5400e3 ? Math.round(v / 60e3) + ' মিনিট আগে' : Math.round(v / 3600e3) + ' ঘণ্টা আগে';
+async function runHealth() {
+  $('#fxRing').classList.add('busy'); $('#fxH').textContent = 'সিস্টেম চেক হচ্ছে…';
+  $('#fxHealth').innerHTML = Array.from({ length: 8 }, () => '<div class="hc wait"><span class="dot"></span><i class="e">⏳</i><b>চেক হচ্ছে…</b><small>&nbsp;</small></div>').join('');
+  const t0 = performance.now(); let siteMs = -1; try { const r = await fetch('/?fx=' + Date.now(), { cache: 'no-store' }); if (r.ok) siteMs = Math.round(performance.now() - t0); } catch (e) {}
+  try { FXH = await api('/admin/fix/health'); } catch (e) { FXH = { err: e.message }; }
+  const h = FXH, C = [];
+  C.push([siteMs < 0 ? 'bad' : siteMs < 1500 ? 'ok' : 'warn', '🌐', 'ওয়েবসাইট', siteMs < 0 ? 'খুলছে না!' : 'লোড ' + ms(siteMs)]);
+  if (h.err) C.push(['bad', '🤖', 'রোবট সার্ভার', 'যোগাযোগ হচ্ছে না: ' + h.err]);
+  else {
+    C.push([h.data > 0 && h.products > 0 ? (h.data < 2000 ? 'ok' : 'warn') : 'bad', '📦', 'প্রোডাক্ট ডেটা', h.products ? `${h.products}টি প্রোডাক্ট · ${ms(Math.max(0, h.data))}` : 'লোড হচ্ছে না']);
+    C.push([h.deliv ? 'ok' : 'bad', '🚚', 'ডেলিভারি চার্জ', h.deliv ? `${h.deliv.n} জেলা · ${h.deliv.updated || ''}` : 'টেবিল পাওয়া যায়নি']);
+    C.push([h.tg.webhook && h.tg.owner && !h.tg.lastError ? 'ok' : h.tg.token ? 'warn' : 'bad', '✈️', 'টেলিগ্রাম বট', h.tg.lastError ? 'সমস্যা: ' + h.tg.lastError.slice(0, 60) : h.tg.webhook ? `চালু${h.tg.pending ? ' · ' + h.tg.pending + 'টি মেসেজ জমে আছে' : ''}` : 'সংযোগ নেই']);
+    C.push([h.cronAgo != null && h.cronAgo < 5 * 60e3 ? 'ok' : 'warn', '⏱️', 'অটো-রোবট (প্রতি মিনিট)', 'শেষ চলেছে ' + agoS(h.cronAgo)]);
+    C.push([!h.erp.cred ? 'warn' : h.erp.bad ? 'bad' : 'ok', '🧾', 'ERP সংযোগ', !h.erp.cred ? 'পাসওয়ার্ড সেভ নেই' : h.erp.bad ? 'লগইন সমস্যা' : `${h.erp.catN || 0}টি ERP প্রোডাক্ট · ${agoS(h.erp.catAt ? Date.now() - h.erp.catAt : null)}`]);
+    C.push([h.d1 ? 'ok' : 'bad', '🗄️', 'ডেটাবেস', h.d1 ? 'ঠিক আছে' : 'D1 পাওয়া যাচ্ছে না']);
+    C.push([h.page ? 'ok' : 'warn', '💬', 'ফেসবুক পেজ (তানিয়া)', h.page ? 'সংযুক্ত' : 'টোকেন নেই']);
+  }
+  $('#fxHealth').innerHTML = C.map(([c, i, b, sm], n) => `<div class="hc ${c}" style="animation-delay:${n * 60}ms"><span class="dot"></span><i class="e">${i}</i><b>${b}</b><small>${esc(sm)}</small></div>`).join('');
+  const sc = Math.round(C.reduce((a, x) => a + (x[0] === 'ok' ? 1 : x[0] === 'warn' ? .5 : 0), 0) / C.length * 100);
+  $('#fxRing').classList.remove('busy'); $('#fxArc').style.strokeDashoffset = 314 - 314 * sc / 100; count($('#fxScore'), sc); setTimeout(() => $('#fxScore').textContent = sc + '%', 750);
+  const bad = C.filter(x => x[0] !== 'ok').map(x => x[2]);
+  $('#fxH').textContent = sc >= 90 ? 'সব ঠিকঠাক চলছে ✨' : sc >= 60 ? 'কিছু জিনিস দেখা দরকার' : 'সমস্যা আছে — ঠিক করুন';
+  $('#fxP').textContent = bad.length ? 'যেগুলো দেখা দরকার: ' + bad.join(', ') + '। নিচের “এক ক্লিকে সব ঠিক করুন” চাপুন।' : 'ওয়েবসাইট, রোবট, টেলিগ্রাম আর ERP — সব সুস্থ।';
+}
+function fxLog(txt, ok) { const L = $('#fxLog'); if (L.querySelector('.mute')) L.innerHTML = ''; const li = document.createElement('li'); li.className = ok ? 'ok' : 'err'; li.textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + ' — ' + txt; L.prepend(li); }
+async function runFix(k) {
+  const el = $(`[data-fx="${k}"]`); if (el) { el.classList.remove('done', 'err'); el.classList.add('run'); }
+  let ok = true, msg = '';
+  try {
+    if (k === 'cache') { await saveLive(X => { X.settings = { ...(X.settings || {}), cacheVer: Date.now() }; }, 'ওয়েবসাইট রিফ্রেশ পাঠানো হয়েছে ✓'); msg = 'সব ভিজিটরের ওয়েবসাইট নতুন করে লোড হবে'; }
+    else if (k === 'local') { msg = 'এই ডিভাইসে অ্যাডমিন রিফ্রেশ হচ্ছে…'; fxLog(msg, true); try { if (window.caches) for (const c of await caches.keys()) await caches.delete(c); } catch (e) {} setTimeout(() => location.reload(), 600); return true; }
+    else { const r = await api('/admin/fix/' + k); msg = r.msg || r.error || 'হয়েছে'; ok = !r.error && !r.warn; }
+  } catch (e) { ok = false; msg = e.message; }
+  if (el) { el.classList.remove('run'); el.classList.add(ok ? 'done' : 'err'); }
+  fxLog((FIXES.find(f => f[0] === k) || [, , k])[2] + ': ' + msg, ok); return ok;
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-fx]'); if (b && !b.classList.contains('run')) runFix(b.dataset.fx).then(() => setTimeout(runHealth, 800)); });
+$('#fxCheck').onclick = runHealth;
+$('#fxAll').onclick = async () => {
+  const b = $('#fxAll'); b.disabled = true; $('#fxRing').classList.add('busy'); $('#fxH').textContent = 'সব ঠিক করা হচ্ছে…';
+  for (const k of ['shop', 'delivery', 'telegram', 'queue', 'erp', 'cache']) await runFix(k);
+  b.disabled = false; await runHealth(); toast('সব চেক ও ঠিক করা শেষ ✓');
+};
 /* ---------- Sales robot (Express Retail ERP) ---------- */
 let SL = null, slRangeN = 6, slRepJob = 0;
 const tkx = n => '৳' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });

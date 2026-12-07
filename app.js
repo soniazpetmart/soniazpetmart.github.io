@@ -1,6 +1,11 @@
 /* Soniaz Pet Mart v2 — storefront logic (no server, free hosting) */
 {
 const WA = '8801722328825';
+const API = 'https://tania.soniazpetsavar.workers.dev';
+const BRW = { savar: { wa: '8801313230907', tel: '01313230907', bn: 'সাভার শাখা', en: 'Savar branch' }, mirpur: { wa: '8801722328825', tel: '01722328825', bn: 'মিরপুর শাখা (মেইন)', en: 'Mirpur branch (main)' } };
+const waTo = (br, txt) => `https://wa.me/${(BRW[br] || BRW.mirpur).wa}?text=${encodeURIComponent(txt)}`;
+/* lite mode: low-end phones / data saver → no heavy blur + endless animations */
+try { const c = navigator.connection || {}; if (c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && innerWidth < 900)) document.documentElement.classList.add('lite'); } catch (e) {}
 // Google sign-in: paste the OAuth Client ID from Google Cloud Console here (free). Empty = phone sign-in only.
 const GOOGLE_CLIENT_ID = '913972956586-d75j5al7io9qq6lljp6i3jh8c433574e.apps.googleusercontent.com';
 const DATA_BASE = 'https://meownest-website.pages.dev/';
@@ -17,7 +22,7 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- language ---------- */
 const BN = {
-  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', h1a:'আপনার পোষার ভালোবাসার সব কিছু,', h1c:'পৌঁছে দেয় আপনার ঘরে।', ratePill:'ফেসবুকে ১০০% রিকমেন্ড', rateLn:'রিকমেন্ড করেছেন', nShop:'শপ', nBr:'শাখা', nWs:'হোলসেল', nHelp:'সাহায্য', signIn:'সাইন ইন', mirK:'মেইন ব্রাঞ্চ', mirS:'মিরপুর', savS:'সাভার', liveS:'লাইভ', mirN:'মিরপুর, ঢাকা', mirA:'বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২', savK:'ব্রাঞ্চ', savN:'সাভার, ঢাকা', savA:'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার', tRetail:'খুচরা', tWhole:'পাইকারি', openMap:'ম্যাপে দেখুন', liveFb:'ফেসবুক থেকে লাইভ', follow:'ফলো করুন', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
+  searchPh:'৩৭৯টি প্রোডাক্ট, ব্র্যান্ড খুঁজুন…', h1a:'আপনার পোষার ভালোবাসার সব কিছু,', h1c:'পৌঁছে দেয় আপনার ঘরে।', ratePill:'ফেসবুকে ১০০% রিকমেন্ড', rateLn:'রিকমেন্ড করেছেন', nShop:'শপ', nOrd:'অর্ডার', nBr:'শাখা', nWs:'হোলসেল', nHelp:'সাহায্য', signIn:'সাইন ইন', mirK:'মেইন ব্রাঞ্চ', mirS:'মিরপুর', savS:'সাভার', liveS:'লাইভ', mirN:'মিরপুর, ঢাকা', mirA:'বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২', savK:'ব্রাঞ্চ', savN:'সাভার, ঢাকা', savA:'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার', tRetail:'খুচরা', tWhole:'পাইকারি', openMap:'ম্যাপে দেখুন', liveFb:'ফেসবুক থেকে লাইভ', follow:'ফলো করুন', heroP:'বিশ্বস্ত ব্র্যান্ডের খাবার, লিটার, খেলনা, গ্রুমিং আর স্বাস্থ্য পণ্য — সাথে আমাদের নিজেদের তৈরি এক্সেসরিজ। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।',
   shopAll:'সব প্রোডাক্ট দেখুন', waOrder:'WhatsApp অর্ডার', kProd:'প্রোডাক্ট', kFol:'ফেসবুক ফলোয়ার', kDist:'জেলায় ডেলিভারি', shopNow:'এখনই কিনুন',
   pr1k:'প্রতিদিনের পুষ্টি', pr1h:'সেরা ব্র্যান্ডের ক্যাট ফুড', pr2k:'পরিষ্কার ঘর', pr2h:'লিটার ও হাইজিন',
   tr1:'১০০% আসল', tr1s:'শুধু বিশ্বস্ত ব্র্যান্ড', tr2:'ক্যাশ অন ডেলিভারি', tr2s:'পণ্য হাতে পেয়ে টাকা', tr3:'৳১,০০০+ এ ফ্রি ডেলিভারি', tr3s:'ঢাকা ৳৭০ · বাইরে ৳১৩০', tr4:'ঢাকায় ২টি দোকান', tr4s:'মিরপুর ও সাভার',
@@ -51,8 +56,8 @@ const T = {
     ordH:'My orders', ordNone:'No orders on this device yet.', items:'items', st:['Sent','Confirmed','On the way','Delivered'], ordAsk:'Ask about this order', ordNote:'Status is an estimate — message us for the exact update.',
     menuCats:'Categories', menuMore:'More', dark:'Dark mode', light:'Light mode', lang:'বাংলা', wsOk:'Opening WhatsApp…', loadErr:'Products could not load right now. Message us on WhatsApp and we will help you order.',
     help:[
-      ['bag','Ordering',[['How do I place an order?','Add products to your cart and tap Checkout. Enter your name, phone and address — your order opens in WhatsApp, ready to send. You can also call +880 1722-328825.'],['Can I order without the website?','Yes. Send us product names or screenshots on WhatsApp or Facebook, or call us, and we will take your order.'],['A product is out of stock?','Tap “Notify me” on the product and we will message you when it is back.']]],
-      ['truck','Delivery',[['How much is delivery?','Inside Dhaka ৳70 (1–2 days). Outside Dhaka ৳130 (2–4 days). Orders over ৳1,000 ship free.'],['Do you deliver everywhere?','Yes, we deliver to all 64 districts of Bangladesh.'],['Can I pick it up myself?','Yes — order ahead and collect from our Mirpur shop (Barek Mollar Mor, 60 Feet Road) or our Savar shop (Thana Road, Bou Bazar).']]],
+      ['bag','Ordering',[['How do I place an order?','Add products to your cart and tap Checkout. Choose your district, enter name, phone and address and press Confirm order — we get it instantly and call you to confirm. Or order on WhatsApp: Savar 01313-230907, Mirpur 01722-328825.'],['Can I order without the website?','Yes. Send us product names or screenshots on WhatsApp or Facebook, or call us, and we will take your order.'],['A product is out of stock?','Tap “Notify me” on the product and we will message you when it is back.']]],
+      ['truck','Delivery',[['How much is delivery?','We ship with Steadfast Courier. Pick your district at checkout and you see the exact charge — e.g. Dhaka city from ৳85, Savar/Ashulia/Keraniganj from ৳105, other districts from ৳115 (it grows a little with parcel weight). Orders over ৳1,000 ship free.'],['Do you deliver everywhere?','Yes, we deliver to all 64 districts of Bangladesh.'],['Can I pick it up myself?','Yes — order ahead and collect from our Mirpur shop (Barek Mollar Mor, 60 Feet Road) or our Savar shop (Thana Road, Bou Bazar).']]],
       ['cash','Payment',[['How do I pay?','Cash on delivery: pay the delivery person when your parcel arrives.'],['Will the price change after I order?','No. We confirm the final total with you by phone before sending.']]],
       ['return','Returns',[['What if something is wrong or damaged?','Message us within 24 hours of delivery with a photo, and we will replace it or sort it out.'],['Can I change my order?','Yes, until it is shipped. Just message or call us with your order ID.']]]
     ] },
@@ -72,8 +77,8 @@ const T = {
     ordH:'আমার অর্ডার', ordNone:'এই ডিভাইসে এখনো কোনো অর্ডার নেই।', items:'টি পণ্য', st:['পাঠানো','কনফার্ম','পথে','পৌঁছেছে'], ordAsk:'এই অর্ডার নিয়ে জানুন', ordNote:'স্ট্যাটাস আনুমানিক — সঠিক তথ্যের জন্য মেসেজ দিন।',
     menuCats:'ক্যাটাগরি', menuMore:'আরও', dark:'ডার্ক মোড', light:'লাইট মোড', lang:'English', wsOk:'WhatsApp খুলছে…', loadErr:'এই মুহূর্তে প্রোডাক্ট লোড হচ্ছে না। WhatsApp-এ মেসেজ দিন, আমরা অর্ডারে সাহায্য করব।',
     help:[
-      ['bag','অর্ডার',[['কীভাবে অর্ডার করব?','প্রোডাক্ট কার্টে দিয়ে চেকআউট চাপুন। নাম, ফোন আর ঠিকানা দিন — অর্ডারটি WhatsApp-এ তৈরি হয়ে খুলবে। চাইলে +880 1722-328825 নম্বরে কলও করতে পারেন।'],['ওয়েবসাইট ছাড়া অর্ডার করা যায়?','হ্যাঁ। WhatsApp বা ফেসবুকে প্রোডাক্টের নাম বা স্ক্রিনশট পাঠান, অথবা কল দিন।'],['প্রোডাক্ট স্টকে নেই?','প্রোডাক্টে “জানাবেন” চাপুন, স্টকে এলেই আমরা মেসেজ দেব।']]],
-      ['truck','ডেলিভারি',[['ডেলিভারি চার্জ কত?','ঢাকার ভেতরে ৳৭০ (১–২ দিন)। ঢাকার বাইরে ৳১৩০ (২–৪ দিন)। ৳১,০০০-এর বেশি অর্ডারে ফ্রি।'],['সব জায়গায় ডেলিভারি দেন?','হ্যাঁ, বাংলাদেশের ৬৪ জেলাতেই।'],['নিজে গিয়ে নেওয়া যায়?','হ্যাঁ — আগে অর্ডার করে মিরপুর (বারেক মোল্লার মোড়, ৬০ ফিট রোড) বা সাভার (থানা রোড, বউবাজার) দোকান থেকে নিয়ে যান।']]],
+      ['bag','অর্ডার',[['কীভাবে অর্ডার করব?','প্রোডাক্ট কার্টে দিয়ে চেকআউট চাপুন। জেলা-থানা বেছে নাম, ফোন আর ঠিকানা দিয়ে “অর্ডার কনফার্ম করুন” চাপুন — অর্ডার সাথে সাথে আমাদের কাছে চলে আসবে, আমরা ফোন করে কনফার্ম করব। অথবা WhatsApp-এ অর্ডার দিন: সাভার ০১৩১৩-২৩০৯০৭, মিরপুর ০১৭২২-৩২৮৮২৫।'],['ওয়েবসাইট ছাড়া অর্ডার করা যায়?','হ্যাঁ। WhatsApp বা ফেসবুকে প্রোডাক্টের নাম বা স্ক্রিনশট পাঠান, অথবা কল দিন।'],['প্রোডাক্ট স্টকে নেই?','প্রোডাক্টে “জানাবেন” চাপুন, স্টকে এলেই আমরা মেসেজ দেব।']]],
+      ['truck','ডেলিভারি',[['ডেলিভারি চার্জ কত?','আমরা Steadfast কুরিয়ারে পাঠাই। চেকআউটে আপনার জেলা ও থানা বেছে নিলেই সঠিক চার্জ দেখাবে — যেমন ঢাকা সিটি ৳৮৫ থেকে, সাভার/আশুলিয়া/কেরানীগঞ্জ ৳১০৫ থেকে, অন্য জেলা ৳১১৫ থেকে (ওজন বাড়লে সামান্য বাড়ে)। ৳১,০০০-এর বেশি অর্ডারে ডেলিভারি ফ্রি।'],['সব জায়গায় ডেলিভারি দেন?','হ্যাঁ, বাংলাদেশের ৬৪ জেলাতেই।'],['নিজে গিয়ে নেওয়া যায়?','হ্যাঁ — আগে অর্ডার করে মিরপুর (বারেক মোল্লার মোড়, ৬০ ফিট রোড) বা সাভার (থানা রোড, বউবাজার) দোকান থেকে নিয়ে যান।']]],
       ['cash','পেমেন্ট',[['কীভাবে টাকা দেব?','ক্যাশ অন ডেলিভারি: পার্সেল হাতে পেয়ে ডেলিভারি কর্মীকে টাকা দিন।'],['অর্ডারের পর দাম বদলাবে?','না। পাঠানোর আগে ফোনে মোট দাম কনফার্ম করা হয়।']]],
       ['return','রিটার্ন',[['ভুল বা ভাঙা পণ্য এলে?','ডেলিভারির ২৪ ঘণ্টার মধ্যে ছবিসহ মেসেজ দিন, আমরা বদলে দেব বা সমাধান করব।'],['অর্ডার বদলানো যায়?','পাঠানোর আগ পর্যন্ত যায়। অর্ডার আইডি দিয়ে মেসেজ বা কল দিন।']]]
     ] }
@@ -290,7 +295,7 @@ const BR = [
   { map: 'https://www.google.com/maps/search/?api=1&query=Soniaz%20Pet%20Mart%20Mirpur&query_place_id=ChIJe3cq233BVTcR141oeTrwkjE', embed: 'https://www.google.com/maps?q=23.7964224,90.3651047&z=16&output=embed', phone: '+8801722328825', phoneT: '+880 1722-328825',
     en: ['Mirpur — main branch', '219 West Monipur, Barek Mollar Mor, 60 Feet Road, Mirpur 2, Dhaka 1216', ['Retail', 'Wholesale'], 'Our main shop and wholesale counter. Order ahead and pick up from here.'],
     bn: ['মিরপুর — মেইন ব্রাঞ্চ', '২১৯ পশ্চিম মনিপুর, বারেক মোল্লার মোড়, ৬০ ফিট রোড, মিরপুর ২, ঢাকা ১২১৬', ['খুচরা', 'পাইকারি'], 'আমাদের মূল দোকান ও হোলসেল কাউন্টার। আগে অর্ডার করে এখান থেকে নিয়ে যেতে পারেন।'] },
-  { map: 'https://www.google.com/maps/search/?api=1&query=Soniaz%20Pet%20Mart%20Savar&query_place_id=ChIJt8ESOcvrVTcRo7wQ0ep6L60', embed: 'https://www.google.com/maps?q=23.8384295,90.2541722&z=16&output=embed', phone: '+8801722328825', phoneT: '+880 1722-328825',
+  { map: 'https://www.google.com/maps/search/?api=1&query=Soniaz%20Pet%20Mart%20Savar&query_place_id=ChIJt8ESOcvrVTcRo7wQ0ep6L60', embed: 'https://www.google.com/maps?q=23.8384295,90.2541722&z=16&output=embed', phone: '+8801313230907', phoneT: '+880 1313-230907',
     en: ['Savar branch', 'Thana Road, beside Enam Medical, opposite Kacchi Bhai, Bou Bazar, Savar', ['Retail'], 'Our retail shop in Savar for food, litter, toys and accessories.'],
     bn: ['সাভার ব্রাঞ্চ', 'থানা রোড, এনাম মেডিকেল সংলগ্ন, কাচ্চি ভাইয়ের বিপরীতে, বউবাজার, সাভার', ['খুচরা'], 'সাভারে আমাদের খুচরা দোকান — খাবার, লিটার, খেলনা আর এক্সেসরিজ।'] }
 ];
@@ -308,7 +313,7 @@ function renderBranch() {
 function renderMenu() {
   const dark = document.documentElement.dataset.theme === 'dark';
   $('#menuBody').innerHTML = `<div class="msec">${esc(t('menuCats'))}</div>` + catsList().map(c => { const p = topIn(x => x.cat === c, 1)[0]; return `<button data-gocat="${esc(c)}">${p ? `<img src="${esc(p.img)}" alt="" loading="lazy">` : ic('grid')}${esc(catName(c))}<em>${bn(P.filter(x => x.cat === c).length)}</em></button>`; }).join('') +
-    `<div class="msec">${esc(t('menuMore'))}</div><button data-act="track">${ic('box')}${esc(t('ordH'))}</button><button data-act="acct">${ic('user')}${esc(t('acctH'))}</button><a href="#wholesale" data-close>${ic('brief')}${esc(BN.wsH && lang === 'bn' ? BN.wsH : EN.wsH || 'Wholesale')}</a><a href="#branches" data-close>${ic('store')}${esc(lang === 'bn' ? BN.stH : EN.stH || 'Our shops')}</a><a href="#help" data-close>${ic('shield')}${esc(lang === 'bn' ? BN.hpE : EN.hpE || 'Help')}</a><button data-act="theme">${ic('moon')}${esc(dark ? t('light') : t('dark'))}</button><a href="tel:+8801722328825">${ic('phone')}+880 1722-328825</a>`;
+    `<div class="msec">${esc(t('menuMore'))}</div><button data-act="track">${ic('box')}${esc(t('ordH'))}</button><button data-act="acct">${ic('user')}${esc(t('acctH'))}</button><a href="#wholesale" data-close>${ic('brief')}${esc(BN.wsH && lang === 'bn' ? BN.wsH : EN.wsH || 'Wholesale')}</a><a href="#branches" data-close>${ic('store')}${esc(lang === 'bn' ? BN.stH : EN.stH || 'Our shops')}</a><a href="#help" data-close>${ic('shield')}${esc(lang === 'bn' ? BN.hpE : EN.hpE || 'Help')}</a><button data-act="theme">${ic('moon')}${esc(dark ? t('light') : t('dark'))}</button><a href="tel:+8801313230907">${ic('phone')}${esc(L('সাভার', 'Savar'))} · 01313-230907</a><a href="tel:+8801722328825">${ic('phone')}${esc(L('মিরপুর', 'Mirpur'))} · 01722-328825</a>`;
 }
 function renderSortSheet() {
   const opts = [['pop', 'sPop'], ['lo', 'sLo'], ['hi', 'sHi'], ['off', 'sOff'], ['az', 'sAz']];
@@ -323,15 +328,17 @@ function openProduct(id) {
   pq = 1; const o = offPct(p), out = p.stock === 'out';
   const rel = P.filter(x => x.id !== p.id && x.cat === p.cat && inStock(x)).sort((a, b) => (b.sub === p.sub) - (a.sub === p.sub) || b.pop - a.pop).slice(0, 10);
   const buyBtns = out ? `<button class="btn b-pri" data-notify="${p.id}">${ic('bell')}${esc(t('notify'))}</button>`
-    : `<div class="qty"><button data-pq="-1" aria-label="Less">−</button><span class="pqv">${bn(1)}</span><button data-pq="1" aria-label="More">+</button></div><button class="btn b-pri" data-addq="${p.id}">${ic('bag')}${esc(t('add'))}</button><button class="btn b-wa" data-buy="${p.id}" aria-label="${esc(t('buyWa'))}">${ic('wa')}<span class="d-only" style="display:inline">${esc(t('buyWa'))}</span></button>`;
-  $('#prodBody').innerHTML = `<div class="pd"><div class="gal"><div class="tags">${o ? `<span class="tg">${esc(t('off')(o))}</span>` : ''}</div><img src="${esc(p.img)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='logo.jpg'"></div>
-    <div class="inf"><span class="br">${esc(p.brand)}</span><h2>${esc(p.name)}</h2>
+    : `<div class="qty"><button data-pq="-1" aria-label="Less">−</button><span class="pqv">${bn(1)}</span><button data-pq="1" aria-label="More">+</button></div><button class="btn b-pri" data-addq="${p.id}">${ic('bag')}${esc(t('add'))}</button><button class="btn b-dark" data-now="${p.id}">${ic('check')}${esc(L('এখনই অর্ডার', 'Order now'))}</button>`;
+  const waBtns = out ? '' : waPair(p);
+  $('#prodBody').innerHTML = `<div class="pd"><div class="gal" data-full="${p.id}" title="${esc(L('বড় করে দেখুন', 'View full page'))}"><div class="tags">${o ? `<span class="tg">${esc(t('off')(o))}</span>` : ''}</div><img src="${esc(p.img)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='logo.jpg'"><span class="zoomhint">${ic('search')}${esc(L('বড় করে দেখুন', 'Full view'))}</span></div>
+    <div class="inf"><span class="br">${esc(p.brand)}</span><h2 data-full="${p.id}" class="clk">${esc(p.name)}</h2>
       <div class="chips"><span>${esc(t('size'))}: ${esc(p.size)}</span><span>${esc(catName(p.cat))}</span><span>${esc(subName(p.sub))}</span></div>
       <div class="pr"><b>${money(p.price)}</b>${o ? `<s>${money(p.old)}</s><span class="sv">${esc(t('save')(money(p.old - p.price)))}</span>` : ''}</div>
       <div class="st ${p.stock}">${esc(p.stock === 'out' ? t('outS') : p.stock === 'low' ? t('lowS') : t('inS'))}</div>
-      <div class="buy">${buyBtns}<button class="ib ${wish.has(p.id) ? 'on' : ''} wbtn" style="position:static;box-shadow:none;border:1.5px solid var(--line);border-radius:12px;width:48px;height:48px" data-wish="${p.id}" aria-label="Save">${ic('heart')}</button></div>
+      <div class="buy">${buyBtns}<button class="ib ${wish.has(p.id) ? 'on' : ''} wbtn" style="position:static;box-shadow:none;border:1.5px solid var(--line);border-radius:12px;width:48px;height:48px" data-wish="${p.id}" aria-label="Save">${ic('heart')}</button></div>${waBtns}
       <div class="pmini"><div>${ic('cash')}${esc(t('m1'))}</div><div>${ic('truck')}${esc(t('m2'))}</div></div>
-      ${p.desc ? `<div class="desc">${esc(p.desc.replace(/\n\s*\n\s*/g, '\n').trim())}</div>` : ''}
+      ${p.desc ? `<div class="desc clamp">${esc(p.desc.replace(/\n\s*\n\s*/g, '\n').trim())}</div>` : ''}
+      <button class="btn b-line fullbtn" data-full="${p.id}">${esc(L('সম্পূর্ণ বিবরণ ও বড় ছবি দেখুন', 'See full details & big photo'))} →</button>
       <button class="link" data-share="${p.id}" style="border:0;background:none;padding:0;width:max-content">${esc(t('share'))}</button>
     </div></div>
     ${rel.length ? `<div class="rel"><h4>${esc(t('related'))}</h4><div class="strip">${rel.map(card).join('')}</div></div>` : ''}`;
@@ -341,6 +348,51 @@ function openProduct(id) {
   const rc = store.get('recent', []).filter(x => x !== p.id); rc.unshift(p.id); store.set('recent', rc.slice(0, 12));
 }
 
+const L = (b, e) => lang === 'bn' ? b : e;
+function waPair(p, q) {
+  const msg = br => `${L('আসসালামু আলাইকুম! অর্ডার করতে চাই', 'Hi Soniaz! I want to order')} (${L(BRW[br].bn, BRW[br].en)}):\n${p.name}${p.size ? ' (' + p.size + ')' : ''} x${q || 1} — ৳${p.price * (q || 1)}\n${location.origin}/#item-${p.id}`;
+  return `<div class="wapair"><small>${esc(L('WhatsApp-এ সরাসরি অর্ডার:', 'Order directly on WhatsApp:'))}</small><div><a class="btn b-wa" data-wabr="savar" data-wap="${p.id}" href="${esc(waTo('savar', msg('savar')))}" target="_blank" rel="noopener">${ic('wa')}<span><b>${esc(L('সাভার শাখা', 'Savar'))}</b><em>01313-230907</em></span></a><a class="btn b-wa" data-wabr="mirpur" data-wap="${p.id}" href="${esc(waTo('mirpur', msg('mirpur')))}" target="_blank" rel="noopener">${ic('wa')}<span><b>${esc(L('মিরপুর শাখা', 'Mirpur'))}</b><em>01722-328825</em></span></a></div></div>`;
+}
+/* ---------- full product page (#item-ID) ---------- */
+function openFull(id) {
+  const p = byId.get(+id); if (!p) return;
+  let ov = $('#fullOv'); if (!ov) { ov = document.createElement('div'); ov.className = 'ov fullov'; ov.id = 'fullOv'; ov.innerHTML = '<div class="fullpg" role="dialog" aria-label="Product page"><div class="fullbar"><button class="ib" data-close aria-label="Back">' + ic('x') + '</button><b id="fullT"></b><button class="ib" data-act="cart" aria-label="Cart">' + ic('bag') + '</button></div><div class="fullbody" id="fullBody"></div></div>'; document.body.appendChild(ov); }
+  seoProduct(p); pq = 1;
+  const o = offPct(p), out = p.stock === 'out', c = catName(p.cat);
+  const rel = P.filter(x => x.id !== p.id && x.cat === p.cat && inStock(x)).sort((a, b) => (b.brand === p.brand) - (a.brand === p.brand) || b.pop - a.pop).slice(0, 12);
+  const desc = String(p.desc || '').replace(/\n\s*\n\s*/g, '\n').trim();
+  $('#fullT').textContent = p.name;
+  $('#fullBody').innerHTML = `<div class="fwrap"><div class="fimg"><img src="${esc(p.img)}" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='logo.jpg'" data-zoom>${o ? `<span class="tg">${esc(t('off')(o))}</span>` : ''}</div>
+  <div class="finf"><span class="br">${esc(p.brand)}</span><h1>${esc(p.name)}</h1>
+    <div class="chips"><span>${esc(t('size'))}: ${esc(p.size || '-')}</span><span>${esc(c)}</span></div>
+    <div class="pr"><b>${money(p.price)}</b>${o ? `<s>${money(p.old)}</s><span class="sv">${esc(t('save')(money(p.old - p.price)))}</span>` : ''}</div>
+    <div class="st ${p.stock}">${esc(p.stock === 'out' ? t('outS') : p.stock === 'low' ? t('lowS') : t('inS'))}</div>
+    ${out ? `<button class="btn b-pri" data-notify="${p.id}">${ic('bell')}${esc(t('notify'))}</button>` : `<div class="buy"><div class="qty"><button data-pq="-1" aria-label="Less">−</button><span class="pqv">${bn(1)}</span><button data-pq="1" aria-label="More">+</button></div><button class="btn b-pri" data-addq="${p.id}">${ic('bag')}${esc(t('add'))}</button><button class="btn b-dark" data-now="${p.id}">${ic('check')}${esc(L('এখনই অর্ডার', 'Order now'))}</button></div>${waPair(p)}`}
+    <div class="pmini"><div>${ic('cash')}${esc(t('m1'))}</div><div>${ic('truck')}${esc(L('Steadfast কুরিয়ারে সারা দেশে ডেলিভারি', 'Nationwide delivery by Steadfast'))}</div></div>
+  </div></div>
+  <div class="fsec"><h2>${esc(L('পণ্যের বিবরণ', 'Description'))}</h2>${desc ? `<div class="desc">${esc(desc)}</div>` : `<p class="mute">${esc(L('বিস্তারিত জানতে WhatsApp বা Messenger-এ জিজ্ঞেস করুন।', 'Ask us on WhatsApp or Messenger for details.'))}</p>`}
+    <table class="spec"><tr><th>${esc(L('ব্র্যান্ড', 'Brand'))}</th><td>${esc(p.brand)}</td></tr><tr><th>${esc(L('সাইজ / ওজন', 'Size / weight'))}</th><td>${esc(p.size || '-')}</td></tr><tr><th>${esc(L('ক্যাটাগরি', 'Category'))}</th><td>${esc(c)}</td></tr><tr><th>${esc(L('দাম', 'Price'))}</th><td>${money(p.price)}</td></tr><tr><th>${esc(L('পেমেন্ট', 'Payment'))}</th><td>${esc(L('ক্যাশ অন ডেলিভারি', 'Cash on delivery'))}</td></tr></table></div>
+  ${rel.length ? `<div class="fsec"><h2>${esc(t('related'))}</h2><div class="grid fgrid">${rel.map(card).join('')}</div></div>` : ''}`;
+  closeOv('prodOv'); openOv('fullOv'); $('#fullBody').scrollTop = 0;
+  try { history.replaceState(null, '', '#item-' + p.id); } catch (e) {}
+}
+/* ---------- delivery charges (Steadfast table, delivery.json) ---------- */
+let DLV = null;
+async function loadDeliv() {
+  if (DLV) return DLV;
+  const c = store.get('dlv', null); if (c && c.d && Date.now() - c.t < 6 * 3600e3) { DLV = c.d; return DLV; }
+  try { const r = await fetch('delivery.json?t=' + Math.floor(Date.now() / 3600e3)); if (r.ok) { DLV = await r.json(); store.set('dlv', { t: Date.now(), d: DLV }); } } catch (e) {}
+  if (!DLV && c && c.d) DLV = c.d; return DLV;
+}
+const laneOf = id => +id === 1 ? 'dhaka' : +id === 18 ? 'sub' : 'other';
+function itemKg(p) { const m = String(p.size || '').replace(/,/g, '.').match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gram|grams|ml|l|ltr|liter|litre)\b/i); if (!m) return 0.25; const n = +m[1], u = m[2].toLowerCase(); return u.startsWith('k') ? n : (u === 'l' || u.startsWith('lt') || u.startsWith('li')) ? n * 0.7 : n / 1000; }
+const cartKg = () => Math.round((cartItems().reduce((a, x) => a + itemKg(x.p) * x.q, 0) + 0.1) * 10) / 10;
+function courierFee(distId, kg) {
+  const d = DLV && DLV.districts.find(x => x.id === +distId); if (!d) return null;
+  const ov = SET().courier && SET().courier[laneOf(d.id)], f = Array.isArray(ov) && ov.length === 3 && ov.every(x => +x >= 0) ? ov.map(Number) : d.f;
+  return kg <= 0.5 ? f[0] : kg <= 1 ? f[1] : f[1] + Math.ceil(kg - 1) * f[2];
+}
+const distName = d => lang === 'bn' ? d.bn : d.en;
 /* ---------- cart ---------- */
 const cartItems = () => Object.entries(cart).map(([id, q]) => ({ p: byId.get(+id), q })).filter(x => x.p);
 const subtotal = () => cartItems().reduce((a, x) => a + x.p.price * x.q, 0);
@@ -382,39 +434,82 @@ function toggleWish(id) {
 /* ---------- checkout ---------- */
 const phoneOk = v => /^(\+?88)?01[3-9]\d{8}$/.test(v.replace(/[\s-]/g, ''));
 const waLink = txt => `https://wa.me/${WA}?text=${encodeURIComponent(txt)}`;
-function openCheckout() {
+async function openCheckout() {
   if (!cartItems().length) return;
   const u = store.get('user', {}) || {};
-  $('#coBody').innerHTML = `<h3 style="margin:0 0 4px;font-size:22px">${esc(t('coT'))}</h3><div class="steps"><i class="on"></i><i class="on"></i><i></i></div><p style="color:var(--mute);margin:0 0 16px;font-size:14px">${esc(t('coN'))}</p>
-  <form id="coForm" style="display:grid;gap:12px" novalidate>
+  closeOv('cartOv'); openOv('coOv');
+  $('#coBody').innerHTML = `<div class="coload"><i></i><i></i><i></i></div>`;
+  await loadDeliv();
+  const D = DLV ? DLV.districts : [];
+  $('#coBody').innerHTML = `<h3 style="margin:0 0 4px;font-size:22px">${esc(t('coT'))}</h3><div class="steps"><i class="on"></i><i class="on"></i><i></i></div><p style="color:var(--mute);margin:0 0 16px;font-size:14px">${esc(L('ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দেবেন। অর্ডারের পর আমরা ফোন করে কনফার্ম করব।', 'Cash on delivery — pay when it arrives. We call you to confirm.'))}</p>
+  <form id="coForm" style="display:grid;gap:12px" novalidate autocomplete="on">
+    <input type="text" id="chp" tabindex="-1" autocomplete="off" style="position:absolute;left:-5000px" aria-hidden="true">
     <div class="fld"><label for="cn">${esc(t('fullName'))}</label><input id="cn" required maxlength="60" autocomplete="name" value="${esc(u.name || '')}"></div>
     <div class="fld"><label for="cp">${esc(t('phone'))}</label><input id="cp" type="tel" inputmode="tel" required placeholder="01XXXXXXXXX" autocomplete="tel" value="${esc(u.phone || '')}"><span class="hint">${esc(t('phoneW'))}</span></div>
-    <div class="fld"><label for="ca">${esc(t('address'))}</label><textarea id="ca" required maxlength="300" autocomplete="street-address">${esc(u.address || '')}</textarea></div>
-    <div class="radio"><label><input type="radio" name="zone" value="inside" ${u.zone !== 'outside' ? 'checked' : ''}>${esc(t('inside'))}<small>${money(FEE('inside'))} · ${bn('1–2')} ${esc(t('days'))}</small></label><label><input type="radio" name="zone" value="outside" ${u.zone === 'outside' ? 'checked' : ''}>${esc(t('outside'))}<small>${money(FEE('outside'))} · ${bn('2–4')} ${esc(t('days'))}</small></label></div>
+    <div class="row2"><div class="fld"><label for="cdist">${esc(L('জেলা', 'District'))}</label><select id="cdist" required><option value="">${esc(L('জেলা বেছে নিন', 'Choose district'))}</option>${D.map(d => `<option value="${d.id}" ${+u.dist === d.id ? 'selected' : ''}>${esc(distName(d))}</option>`).join('')}</select></div>
+    <div class="fld"><label for="cthana">${esc(L('থানা / উপজেলা', 'Thana / upazila'))}</label><select id="cthana"><option value="">${esc(L('আগে জেলা বেছে নিন', 'Choose district first'))}</option></select></div></div>
+    <div class="fld"><label for="ca">${esc(L('পুরো ঠিকানা (বাসা, রোড, এলাকা)', 'Full address (house, road, area)'))}</label><textarea id="ca" required maxlength="300" autocomplete="street-address">${esc(u.address || '')}</textarea></div>
+    <div class="fld"><label>${esc(L('কোন শাখা থেকে নেবেন?', 'Which branch should handle it?'))}</label><div class="radio brsel">${['savar', 'mirpur'].map(b => `<label><input type="radio" name="cbr" value="${b}" ${(u.branch || 'savar') === b ? 'checked' : ''}>${esc(L(BRW[b].bn, BRW[b].en))}<small>${esc(BRW[b].tel.replace(/(\d{5})(\d+)/, '$1-$2'))}</small></label>`).join('')}</div></div>
     <div class="fld"><label for="cnote">${esc(t('note'))}</label><input id="cnote" maxlength="150"></div>
-    <div class="sumbox"><div class="line"><span>${esc(BN.subtotal && lang === 'bn' ? BN.subtotal : 'Subtotal')}</span><span id="coS"></span></div><div class="line"><span>${esc(t('delivery'))}</span><span id="coD"></span></div><div class="line big"><span>${esc(t('total'))}</span><span id="coT"></span></div></div>
-    <button class="btn b-wa" type="submit" style="--bh:52px">${ic('wa')}${esc(t('place'))}</button>
+    <div class="sumbox"><div class="line"><span>${esc(L('পণ্যের দাম', 'Subtotal'))}</span><span id="coS"></span></div><div class="line"><span>${esc(L('ডেলিভারি চার্জ', 'Delivery'))} <small id="coKg"></small></span><span id="coD"></span></div><div class="line big"><span>${esc(t('total'))}</span><span id="coT"></span></div><small class="mute" id="coLane"></small></div>
+    <button class="btn b-pri" type="submit" id="coGo" style="--bh:54px">${ic('check')}${esc(L('অর্ডার কনফার্ম করুন', 'Confirm order'))}</button>
+    <div class="orwa"><span>${esc(L('অথবা WhatsApp-এ অর্ডার পাঠান', 'or send the order on WhatsApp'))}</span><div><button type="button" class="btn b-wa" data-cowa="savar">${ic('wa')}${esc(L('সাভার শাখা', 'Savar'))}</button><button type="button" class="btn b-wa" data-cowa="mirpur">${ic('wa')}${esc(L('মিরপুর শাখা', 'Mirpur'))}</button></div></div>
   </form>`;
-  calcCo(); $$('input[name=zone]').forEach(r => r.addEventListener('change', calcCo));
+  const fillThana = () => { const id = +$('#cdist').value, T = DLV ? DLV.thanas.filter(x => x[2] === id) : []; $('#cthana').innerHTML = `<option value="">${esc(id ? L('থানা বেছে নিন', 'Choose thana') : L('আগে জেলা বেছে নিন', 'Choose district first'))}</option>` + T.map(x => `<option value="${x[0]}" ${+u.thana === x[0] ? 'selected' : ''}>${esc(x[1])}</option>`).join(''); };
+  fillThana(); calcCo();
+  $('#cdist').addEventListener('change', () => { fillThana(); calcCo(); });
   $('#coForm').addEventListener('submit', placeOrder);
-  closeOv('cartOv'); openOv('coOv');
+  $$('[data-cowa]').forEach(b => b.addEventListener('click', () => waOrder(b.dataset.cowa)));
 }
-function calcCo() { const z = $('input[name=zone]:checked').value, s = subtotal(), fee = s >= FREE() ? 0 : FEE(z); $('#coS').textContent = money(s); $('#coD').textContent = fee ? money(fee) : t('free'); $('#coT').textContent = money(s + fee); return { z, s, fee }; }
-function placeOrder(e) {
-  e.preventDefault();
-  const name = $('#cn').value.trim(), phone = $('#cp').value.replace(/[\s-]/g, ''), addr = $('#ca').value.trim();
-  if (!name) { $('#cn').focus(); return; }
-  if (!phoneOk(phone)) { toast(t('phoneErr')); $('#cp').focus(); return; }
-  if (!addr) { $('#ca').focus(); return; }
-  const { z, s, fee } = calcCo(), items = cartItems();
-  const id = 'SZ' + Date.now().toString(36).toUpperCase().slice(-6);
-  const mb = member(); const msg = `🐾 New order — Soniaz Pet Mart\nOrder ID: ${id}${mb ? `\n⭐ Soniaz Club member${mb.email ? ' (' + mb.email + ')' : ''}` : ''}\n\n${items.map(({ p, q }, i) => `${i + 1}. ${p.name} (${p.size}) x${q} = ৳${p.price * q}`).join('\n')}\n\nSubtotal: ৳${s}\nDelivery (${z === 'inside' ? 'Inside Dhaka' : 'Outside Dhaka'}): ${fee ? '৳' + fee : 'Free'}\nTotal: ৳${s + fee}\nPayment: Cash on delivery\n\nName: ${name}\nPhone: ${phone}\nAddress: ${addr}${$('#cnote').value.trim() ? '\nNote: ' + $('#cnote').value.trim() : ''}`;
-  const orders = store.get('orders', []); orders.unshift({ id, at: Date.now(), total: s + fee, n: items.reduce((a, x) => a + x.q, 0) }); store.set('orders', orders.slice(0, 20));
-  store.set('user', { ...(store.get('user', {}) || {}), name, phone, address: addr, zone: z });
-  const link = waLink(msg); window.open(link, '_blank', 'noopener');
+function calcCo() {
+  const s = subtotal(), kg = cartKg(), dist = $('#cdist') ? +$('#cdist').value : 0, free = s >= FREE();
+  let fee = dist ? courierFee(dist, kg) : null; if (fee == null) fee = dist ? FEE('outside') : 0; if (free) fee = 0;
+  $('#coS').textContent = money(s); $('#coKg').textContent = `(~${bn(kg)} kg)`;
+  $('#coD').textContent = !dist ? L('জেলা বেছে নিন', 'choose district') : fee ? money(fee) : t('free');
+  $('#coT').textContent = money(s + fee);
+  const d = DLV && DLV.districts.find(x => x.id === dist);
+  $('#coLane').textContent = free ? L(`৳${bn(FREE())}-এর বেশি অর্ডারে ডেলিভারি ফ্রি 🎉`, `Free delivery over ৳${FREE()} 🎉`) : d ? L(`Steadfast কুরিয়ার · ${d.bn} · ২–৪ দিন`, `Steadfast Courier · ${d.en} · 2–4 days`) : '';
+  return { s, fee, kg, dist };
+}
+function coVals() {
+  const name = $('#cn').value.trim(), phone = $('#cp').value.replace(/[\s-]/g, ''), addr = $('#ca').value.trim(), dist = +$('#cdist').value, thana = +$('#cthana').value || 0, branch = ($('input[name=cbr]:checked') || {}).value || 'savar';
+  if (!name) { toast(L('নাম লিখুন', 'Enter your name')); $('#cn').focus(); return null; }
+  if (!phoneOk(phone)) { toast(t('phoneErr')); $('#cp').focus(); return null; }
+  if (!dist) { toast(L('জেলা বেছে নিন', 'Choose your district')); $('#cdist').focus(); return null; }
+  if (addr.length < 5) { toast(L('পুরো ঠিকানা লিখুন', 'Enter your full address')); $('#ca').focus(); return null; }
+  store.set('user', { ...(store.get('user', {}) || {}), name, phone, address: addr, dist, thana, branch });
+  const d = DLV && DLV.districts.find(x => x.id === dist), th = DLV && DLV.thanas.find(x => x[0] === thana);
+  return { name, phone, addr, dist, thana, branch, distT: d ? d.en : '', thanaT: th ? th[1] : '', note: $('#cnote').value.trim() };
+}
+function orderMsg(v, id) {
+  const { s, fee, kg } = calcCo(), items = cartItems(), mb = member();
+  return `🐾 ${L('নতুন অর্ডার', 'New order')} — Soniaz Pet Mart (${L(BRW[v.branch].bn, BRW[v.branch].en)})${id ? '\nOrder ID: ' + id : ''}${mb ? `\n⭐ Soniaz Club${mb.email ? ' (' + mb.email + ')' : ''}` : ''}\n\n${items.map(({ p, q }, i) => `${i + 1}. ${p.name} (${p.size}) x${q} = ৳${p.price * q}`).join('\n')}\n\n${L('পণ্য', 'Subtotal')}: ৳${s}\n${L('ডেলিভারি', 'Delivery')} (${v.thanaT ? v.thanaT + ', ' : ''}${v.distT}, ~${kg}kg): ${fee ? '৳' + fee : 'Free'}\n${L('মোট', 'Total')}: ৳${s + fee}\n${L('পেমেন্ট: ক্যাশ অন ডেলিভারি', 'Payment: Cash on delivery')}\n\n${L('নাম', 'Name')}: ${v.name}\n${L('ফোন', 'Phone')}: ${v.phone}\n${L('ঠিকানা', 'Address')}: ${v.addr}${v.thanaT ? ', ' + v.thanaT : ''}, ${v.distT}${v.note ? '\n' + L('নোট', 'Note') + ': ' + v.note : ''}`;
+}
+function saveLocalOrder(id, total, via) { const items = cartItems(); const orders = store.get('orders', []); orders.unshift({ id, at: Date.now(), total, n: items.reduce((a, x) => a + x.q, 0), via, names: items.slice(0, 3).map(x => x.p.name) }); store.set('orders', orders.slice(0, 30)); }
+function orderDone(id, total, via, link) {
   cart = {}; saveCart();
-  $('#coBody').innerHTML = `<div class="okbox"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 style="margin:0 0 6px;font-size:24px">${esc(t('okH'))}</h3><p style="color:var(--mute);margin:0 0 14px">${esc(t('okP'))}</p><small style="color:var(--mute)">${esc(t('oid'))}</small><div class="oid">${esc(id)}</div>
-  <div style="display:grid;gap:10px;margin-top:20px"><a class="btn b-wa" href="${esc(link)}" target="_blank" rel="noopener">${ic('wa')}${esc(t('openWa'))}</a><button class="btn b-line" data-goshop>${esc(t('keep'))}</button></div></div>`;
+  $('#coBody').innerHTML = `<div class="okbox"><div class="tick"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3 style="margin:0 0 6px;font-size:24px">${esc(via === 'web' ? L('অর্ডার নেওয়া হয়েছে! 🎉', 'Order placed! 🎉') : t('okH'))}</h3><p style="color:var(--mute);margin:0 0 14px">${esc(via === 'web' ? L('আমরা শীঘ্রই ফোন করে অর্ডার কনফার্ম করব। “আমার অর্ডার” থেকে অবস্থা দেখতে পারবেন।', 'We will call you shortly to confirm. Track it in “My orders”.') : t('okP'))}</p>${id ? `<small style="color:var(--mute)">${esc(t('oid'))}</small><div class="oid">${esc(id)}</div>` : ''}${total ? `<p style="margin:10px 0 0"><b>${esc(L('মোট', 'Total'))}: ${money(total)}</b> · ${esc(L('ক্যাশ অন ডেলিভারি', 'cash on delivery'))}</p>` : ''}
+  <div style="display:grid;gap:10px;margin-top:20px">${link ? `<a class="btn b-wa" href="${esc(link)}" target="_blank" rel="noopener">${ic('wa')}${esc(t('openWa'))}</a>` : `<button class="btn b-line" data-act="track">${ic('box')}${esc(t('ordH'))}</button>`}<button class="btn b-line" data-goshop>${esc(t('keep'))}</button></div></div>`;
+}
+async function placeOrder(e) {
+  e.preventDefault(); const v = coVals(); if (!v) return;
+  const go = $('#coGo'); if (go.disabled) return; go.disabled = true; go.classList.add('busy'); go.innerHTML = `<span class="spin"></span>${esc(L('অর্ডার পাঠানো হচ্ছে…', 'Placing order…'))}`;
+  const { s, fee } = calcCo();
+  try {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+    const r = await fetch(API + '/pub/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ items: cartItems().map(x => ({ id: x.p.id, qty: x.q })), name: v.name, phone: v.phone, address: v.addr, district: v.dist, thana: v.thana, branch: v.branch, note: v.note, hp: $('#chp').value }), signal: ctl.signal });
+    clearTimeout(tm); const j = await r.json().catch(() => ({}));
+    if (!j.ok) throw new Error(j.error || 'error');
+    saveLocalOrder(j.id, j.total || s + fee, 'web'); orderDone(j.id, j.total || s + fee, 'web');
+  } catch (err) {
+    go.disabled = false; go.classList.remove('busy'); go.innerHTML = `${ic('check')}${esc(L('আবার চেষ্টা করুন', 'Try again'))}`;
+    toast(String(err.message && err.message !== 'error' && !/abort|fetch/i.test(err.message) ? err.message : L('ইন্টারনেট সমস্যা — আবার চেষ্টা করুন অথবা WhatsApp-এ অর্ডার দিন।', 'Network problem — try again or order on WhatsApp.')));
+  }
+}
+function waOrder(br) {
+  const v = coVals(); if (!v) return; v.branch = br;
+  const id = 'SZ' + Date.now().toString(36).toUpperCase().slice(-6), { s, fee } = calcCo(), link = waTo(br, orderMsg(v, id));
+  saveLocalOrder(id, s + fee, 'wa'); window.open(link, '_blank', 'noopener'); orderDone(id, s + fee, 'wa', link);
 }
 
 /* ---------- account / orders ---------- */
@@ -483,8 +578,14 @@ function renderSign() {
 }
 function renderAcct() { renderSign(); }
 function renderTrack() {
-  const o = store.get('orders', []), stage = at => { const h = (Date.now() - at) / 36e5; return h < 1 ? 1 : h < 24 ? 2 : h < 72 ? 3 : 4; };
-  $('#trackBody').innerHTML = `<h3 style="margin:0 0 16px;font-size:22px">${esc(t('ordH'))}</h3>` + (o.length ? o.map(x => { const s = stage(x.at); return `<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(x.id)}</b><b>${money(x.total)}</b></div><small style="color:var(--mute)">${esc(new Date(x.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }))} · ${bn(x.n)} ${esc(t('items'))}</small><div class="tl">${[1, 2, 3, 4].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div><div class="tlab">${t('st').map(l => `<span>${esc(l)}</span>`).join('')}</div><a class="link" target="_blank" rel="noopener" href="${esc(waLink('Hi Soniaz! Can you update me on order ' + x.id + '?'))}">${esc(t('ordAsk'))}${ic('right')}</a></div>`; }).join('') + `<p style="color:var(--mute);font-size:13px">${esc(t('ordNote'))}</p>` : `<div class="empty">${ic('box')}<p>${esc(t('ordNone'))}</p></div>`);
+  const o = store.get('orders', []);
+  const ST = { new: [L('অর্ডার পেয়েছি', 'Received'), 1], confirmed: [L('কনফার্ম হয়েছে', 'Confirmed'), 2], shipped: [L('কুরিয়ারে পাঠানো হয়েছে', 'On the way'), 3], delivered: [L('ডেলিভারি হয়েছে', 'Delivered'), 4], cancelled: [L('বাতিল', 'Cancelled'), 0] };
+  const draw = live => { $('#trackBody').innerHTML = `<h3 style="margin:0 0 16px;font-size:22px">${esc(t('ordH'))}</h3>` + (o.length ? o.map(x => { const L2 = live[x.id], st = L2 ? L2.status : (x.via === 'web' ? 'new' : 'wa'), info = ST[st] || [L('WhatsApp-এ পাঠানো', 'Sent on WhatsApp'), 1], k = info[1];
+    return `<div class="ord"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(x.id)}</b><b>${money(x.total)}</b></div><small class="mute">${esc(new Date(x.at).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }))} · ${bn(x.n)} ${esc(t('items'))}${x.names ? ' · ' + esc(x.names.join(', ')).slice(0, 80) : ''}</small>
+    <div class="ostat ${st}"><span>${esc(info[0])}</span>${st === 'cancelled' ? '' : `<div class="obar">${[1, 2, 3, 4].map(i => `<i class="${i <= k ? 'on' : ''}"></i>`).join('')}</div>`}</div></div>`; }).join('') + `<p class="mute" style="font-size:13px">${esc(L('কোনো প্রশ্ন থাকলে: সাভার 01313-230907 · মিরপুর 01722-328825', 'Questions? Savar 01313-230907 · Mirpur 01722-328825'))}</p>` : `<div class="empty">${ic('box')}<p>${esc(t('ordNone'))}</p></div>`); };
+  draw({});
+  const ids = o.filter(x => x.via === 'web').map(x => x.id).slice(0, 20);
+  if (ids.length) fetch(API + '/pub/status?ids=' + ids.join(',')).then(r => r.json()).then(j => { const m = {}; (j.orders || []).forEach(x => m[x.id] = x); draw(m); }).catch(() => {});
 }
 
 /* ---------- overlays ---------- */
@@ -493,7 +594,7 @@ function openOv(id) { if (id === 'menuOv') $('#menuBtn')?.classList.add('x'); la
 function closeOv(id) {
   const o = id ? $('#' + id) : $('.ov.open'); if (!o) return; o.classList.remove('open'); if (o.id === 'menuOv') $('#menuBtn')?.classList.remove('x');
   if (!$('.ov.open')) document.body.style.overflow = '';
-  if (o.id === 'prodOv') { seoProduct(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} renderRecent(); }
+  if (o.id === 'prodOv' || o.id === 'fullOv') { seoProduct(null); try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} renderRecent(); }
   lastF && lastF.focus && lastF.focus({ preventScroll: true });
 }
 // swipe down to close bottom sheets on mobile
@@ -509,9 +610,12 @@ function toggleTheme() { const r = document.documentElement, d = r.dataset.theme
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-add],[data-open],[data-wish],[data-notify],[data-gocat],[data-gobrand],[data-close],[data-cq],[data-rm],[data-pq],[data-addq],[data-buy],[data-share],[data-act],[data-goshop],[data-unset],[data-rail],[data-strip],[data-htab],[data-allq],[data-fbrandclr],[data-br]');
+  const el = e.target.closest('[data-full],[data-now],[data-zoom],[data-add],[data-open],[data-wish],[data-notify],[data-gocat],[data-gobrand],[data-close],[data-cq],[data-rm],[data-pq],[data-addq],[data-buy],[data-share],[data-act],[data-goshop],[data-unset],[data-rail],[data-strip],[data-htab],[data-allq],[data-fbrandclr],[data-br]');
   if (!el) { if (e.target.classList.contains('ov')) closeOv(e.target.id); if (!e.target.closest('.hsearch')) $$('.sugg').forEach(b => b.classList.remove('open')); return; }
   const d = el.dataset;
+  if (d.full) { openFull(d.full); return; }
+  if (d.now) { const p = byId.get(+d.now); if (p && p.stock !== 'out') { cart[p.id] = Math.max(cart[p.id] || 0, pq || 1); saveCart(); closeOv(); openCheckout(); } return; }
+  if (d.zoom !== undefined) { el.classList.toggle('zoomed'); return; }
   if (d.add) { addToCart(d.add, 1, el.closest('.pc')?.querySelector('.ph img')); const h = el.innerHTML; el.classList.add('ok'); el.innerHTML = ic('check'); setTimeout(() => { el.classList.remove('ok'); el.innerHTML = h; }, 1300); }
   else if (d.open) { $$('.sugg').forEach(b => b.classList.remove('open')); openProduct(d.open); }
   else if (d.wish) toggleWish(d.wish);
@@ -525,7 +629,7 @@ document.addEventListener('click', e => {
   else if (d.rm) { delete cart[d.rm]; saveCart(); renderCart(); }
   else if (d.pq) { pq = Math.max(1, Math.min(20, pq + (+d.pq))); $$('.pqv').forEach(s => s.textContent = bn(pq)); }
   else if (d.addq) addToCart(d.addq, pq, $('#prodBody .gal img'));
-  else if (d.buy) { const p = byId.get(+d.buy); window.open(waLink(`Hi Soniaz! I want to order:\n${p.name} (${p.size}) x${pq} — ৳${p.price * pq}`), '_blank', 'noopener'); }
+  else if (d.buy) { const p = byId.get(+d.buy); window.open(waTo(d.br || 'mirpur', `Hi Soniaz! I want to order:\n${p.name} (${p.size}) x${pq} — ৳${p.price * pq}`), '_blank', 'noopener'); }
   else if (d.share) { const u = location.href.split('#')[0] + '#p-' + d.share; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(t('copied')), () => toast(u)); }
   else if (d.rail) $('#catRail').scrollBy({ left: +d.rail * $('#catRail').clientWidth * .8, behavior: 'smooth' });
   else if (d.strip) $('#dealStrip').scrollBy({ left: +d.d * $('#dealStrip').clientWidth * .8, behavior: 'smooth' });
@@ -590,7 +694,7 @@ function onScroll() {
   const mf = $('#mfbar'); if (mf) mf.classList.toggle('stuck', mf.getBoundingClientRect().top <= 63);
   const ma = $('#mason'); if (ma && !reduce) { const r = ma.getBoundingClientRect(); if (r.bottom > 0 && r.top < innerHeight) { const k = (innerHeight - r.top) / (innerHeight + r.height); $$('.mcol', ma).forEach((c, i) => c.style.transform = `translateY(${(k - .5) * (i === 1 ? 120 : -90)}px)`); } }
   const shopTop = $('#shop').getBoundingClientRect().top;
-  let cur = '#top'; for (const id of ['shop', 'branches', 'wholesale', 'help']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = '#' + id; }
+  let cur = '#top'; for (const id of ['shop', 'order', 'branches', 'wholesale', 'help']) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < 160) cur = '#' + id; }
   $$('#pnav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === cur));
   $$('.bnav button').forEach(b => b.classList.toggle('on', b.dataset.act === 'home' && shopTop > 200));
   ticking = false;
@@ -774,8 +878,19 @@ function season() {
 }
 
 /* ---------- boot ---------- */
+function renderOrderSec() {
+  const el = $('#orderBox'); if (!el) return;
+  el.innerHTML = `<div class="sec-h rv in"><div><div class="eyebrow">${esc(L('অর্ডার করুন', 'How to order'))}</div><h2 class="h2">${esc(L('৩ ভাবে সহজে অর্ডার করুন', 'Order in 3 easy ways'))}</h2><p class="sub">${esc(L('ক্যাশ অন ডেলিভারি · Steadfast কুরিয়ারে সারা বাংলাদেশে ডেলিভারি', 'Cash on delivery · nationwide delivery by Steadfast Courier'))}</p></div></div>
+  <div class="oways">
+    <div class="oway web"><span class="ob">${ic('bag')}</span><h3>${esc(L('ওয়েবসাইটে অর্ডার', 'Order on the website'))}</h3><p>${esc(L('পণ্য কার্টে দিন → জেলা-থানা বেছে নিন → অর্ডার কনফার্ম। আমরা ফোন করে কনফার্ম করব।', 'Add to cart → pick district & thana → confirm. We call you to confirm.'))}</p><button class="btn b-pri" data-act="cart">${ic('bag')}${esc(L('কার্ট দেখুন', 'Open cart'))}</button><a class="btn b-line" href="#shop">${esc(L('পণ্য বাছাই করুন', 'Browse products'))}</a></div>
+    <div class="oway"><span class="ob wa">${ic('wa')}</span><h3>${esc(L('সাভার শাখা — WhatsApp', 'Savar branch — WhatsApp'))}</h3><p>${esc(L('থানা রোড, এনাম মেডিকেলের পাশে, বউবাজার, সাভার। শুক্রবার বন্ধ।', 'Thana Road, beside Enam Medical, Savar. Closed Fridays.'))}</p><a class="btn b-wa" href="${esc(waTo('savar', L('আসসালামু আলাইকুম! অর্ডার করতে চাই (সাভার শাখা)।', 'Hi Soniaz! I want to order (Savar branch).')))}" target="_blank" rel="noopener">${ic('wa')}01313-230907</a><a class="btn b-line" href="tel:+8801313230907">${ic('phone')}${esc(L('কল করুন', 'Call'))}</a></div>
+    <div class="oway"><span class="ob wa">${ic('wa')}</span><h3>${esc(L('মিরপুর শাখা (মেইন) — WhatsApp', 'Mirpur branch (main) — WhatsApp'))}</h3><p>${esc(L('২১৯ পশ্চিম মনিপুর, ৬০ ফিট রোড, মিরপুর ২। খুচরা ও পাইকারি।', '219 West Monipur, 60 Feet Road, Mirpur 2. Retail & wholesale.'))}</p><a class="btn b-wa" href="${esc(waTo('mirpur', L('আসসালামু আলাইকুম! অর্ডার করতে চাই (মিরপুর শাখা)।', 'Hi Soniaz! I want to order (Mirpur branch).')))}" target="_blank" rel="noopener">${ic('wa')}01722-328825</a><a class="btn b-line" href="tel:+8801722328825">${ic('phone')}${esc(L('কল করুন', 'Call'))}</a></div>
+  </div>
+  <div class="dcalc"><div><b>${ic('truck')}${esc(L('ডেলিভারি চার্জ দেখুন', 'Check the delivery charge'))}</b><small>${esc(L('Steadfast কুরিয়ারের আসল রেট অনুযায়ী', 'Real Steadfast Courier rates'))}</small></div><select id="dcSel" aria-label="District"><option value="">${esc(L('আপনার জেলা বেছে নিন', 'Choose your district'))}</option></select><div id="dcOut" class="dcout"></div></div>`;
+  loadDeliv().then(D => { const sel = $('#dcSel'); if (!D || !sel) return; sel.innerHTML += D.districts.map(d => `<option value="${d.id}">${esc(distName(d))}</option>`).join(''); sel.onchange = () => { const id = +sel.value; if (!id) { $('#dcOut').innerHTML = ''; return; } const th = D.thanas.filter(x => x[2] === id).length; $('#dcOut').innerHTML = [[0.5, L('৫০০ গ্রাম পর্যন্ত', 'up to 0.5 kg')], [1, L('১ কেজি পর্যন্ত', 'up to 1 kg')], [3, L('৩ কেজি', '3 kg')], [5, L('৫ কেজি', '5 kg')]].map(([w, l]) => `<span><em>${esc(l)}</em><b>${money(courierFee(id, w))}</b></span>`).join('') + `<small>${esc(L(`${bn(th)}টি থানা/এলাকায় ডেলিভারি · ৳${bn(FREE())}-এর বেশি অর্ডারে ফ্রি`, `${th} thanas/areas covered · free over ৳${FREE()}`))}</small>`; }; });
+}
 function renderAll() {
-  applyLang(); renderHelp(); renderBranch();
+  applyLang(); renderHelp(); renderBranch(); renderOrderSec();
   if (P.length) { renderPosters(); renderNav(); refresh(false); renderDeals(); renderMade(); renderBrands(); renderRecent(); renderMenu(); $('#sortSel').value = F.sort; }
   updateBadges(); renderSignBtn(); observe();
 }
@@ -839,13 +954,23 @@ function seoProduct(p) {
   document.title = p.seoTitle || `${p.name} — ${p.brand} | Soniaz Pet Mart`;
   meta('meta[name="description"]', 'content', (p.seoDesc || p.desc || `Buy ${p.name} (${p.brand}${p.size ? ', ' + p.size : ''}) at Soniaz Pet Mart, Dhaka. Cash on delivery all over Bangladesh.`).slice(0, 165));
 }
+function ovSig(j) { try { return JSON.stringify(j).length + ':' + (j.updated || j.v || ''); } catch (e) { return ''; } }
 async function boot() {
   const ok = loadData();
-  if (ok) { const j = await loadShopData(); if (j) applyOverrides(j); }
+  const cached = store.get('ovc', null);
+  if (ok && cached) applyOverrides(cached);
   renderAll(); season(); applySeo();
-  if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a></div>`; $('#moreBox').style.display = 'none'; return; }
-  const m = location.hash.match(/^#p-(\d+)$/); if (m) openProduct(m[1]);
-  onScroll();
+  if (!ok) { $('#grid').innerHTML = `<div class="empty">${ic('box')}<p>${esc(t('loadErr'))}</p><a class="btn b-wa" href="https://wa.me/${WA}" target="_blank" rel="noopener">${ic('wa')}WhatsApp</a><button class="btn b-line" onclick="location.reload()">${esc(L('আবার চেষ্টা করুন', 'Try again'))}</button></div>`; $('#moreBox').style.display = 'none'; return; }
+  const route = () => { const m = location.hash.match(/^#p-(\d+)$/), f = location.hash.match(/^#item-(\d+)$/); if (f) openFull(f[1]); else if (m) openProduct(m[1]); };
+  route(); onScroll();
+  const j = await loadShopData();
+  if (j) {
+    const ver = j.settings && j.settings.cacheVer;
+    if (ver && String(ver) !== String(store.get('cacheVer', ''))) { store.set('cacheVer', ver); if (store.get('cacheVer0', null)) { try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) {} try { localStorage.removeItem('sz_dlv'); localStorage.removeItem('sz_ovc'); } catch (e) {} location.reload(); return; } store.set('cacheVer0', 1); }
+    if (!cached || ovSig(j) !== ovSig(cached)) { store.set('ovc', j); loadData(); applyOverrides(j); renderAll(); applySeo(); }
+  }
+  addEventListener('hashchange', route);
+  setTimeout(loadDeliv, 2500);
 }
 boot();
 }
