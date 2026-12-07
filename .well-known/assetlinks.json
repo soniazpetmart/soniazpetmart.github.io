@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "bd.soniaz.admin",
+    "sha256_cert_fingerprints": ["EE:E4:2E:BD:B8:03:BD:F1:D6:8A:80:69:8C:9B:91:7B:DA:D2:22:B3:B3:CF:CD:3B:AB:D9:F5:24:84:CA:3A:9E"]
+  }
+}]
