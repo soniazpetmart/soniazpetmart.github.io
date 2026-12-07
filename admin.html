@@ -284,6 +284,19 @@ body.team-member .owneronly{display:none!important}
 @keyframes spPop{from{transform:scale(.3) rotate(-20deg);opacity:0}}@keyframes spUp{from{transform:translateY(14px);opacity:0}}@keyframes spRing{to{transform:scale(2.2);opacity:0}}
 
 .mnav{display:none}
+.mnav{grid-template-columns:repeat(5,1fr)!important;grid-auto-flow:row!important;overflow:visible!important}
+.msheet{position:fixed;inset:0;z-index:60;background:rgba(8,2,8,.55);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .3s}
+.msheet.open{opacity:1;pointer-events:auto}
+.msh-in{position:absolute;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));border-radius:26px;background:#1a0a17;border:1px solid var(--line2);padding:14px 14px 16px;transform:translateY(30px) scale(.97);transition:transform .35s cubic-bezier(.2,.9,.2,1);box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.msheet.open .msh-in{transform:none}
+.msh-in .grab{display:block;width:40px;height:4px;border-radius:9px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.msh-in>b{display:block;font-size:15px;margin:0 4px 10px}
+.msh-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.msh-grid>*{display:grid;justify-items:center;gap:7px;padding:12px 6px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:#fff;font:inherit;font-size:12px;font-weight:700;text-align:center;text-decoration:none}
+.msheet.open .msh-grid>*{animation:hubIn .45s cubic-bezier(.2,.9,.2,1) both}
+.msh-grid svg{width:42px;height:42px;padding:10px;border-radius:14px;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 10px 20px -10px var(--c2)}
+.msheet.open .msh-grid>*:nth-child(1){animation-delay:30ms}.msheet.open .msh-grid>*:nth-child(2){animation-delay:60ms}.msheet.open .msh-grid>*:nth-child(3){animation-delay:90ms}.msheet.open .msh-grid>*:nth-child(4){animation-delay:120ms}.msheet.open .msh-grid>*:nth-child(5){animation-delay:150ms}.msheet.open .msh-grid>*:nth-child(6){animation-delay:180ms}.msheet.open .msh-grid>*:nth-child(7){animation-delay:210ms}.msheet.open .msh-grid>*:nth-child(8){animation-delay:240ms}.msheet.open .msh-grid>*:nth-child(9){animation-delay:270ms}.msheet.open .msh-grid>*:nth-child(10){animation-delay:300ms}.msheet.open .msh-grid>*:nth-child(11){animation-delay:330ms}.msheet.open .msh-grid>*:nth-child(12){animation-delay:360ms}
+
 @media(max-width:900px){
   .app{grid-template-columns:1fr}
   .side{display:none}
@@ -772,18 +785,26 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
     </section>
   </main>
   <nav class="mnav" id="mnav">
-    <button class="on" data-v="dash"><svg><use href="#i-dash"/></svg>Home</button>
-    <button data-v="prod"><svg><use href="#i-box"/></svg>Products</button>
-    <button data-v="slides"><svg><use href="#i-img"/></svg>Cards</button>
-    <button data-v="offers"><svg><use href="#i-tag"/></svg>Offers</button>
-    <button data-v="robot"><svg><use href="#i-bot"/></svg>Robot</button>
-    <button data-v="orders"><svg><use href="#i-bag2"/></svg>Orders</button>
-    <button data-v="sales"><svg><use href="#i-cart"/></svg>Sales</button>
-    <button data-v="fix"><svg><use href="#i-fix"/></svg>Fix-it</button>
-    <button data-v="team"><svg><use href="#i-user"/></svg>Team</button>
-    <button data-v="seo"><svg><use href="#i-seo"/></svg>SEO</button>
-    <button data-v="set"><svg><use href="#i-cog"/></svg>Settings</button>
+    <button class="on" data-v="dash"><svg><use href="#i-dash"/></svg>হোম</button>
+    <button data-v="orders"><svg><use href="#i-bag2"/></svg>অর্ডার</button>
+    <button data-v="sales"><svg><use href="#i-cart"/></svg>সেল</button>
+    <button data-v="prod"><svg><use href="#i-box"/></svg>প্রোডাক্ট</button>
+    <button id="mMore" type="button"><svg viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></g></svg>আরও</button>
   </nav>
+  <div class="msheet" id="mSheet"><div class="msh-in"><i class="grab"></i><b>সব অংশ</b><div class="msh-grid">
+    <button data-v="dash" style="--c1:#ff4f9a;--c2:#a879ff"><svg><use href="#i-dash"/></svg>হোম</button>
+    <button data-v="orders" style="--c1:#f6c04a;--c2:#e0731f"><svg><use href="#i-bag2"/></svg>অর্ডার</button>
+    <button data-v="sales" style="--c1:#34d399;--c2:#0ea371"><svg><use href="#i-cart"/></svg>সেল ও লাভ</button>
+    <button data-v="prod" style="--c1:#60a5fa;--c2:#6d3fe0"><svg><use href="#i-box"/></svg>প্রোডাক্ট</button>
+    <button data-v="offers" style="--c1:#fb7185;--c2:#be123c"><svg><use href="#i-tag"/></svg>অফার</button>
+    <button data-v="slides" style="--c1:#c084fc;--c2:#7c3aed"><svg><use href="#i-img"/></svg>ফটো কার্ড</button>
+    <button data-v="robot" style="--c1:#38bdf8;--c2:#0284c7"><svg><use href="#i-bot"/></svg>রোবট ও কার্যকলাপ</button>
+    <button data-v="fix" style="--c1:#22c55e;--c2:#15803d"><svg><use href="#i-fix"/></svg>Fix-it</button>
+    <button data-v="team" style="--c1:#818cf8;--c2:#4338ca"><svg><use href="#i-user"/></svg>টিম ও অ্যাপ</button>
+    <button data-v="seo" style="--c1:#fbbf24;--c2:#b45309"><svg><use href="#i-seo"/></svg>SEO ও Google</button>
+    <button data-v="set" style="--c1:#94a3b8;--c2:#475569"><svg><use href="#i-cog"/></svg>সেটিংস</button>
+    <a href="https://soniazpetmart.github.io/" target="_blank" rel="noopener" style="--c1:#ff7ab6;--c2:#c2185b"><svg><use href="#i-ext"/></svg>ওয়েবসাইট</a>
+  </div></div></div>
 </div>
 
 <!-- product drawer -->
@@ -882,25 +903,27 @@ function eff(id) { // effective product = base + override
 const imgSrc = v => !v ? 'logo.jpg' : pending[v] ? pending[v].preview : /^fsimg:/.test(v) ? (IMGS[v.slice(6)] || 'logo.jpg') : v;
 function allProducts() { return [...D.added.map(a => ({ ...a, own: true })), ...BASE.map(b => ({ ...b, ...(D.products[b.id] || {}) }))]; }
 /* ---------- draft state ---------- */
-function changes() {
-  if (!LIVE) return 0;
-  const a = JSON.stringify({ ...D, updated: 0 }), b = JSON.stringify({ ...LIVE, updated: 0 });
-  if (a === b && !Object.keys(pending).length) return 0;
-  let n = Object.keys(pending).length;
-  const keys = new Set([...Object.keys(D.products), ...Object.keys(LIVE.products || {})]);
-  keys.forEach(k => { if (JSON.stringify(D.products[k]) !== JSON.stringify((LIVE.products || {})[k])) n++; });
-  if (JSON.stringify(D.added) !== JSON.stringify(LIVE.added || [])) n++;
-  if (JSON.stringify(D.slides) !== JSON.stringify(LIVE.slides || [])) n++;
-  if (JSON.stringify(D.settings) !== JSON.stringify(LIVE.settings || {})) n++;
-  if (JSON.stringify(D.seo || {}) !== JSON.stringify(LIVE.seo || {})) n++;
-  if (JSON.stringify(D.bot || {}) !== JSON.stringify(LIVE.bot || {})) n++;
-  return Math.max(1, n);
+const SJ = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => { o[kk] = x[kk]; return o; }, {}) : x);
+function changeList() {
+  if (!LIVE) return [];
+  const L = [], nm = id => { const b = BASE.find(p => String(p.id) === String(id)); return b ? b.name : '#' + id; };
+  Object.keys(pending).forEach(() => L.push('📷 নতুন ছবি'));
+  const keys = new Set([...Object.keys(D.products || {}), ...Object.keys(LIVE.products || {})]);
+  keys.forEach(k => { if (SJ((D.products || {})[k] || null) !== SJ((LIVE.products || {})[k] || null)) L.push('📦 ' + nm(k)); });
+  if (SJ(D.added || []) !== SJ(LIVE.added || [])) L.push('➕ নিজের যোগ করা প্রোডাক্ট');
+  if (SJ(D.slides || []) !== SJ(LIVE.slides || [])) L.push('🖼️ ফটো কার্ড');
+  if (SJ(D.settings || {}) !== SJ(LIVE.settings || {})) L.push('⚙️ সেটিংস');
+  if (SJ(D.seo || {}) !== SJ(LIVE.seo || {})) L.push('🔎 SEO');
+  if (SJ(D.bot || {}) !== SJ(LIVE.bot || {})) L.push('🤖 রোবট সেটিংস');
+  return L;
 }
+function changes() { return changeList().length; }
 function touch() {
   ls.set('draft', { D, base: LIVE && LIVE.updated });
   const n = changes();
   $('#dirty').classList.toggle('hide', !n); $('#discard').classList.toggle('hide', !n);
-  $('#dirtyN').textContent = innerWidth < 600 ? n + ' unsaved' : n + (n === 1 ? ' unpublished change' : ' unpublished changes');
+  $('#dirtyN').textContent = innerWidth < 600 ? n + 'টা বাকি' : n + 'টা পরিবর্তন পাবলিশ বাকি';
+  $('#dirty').title = 'পাবলিশ বাকি: ' + changeList().join(', ');
 }
 /* ---------- sign in (Google, admins only) ---------- */
 async function enter(user) {
@@ -947,7 +970,7 @@ function go(v) {
   scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.addEventListener('click', e => {
-  const n = e.target.closest('#nav [data-v],#mnav [data-v],[data-go]'); if (n) { go(n.dataset.v || n.dataset.go); return; }
+  const n = e.target.closest('#nav [data-v],#mnav [data-v],#mSheet [data-v],[data-go]'); if (n) { go(n.dataset.v || n.dataset.go); return; }
   if (e.target.closest('[data-close]') || e.target.classList.contains('ov')) $$('.ov.open').forEach(o => o.classList.remove('open'));
 });
 /* ---------- dashboard ---------- */
@@ -1241,6 +1264,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.ma
 document.addEventListener('change', async e => { const s2 = e.target.closest('[data-ost]'); if (!s2) return; try { await api('/admin/orders/' + s2.dataset.ost, { status: s2.value }); s2.className = 'in st-' + s2.value; toast('Order updated — customer informed'); loadRobot(true); } catch (er) { toast(er.message); } });
 
 
+
+$('#mMore').onclick = () => $('#mSheet').classList.toggle('open');
+$('#mSheet').addEventListener('click', e => { if (e.target === $('#mSheet') || e.target.closest('[data-v],a')) $('#mSheet').classList.remove('open'); });
 /* ---------- Team & app ---------- */
 let TEAM = [];
 async function loadTeam() {
@@ -1485,6 +1511,8 @@ document.addEventListener('change', async e => {
   const rq = e.target.closest('[data-rq]'); if (rq) { const [id, i] = rq.dataset.rq.split(':'); await api('/admin/erp/draft/' + id, { op: 'q', i: +i, qty: rq.value }); rq.blur(); loadSales(true); }
 });
 /* ---------- publish ---------- */
+$('#dirty').style.cursor = 'pointer';
+$('#dirty').onclick = () => { const L = changeList(); if (!L.length) return; alert('এগুলো এখনো ওয়েবসাইটে পাবলিশ হয়নি:\n\n' + L.join('\n') + '\n\n“Publish” চাপলে ওয়েবসাইটে চলে যাবে, “Discard” চাপলে বাদ যাবে।'); };
 $('#discard').onclick = () => { if (!confirm('Discard all unpublished changes?')) return; D = JSON.parse(JSON.stringify(LIVE)); pending = {}; touch(); go('dash'); toast('Changes discarded'); };
 function step(txt, ok) { const li = document.createElement('li'); li.className = ok ? 'ok' : ''; li.innerHTML = (ok ? ic('check') : '<svg width="16" height="16"><circle cx="8" cy="8" r="3" fill="currentColor"/></svg>') + esc(txt); $('#pubSteps').appendChild(li); }
 $('#publish').onclick = async () => {
