@@ -1362,23 +1362,39 @@ async function waEvents(env, data) {
 /* ---------- admin API (orders) — only Soniaz admins signed in with Google (Firebase ID token) ---------- */
 const ADMINS = ['soniazpetsavar@gmail.com'];
 let JWKS = null;
-async function adminOk(req) {
+async function teamList(env) { try { return (await DB(env).get('team', 'json')) || []; } catch (e) { return []; } }
+async function adminOk(req, env) {
   try {
     const tok = (req.headers.get('authorization') || '').replace(/^Bearer\s+/i, ''); const [h, p, sg] = tok.split('.');
     const dec = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
     const H = dec(h), P = dec(p), now = Date.now() / 1000;
-    if (P.aud !== 'soniaz-website' || P.iss !== 'https://securetoken.google.com/soniaz-website' || P.exp < now || !P.email_verified || !ADMINS.includes(String(P.email).toLowerCase())) return false;
+    if (P.aud !== 'soniaz-website' || P.iss !== 'https://securetoken.google.com/soniaz-website' || P.exp < now || !P.email_verified) return false;
+    const em = String(P.email).toLowerCase(); if (!ADMINS.includes(em) && !(await teamList(env)).some(x => x.email === em)) return false;
     if (!JWKS || JWKS.t < Date.now() - 3600e3) JWKS = { t: Date.now(), keys: (await (await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com')).json()).keys };
     const jwk = JWKS.keys.find(k => k.kid === H.kid); if (!jwk) return false;
     const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
     const sig = Uint8Array.from(atob(sg.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-    return await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, new TextEncoder().encode(h + '.' + p));
+    return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, new TextEncoder().encode(h + '.' + p))) ? em : false;
   } catch (e) { return false; }
 }
 const CORS = { 'access-control-allow-origin': 'https://soniazpetmart.github.io', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
 async function adminApi(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
-  if (!(await adminOk(req))) return Response.json({ error: 'not allowed' }, { status: 401, headers: CORS });
+  const who = await adminOk(req, env); if (!who) return Response.json({ error: 'not allowed' }, { status: 401, headers: CORS });
+  const owner = ADMINS.includes(who);
+  if (u.pathname === '/admin/whoami') { const T = await teamList(env), me = T.find(x => x.email === who); return Response.json({ email: who, role: owner ? 'owner' : 'team', name: me ? me.name : '' }, { headers: CORS }); }
+  if (u.pathname === '/admin/team') {
+    if (req.method === 'POST') {
+      if (!owner) return Response.json({ error: 'শুধু মালিক টিম বদলাতে পারেন' }, { status: 403, headers: CORS });
+      const b = await req.json().catch(() => ({})); let T = await teamList(env);
+      const em = String(b.email || '').trim().toLowerCase();
+      if (b.remove) T = T.filter(x => x.email !== em);
+      else { if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(em)) return Response.json({ error: 'সঠিক Gmail ঠিকানা দিন' }, { status: 400, headers: CORS }); if (!T.some(x => x.email === em)) T.push({ email: em, name: String(b.name || '').slice(0, 40), at: Date.now(), by: who }); }
+      await DB(env).put('team', JSON.stringify(T)); await log(env, 'change', who, (b.remove ? 'Team: removed ' : 'Team: added ') + em);
+      return Response.json({ ok: true, team: T }, { headers: CORS });
+    }
+    return Response.json({ team: await teamList(env), owner: ADMINS }, { headers: CORS });
+  }
   if (u.pathname === '/admin/erp' || u.pathname.startsWith('/admin/erp/') || u.pathname === '/admin/wa') { if (!env.DB) return Response.json({ error: 'D1 missing' }, { headers: CORS }); return salesAdmin(req, env, u); }
   { const fm = u.pathname.match(/^\/admin\/fix\/(\w+)$/); if (fm) return Response.json(await fixApi(env, fm[1]), { headers: CORS }); }
   if (req.method === 'GET' && u.pathname === '/admin/orders') {
