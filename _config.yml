@@ -1,3 +1,3 @@
 # GitHub Pages: publish the .well-known folder (Android app link check for the Soniaz Admin app)
-include: [".well-known"]
+include: [".well-known", "__"]
 exclude: ["bot", "seo", "work", "README.md"]
