@@ -102,8 +102,11 @@ async function send(env, psid, message, extra = {}) {
   return true;
 }
 /* one-time page setup: allow our links/images inside Messenger, Get Started button, greeting */
+/* 2026-12-08: owner asked to switch the Messenger robot OFF completely — the team replies by hand. Set to false to bring Tania back. */
+const TANIA_OFF = true;
 let SETUP = false;
 async function setupOnce(env, force) {
+  if (TANIA_OFF) return;
   if (SETUP && !force) return; SETUP = true;
   if (!force && await DB(env).get('setup:v2')) return;
   const r = await fetch(`${GRAPH}/me/messenger_profile?access_token=${env.PAGE_TOKEN}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({
@@ -229,6 +232,7 @@ async function think(env, S, st, text, extra) {
 /* ---------- main handler ---------- */
 async function handle(env, ev) {
   const psid = ev.sender && ev.sender.id; if (!psid) return;
+  if (TANIA_OFF) { const tx = ev.message && ev.message.text; if (tx) await log(env, 'in', psid, tx, { psid }); return; } // robot off: never reply
   const S = await shop(env);
   if (S.bot && S.bot.on === false) return; // turned off from the admin panel
   const key = 's:' + psid;
@@ -459,7 +463,7 @@ async function runAction(env, a, who) {
     const id = String(a.id || a.query || '').toUpperCase().match(/SZ[A-Z0-9]+/); const v = String(a.value || '').toLowerCase();
     const map = { confirm: 'confirmed', confirmed: 'confirmed', 'কনফার্ম': 'confirmed', ship: 'shipped', shipped: 'shipped', 'পাঠানো': 'shipped', deliver: 'delivered', delivered: 'delivered', 'ডেলিভারি': 'delivered', cancel: 'cancelled', cancelled: 'cancelled', 'বাতিল': 'cancelled' };
     const st = Object.entries(map).find(([k]) => v.includes(k)); if (!id || !st) return 'যেমন লিখুন: <code>অর্ডার SZ12AB confirmed</code>';
-    const o = await DB(env).get('order:' + id[0], 'json'); if (!o) return 'অর্ডার পাওয়া যায়নি'; o.status = st[1]; await DB(env).put('order:' + o.id, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 120 }); await log(env, 'change', who, `order ${o.id} → ${o.status}`);
+    const o = await DB(env).get('order:' + id[0], 'json'); if (!o) return 'অর্ডার পাওয়া যায়নি'; o.status = st[1]; o.hist = (o.hist || []).concat({ s: st[1], at: Date.now(), by: who }).slice(-20); await ordIndex(env, o); await DB(env).put('order:' + o.id, JSON.stringify(o), { expirationTtl: 60 * 60 * 24 * 120 }); await log(env, 'change', who, `order ${o.id} → ${o.status}`);
     if (o.psid && a.notify !== false) { const msgs = { confirmed: '✅ আপনার অর্ডার ' + o.id + ' কনফার্ম হয়েছে! শীঘ্রই পাঠানো হবে 💕', shipped: '🚚 আপনার অর্ডার ' + o.id + ' পাঠানো হয়েছে। ১-৩ দিনের মধ্যে পৌঁছে যাবে।', delivered: '🎉 আপনার অর্ডার ' + o.id + ' ডেলিভারি হয়েছে। Soniaz Pet Mart থেকে কেনার জন্য ধন্যবাদ!', cancelled: 'আপনার অর্ডার ' + o.id + ' বাতিল করা হয়েছে। কোনো প্রশ্ন থাকলে জানাবেন।' }; await send(env, o.psid, { text: msgs[o.status] }); }
     return `✅ ${o.id} → ${o.status} (কাস্টমারকেও জানানো হয়েছে)`;
   }
@@ -1042,6 +1046,7 @@ async function tgCallback(env, cq) {
   if (!owner || String(chat) !== String(owner) || String(cq.from.id) !== String(owner)) return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: '🔒 শুধু মালিক' });
   if (cq.data === 'wa:close' || cq.data === 'wa:open') { await waSetClosed(env, cq.data === 'wa:close', 'Owner (Telegram)'); return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: cq.data === 'wa:close' ? '🔒 আজ দোকান বন্ধ মোড চালু — রাত ১২টায় নিজে বন্ধ হবে' : '🔓 দোকান খোলা মোড', show_alert: true }); }
   if (String(cq.data).startsWith('wp:')) { const to = cq.data.slice(3), sk = 'wa:s:' + to, st = (await DB(env).get(sk, 'json')) || { hist: [], order: { items: [] }, greeted: Date.now() }; const on = !(st.pausedUntil && st.pausedUntil > Date.now()); st.pausedUntil = on ? Date.now() + 3 * 3600e3 : 0; await DB(env).put(sk, JSON.stringify(st), { expirationTtl: 60 * 60 * 24 * 60 }); return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: on ? '⏸ তানিয়া এই কাস্টমারকে ৩ ঘণ্টা উত্তর দেবে না' : '▶️ তানিয়া আবার উত্তর দেবে' }); }
+  if (/^o[cdxs]:SZ[A-Z0-9]+$/.test(String(cq.data))) { const st = { c: 'confirmed', s: 'shipped', d: 'delivered', x: 'cancelled' }[cq.data[1]], id = cq.data.slice(3); const r = await runAction(env, { action: 'order_status', id, value: st }, 'Owner (Telegram)'); try { const o = await DB(env).get('order:' + id, 'json'); if (o) await tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: cq.message.message_id, reply_markup: ordKb(o) }); } catch (e) {} return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: String(r).replace(/<[^>]+>/g, '').slice(0, 190) }); }
   const m = String(cq.data || '').match(/^(s|r)([cxat]):(\d+)(?::(\d+))?$/); if (!m) return tg(env, 'answerCallbackQuery', { callback_query_id: cq.id });
   const op = m[2] === 't' ? 't' : m[2];
   const r = await draftAct(env, +m[3], op, +m[4] || 0, 'Owner (Telegram)', { kind: 'tg', chat });
@@ -1375,8 +1380,9 @@ async function adminApi(req, env, u) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
   if (!(await adminOk(req))) return Response.json({ error: 'not allowed' }, { status: 401, headers: CORS });
   if (u.pathname === '/admin/erp' || u.pathname.startsWith('/admin/erp/') || u.pathname === '/admin/wa') { if (!env.DB) return Response.json({ error: 'D1 missing' }, { headers: CORS }); return salesAdmin(req, env, u); }
+  { const fm = u.pathname.match(/^\/admin\/fix\/(\w+)$/); if (fm) return Response.json(await fixApi(env, fm[1]), { headers: CORS }); }
   if (req.method === 'GET' && u.pathname === '/admin/orders') {
-    const ids = ((await DB(env).get('orders', 'json')) || []).slice(0, 100);
+    const ids = ((await DB(env).get('orders', 'json')) || []).slice(0, Math.min(600, +u.searchParams.get('n') || 100));
     const list = (await Promise.all(ids.map(id => DB(env).get('order:' + id, 'json')))).filter(Boolean);
     return Response.json({ orders: list, chats: +(await DB(env).get('stat:chats')) || 0 }, { headers: CORS });
   }
@@ -1386,7 +1392,7 @@ async function adminApi(req, env, u) {
     let logs = [], counts = {};
     if (env.DB) { await d1init(env); logs = ((await env.DB.prepare('SELECT id, at, kind, who, text, meta FROM log ORDER BY id DESC LIMIT 150').all()).results || []); ((await env.DB.prepare('SELECT kind, COUNT(*) n FROM log WHERE at > ? GROUP BY kind').bind(Date.now() - 864e5).all()).results || []).forEach(x => counts[x.kind] = x.n); }
     const S = await shop(env); const tgOwner = await DB(env).get('tg:owner'), tgBot = await DB(env).get('tg:name');
-    return Response.json({ orders, logs, counts, chats: (await DB(env).get('chats', 'json')) || [], totalChats: +(await DB(env).get('stat:chats')) || 0, linked: !!(await DB(env).get('fb:refresh')), tg: { token: !!(await tgToken(env)), owner: !!tgOwner, bot: tgBot || '' }, botOn: !(S.bot && S.bot.on === false), page: !!env.PAGE_TOKEN, db: !!env.DB }, { headers: CORS });
+    return Response.json({ orders, logs, counts, chats: (await DB(env).get('chats', 'json')) || [], totalChats: +(await DB(env).get('stat:chats')) || 0, linked: !!(await DB(env).get('fb:refresh')), tg: { token: !!(await tgToken(env)), owner: !!tgOwner, bot: tgBot || '' }, botOn: !TANIA_OFF && !(S.bot && S.bot.on === false), page: !!env.PAGE_TOKEN, db: !!env.DB }, { headers: CORS });
   }
   if (req.method === 'POST' && u.pathname === '/admin/link') { const b = await req.json().catch(() => ({})); if (!b.refresh) return Response.json({ error: 'missing' }, { status: 400, headers: CORS }); await DB(env).put('fb:refresh', b.refresh); IDT = null; await log(env, 'robot', 'Admin panel', 'Robot connected to website'); return Response.json({ ok: true }, { headers: CORS }); }
   if (req.method === 'POST' && u.pathname === '/admin/tg') {
@@ -1411,6 +1417,94 @@ async function adminApi(req, env, u) {
   return Response.json({ error: 'unknown' }, { status: 404, headers: CORS });
 }
 
+
+/* ---------- website orders (public) + delivery charges (Steadfast table on the site) ---------- */
+const SITE_URL = 'https://soniazpetmart.github.io';
+const BRANCHES = { savar: { bn: 'সাভার শাখা', phone: '01313230907' }, mirpur: { bn: 'মিরপুর শাখা (মেইন)', phone: '01722328825' } };
+const PUB_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'GET,POST,OPTIONS' };
+let DELIV = null;
+async function delivTable(env, force) {
+  if (!force && DELIV && Date.now() - DELIV.t < 30 * 60e3) return DELIV.d;
+  let d = null; try { const r = await fetch(SITE_URL + '/delivery.json?t=' + Math.floor(Date.now() / 600e3), { cf: { cacheTtl: 300 } }); if (r.ok) d = await r.json(); } catch (e) {}
+  if (d && d.districts) { DELIV = { t: Date.now(), d }; await DB(env).put('deliv:cache', JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 30 }); return d; }
+  d = await DB(env).get('deliv:cache', 'json'); if (d) DELIV = { t: Date.now(), d }; return d;
+}
+// size text → kg (rough, for the courier charge)
+function itemKg(p) {
+  const m = String(p.size || '').replace(/,/g, '.').match(/(\d+(?:\.\d+)?)\s*(kg|kilo|g|gm|gram|grams|ml|l|ltr|liter|litre)\b/i);
+  if (!m) return 0.25; const n = +m[1], u = m[2].toLowerCase();
+  return u.startsWith('k') ? n : (u === 'l' || u.startsWith('lt') || u.startsWith('li')) ? n * 0.7 : n / 1000;
+}
+const laneOf = id => +id === 1 ? 'dhaka' : +id === 18 ? 'sub' : 'other';
+function delivFee(T, distId, kg, set) {
+  const d = T && (T.districts || []).find(x => x.id === +distId); if (!d) return null;
+  const ov = set && set.courier && set.courier[laneOf(d.id)], f = Array.isArray(ov) && ov.length === 3 && ov.every(x => +x >= 0) ? ov.map(Number) : d.f;
+  const [f05, f1, per] = f; return kg <= 0.5 ? f05 : kg <= 1 ? f1 : f1 + Math.ceil(kg - 1) * per;
+}
+const ordKb = o => ({ inline_keyboard: o.status === 'new' ? [[{ text: '✅ কনফার্ম', callback_data: 'oc:' + o.id }, { text: '❌ ক্যান্সেল', callback_data: 'ox:' + o.id }]]
+  : o.status === 'confirmed' || o.status === 'shipped' ? [[{ text: '🎉 ডেলিভার্ড', callback_data: 'od:' + o.id }, ...(o.status === 'confirmed' ? [{ text: '🚚 পাঠানো হয়েছে', callback_data: 'os:' + o.id }] : []), { text: '❌ ক্যান্সেল', callback_data: 'ox:' + o.id }]] : [] });
+async function ordIndex(env, o) { try { if (o.phone) { const k = 'cust:' + o.phone, c = (await DB(env).get(k, 'json')) || { n: 0, ids: [] }; c.last = o.status; await DB(env).put(k, JSON.stringify(c)); } } catch (e) {} }
+async function webOrder(req, env) {
+  const ip = req.headers.get('cf-connecting-ip') || 'x', rk = 'rl:o:' + ip, n = +(await DB(env).get(rk)) || 0;
+  if (n >= 8) return { error: 'অনেকবার চেষ্টা হয়েছে — একটু পরে আবার চেষ্টা করুন বা WhatsApp-এ অর্ডার দিন।' };
+  const b = await req.json().catch(() => ({})); if (b.hp) return { ok: true, id: 'SZ0' };
+  const name = String(b.name || '').trim().slice(0, 60), phone = String(b.phone || '').replace(/[\s-]/g, '').replace(/^\+?88/, ''), address = String(b.address || '').trim().slice(0, 300);
+  if (name.length < 2) return { error: 'নাম লিখুন' }; if (!validPhone(phone)) return { error: 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)' }; if (address.length < 5) return { error: 'পুরো ঠিকানা লিখুন' };
+  const S = await shop(env); const items = (Array.isArray(b.items) ? b.items : []).slice(0, 40).map(i => ({ p: byId(S, i.id), qty: Math.max(1, Math.min(50, Math.round(+i.qty || 1))) })).filter(i => i.p && i.p.stock !== 'out');
+  if (!items.length) return { error: 'কার্টে কোনো পণ্য নেই' };
+  const T = await delivTable(env); const dist = T && (T.districts || []).find(x => x.id === +b.district); if (!dist) return { error: 'জেলা বেছে নিন' };
+  const thana = (T.thanas || []).find(t => t[0] === +b.thana && t[2] === dist.id);
+  const kg = Math.round((items.reduce((a, i) => a + itemKg(i.p) * i.qty, 0) + 0.1) * 10) / 10;
+  const sub = items.reduce((a, i) => a + i.p.price * i.qty, 0), free = +S.settings.freeDelivery || 1000;
+  const fee = sub >= free ? 0 : (delivFee(T, dist.id, kg, S.settings) || 130);
+  const branch = BRANCHES[b.branch] ? b.branch : 'savar';
+  const id = 'SZ' + Date.now().toString(36).toUpperCase().slice(-6);
+  const ck = 'cust:' + phone, cust = (await DB(env).get(ck, 'json')) || { n: 0, ids: [] }, returning = cust.n > 0;
+  const rec = { id, at: new Date().toISOString(), src: 'web', name, phone, address, district: dist.en, districtBn: dist.bn, thana: thana ? thana[1] : '', branch, kg, note: String(b.note || '').slice(0, 200),
+    items: items.map(i => ({ id: i.p.id, name: i.p.name + (i.p.size ? ' (' + i.p.size + ')' : ''), price: i.p.price, qty: i.qty })), sub, fee, total: sub + fee, status: 'new', hist: [{ s: 'new', at: Date.now(), by: 'Website' }], returning };
+  await DB(env).put('order:' + id, JSON.stringify(rec), { expirationTtl: 60 * 60 * 24 * 400 });
+  const list = (await DB(env).get('orders', 'json')) || []; list.unshift(id); await DB(env).put('orders', JSON.stringify(list.slice(0, 1500)));
+  cust.n++; cust.ids = [id, ...cust.ids].slice(0, 20); cust.name = name; await DB(env).put(ck, JSON.stringify(cust));
+  await DB(env).put(rk, String(n + 1), { expirationTtl: 3600 });
+  await log(env, 'order', name, `ওয়েবসাইট অর্ডার ${id} · ${taka(rec.total)} · ${rec.items.map(i => i.name + ' ×' + i.qty).join(', ')}`, { id });
+  try {
+    const owner = await DB(env).get('tg:owner');
+    if (owner) await tgSay(env, owner, `🛒 <b>ওয়েবসাইটে নতুন অর্ডার ${id}</b>\n${returning ? '🔁 পুরানো কাস্টমার (' + cust.n + ' নম্বর অর্ডার)' : '🆕 নতুন কাস্টমার'}\n🏪 ${BRANCHES[branch].bn}\n👤 ${esc(name)} · 📞 ${esc(phone)}\n📍 ${esc(address)}, ${esc(rec.thana ? rec.thana + ', ' : '')}${esc(dist.en)}\n\n${rec.items.map(i => '• ' + esc(i.name) + ' ×' + i.qty + ' = ' + taka(i.price * i.qty)).join('\n')}\n\nপণ্য: ${taka(sub)} · ডেলিভারি (~${kg}kg): ${fee ? taka(fee) : 'ফ্রি'}\n<b>মোট: ${taka(rec.total)}</b> (ক্যাশ অন ডেলিভারি)${rec.note ? '\n📝 ' + esc(rec.note) : ''}`, { reply_markup: ordKb(rec) });
+  } catch (e) {}
+  return { ok: true, id, total: rec.total, fee, sub, kg };
+}
+async function publicApi(req, env, u) {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: PUB_CORS });
+  const J = (o, st) => Response.json(o, { status: st || 200, headers: PUB_CORS });
+  if (req.method === 'POST' && u.pathname === '/pub/order') return J(await webOrder(req, env));
+  if (u.pathname === '/pub/status') {
+    const ids = String(u.searchParams.get('ids') || '').toUpperCase().split(',').filter(x => /^SZ[A-Z0-9]{3,8}$/.test(x)).slice(0, 20);
+    const L = (await Promise.all(ids.map(i => DB(env).get('order:' + i, 'json')))).filter(Boolean).map(o => ({ id: o.id, status: o.status, total: o.total, at: o.at }));
+    return J({ orders: L });
+  }
+  if (u.pathname === '/pub/ping') return J({ ok: true, at: Date.now() });
+  return J({ error: 'unknown' }, 404);
+}
+/* ---------- admin: fix-it tools ---------- */
+async function fixApi(env, what) {
+  const out = { what, at: Date.now() };
+  if (what === 'health') {
+    const tok = await tgToken(env); let wh = null; if (tok) { try { wh = (await (await fetch(`https://api.telegram.org/bot${tok}/getWebhookInfo`)).json()).result; } catch (e) {} }
+    const T = await delivTable(env); const S = await shop(env);
+    let d1 = false; try { if (env.DB) { await env.DB.prepare('SELECT 1').first(); d1 = true; } } catch (e) {}
+    let site = 0; try { const t = Date.now(); const r = await fetch(SITE_URL + '/?h=' + t, { cf: { cacheTtl: 0 } }); site = r.ok ? Date.now() - t : -r.status; } catch (e) { site = -1; }
+    let data = 0; try { const t = Date.now(); const r = await fetch(DATA_URL, { cf: { cacheTtl: 0 } }); data = r.ok ? Date.now() - t : -r.status; } catch (e) { data = -1; }
+    const cron = +(await DB(env).get('cron:last')) || 0, cat = await DB(env).get('erp:cat', 'json');
+    Object.assign(out, { site, data, products: S.P.length, shopAge: Date.now() - (S.t || 0), tg: { token: !!tok, owner: !!(await DB(env).get('tg:owner')), webhook: !!(wh && wh.url), pending: wh ? wh.pending_update_count : null, lastError: wh && wh.last_error_message || '' }, cron, cronAgo: cron ? Date.now() - cron : null, d1, kv: true, deliv: T ? { n: (T.districts || []).length, updated: T.updated } : null, erp: { cred: !!(await DB(env).get('erp:cred')), bad: !!(await DB(env).get('erp:cloudbad')), catAt: cat && cat.at || 0, catN: cat && cat.items ? cat.items.length : 0 }, ai: !!env.AI, page: !!env.PAGE_TOKEN });
+    return out;
+  }
+  if (what === 'shop') { MEM = null; await DB(env).delete('shop:cache'); const S = await shop(env); out.msg = `প্রোডাক্ট ডেটা নতুন করে লোড হয়েছে (${S.P.length}টি)`; return out; }
+  if (what === 'telegram') { await DB(env).delete('tg:wh'); await DB(env).delete('tg:kbsent'); await tgHooks(env, true); out.msg = 'টেলিগ্রাম বট আবার সংযুক্ত করা হয়েছে'; return out; }
+  if (what === 'erp') { await DB(env).delete('erp:cloudbad'); await DB(env).delete('erp:cool'); await DB(env).delete('erp:sess'); ERPS = null; try { await catalogFresh(env, true); out.msg = 'ERP আবার লগইন করে প্রোডাক্ট লিস্ট আপডেট হয়েছে'; } catch (e) { out.msg = 'ERP: ' + String(e.message || e).slice(0, 120); out.warn = true; } return out; }
+  if (what === 'queue') { let n = 0; if (env.DB) { await jobsInit(env); const r = await env.DB.prepare("UPDATE jobs SET status='failed', err='cleared by fix-it' WHERE status IN ('queued','running') AND at < ?").bind(Date.now() - 10 * 60e3).run().catch(() => null); n = r && r.meta ? r.meta.changes : 0; } out.msg = `আটকে থাকা কাজ পরিষ্কার হয়েছে (${n})`; return out; }
+  if (what === 'delivery') { DELIV = null; const T = await delivTable(env, true); out.msg = T ? `ডেলিভারি চার্জ টেবিল লোড হয়েছে (${(T.districts || []).length} জেলা)` : 'delivery.json পাওয়া যায়নি'; out.warn = !T; return out; }
+  out.error = 'unknown'; return out;
+}
 /* ---------- webhook security ---------- */
 async function validSig(env, req, body) {
   if (!env.APP_SECRET) return true;
@@ -1421,7 +1515,7 @@ async function validSig(env, req, body) {
 }
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => { try { await DB(env).put('cron:last', String(Date.now())); await drainQueue(env, 4); if ((await DB(env).get('erp:cred')) && new Date().getUTCMinutes() % 5 === 0) await catalogFresh(env); await sweepJobs(env); } catch (e) { console.log('cron', String(e)); } })()); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => { try { await DB(env).put('cron:last', String(Date.now())); if (TANIA_OFF && env.PAGE_TOKEN && !(await DB(env).get('tania:offdone'))) { const r = await fetch(`${GRAPH}/me/messenger_profile?access_token=${env.PAGE_TOKEN}`, { method: 'DELETE', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ fields: ['greeting', 'get_started', 'persistent_menu', 'ice_breakers'] }) }); await log(env, 'change', 'System', 'Tania OFF — Messenger greeting/menu removed: ' + r.status); if (r.ok) await DB(env).put('tania:offdone', '1'); } await drainQueue(env, 4); if ((await DB(env).get('erp:cred')) && new Date().getUTCMinutes() % 5 === 0) await catalogFresh(env); await sweepJobs(env); } catch (e) { console.log('cron', String(e)); } })()); },
   async fetch(req, env, ctx) {
     const u = new URL(req.url);
     if (req.method === 'GET' && u.pathname === '/webhook') {
@@ -1444,6 +1538,7 @@ export default {
     }
     if (u.pathname.startsWith('/tgapp/')) { try { if (!env.DB) throw new Error('D1 missing'); return await tgApp(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: CORS }); } }
     if (u.pathname.startsWith('/erp/')) { try { return await bridgeApi(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: BRIDGE_CORS(req.headers.get('origin') || '') }); } }
+    if (u.pathname.startsWith('/pub/')) { try { return await publicApi(req, env, u); } catch (e) { return Response.json({ error: 'সার্ভারে সমস্যা — একটু পরে চেষ্টা করুন বা WhatsApp-এ অর্ডার দিন।' }, { status: 500, headers: PUB_CORS }); } }
     if (u.pathname.startsWith('/admin/')) { try { return await adminApi(req, env, u); } catch (e) { return Response.json({ error: String(e.message || e).slice(0, 200) }, { status: 500, headers: CORS }); } }
     if (req.method === 'POST' && u.pathname.startsWith('/tg/')) {
       const sec = await DB(env).get('tg:secret');
