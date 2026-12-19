@@ -7,8 +7,8 @@
   Bindings: AI (Workers AI), SZ (KV namespace). Secrets: PAGE_TOKEN, VERIFY_TOKEN, (optional) APP_SECRET
 */
 const SITE = 'https://soniazpetmart.github.io/';
-const DATA_URL = 'https://meownest-website.pages.dev/data/shop.js';
-const DATA_BASE = 'https://meownest-website.pages.dev/';
+const DATA_URL = 'https://soniazpetmart.github.io/data/shop.js';
+const DATA_BASE = 'https://soniazpetmart.github.io/';
 const FS = 'https://firestore.googleapis.com/v1/projects/soniaz-website/databases/(default)/documents/shop/data?key=AIzaSyAoRWHFgCJQzgvgEtQrI9-Z-PxnXHaEbMI';
 const GRAPH = 'https://graph.facebook.com/v21.0';
 const MODELS = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/mistralai/mistral-small-3.1-24b-instruct', '@cf/meta/llama-3.1-8b-instruct-fast'];
