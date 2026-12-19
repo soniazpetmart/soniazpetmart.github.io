@@ -861,7 +861,7 @@ details.pseo[open]{display:grid}details.pseo[open] summary{margin-bottom:8px}det
 <div class="toast" id="toast"></div>
 <datalist id="brandsDL"></datalist><datalist id="subsDL"></datalist>
 
-<script src="https://meownest-website.pages.dev/data/shop.js"></script>
+<script src="/data/shop.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -873,7 +873,7 @@ const ADMINS = ["soniazpetsavar@gmail.com"];
 const fapp = initializeApp(FB), auth = getAuth(fapp), db = getFirestore(fapp);
 const OWNER = 'soniazpetmart', REPO = 'soniazpetmart.github.io', BRANCH = 'main', FILE = 'soniaz-data.json';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
-const DATA_BASE = 'https://meownest-website.pages.dev/';
+const DATA_BASE = 'https://soniazpetmart.github.io/';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ic = id => `<svg><use href="#i-${id}"/></svg>`;

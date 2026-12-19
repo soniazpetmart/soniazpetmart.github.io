@@ -8,7 +8,7 @@ const waTo = (br, txt) => `https://wa.me/${(BRW[br] || BRW.mirpur).wa}?text=${en
 try { const c = navigator.connection || {}; if (c.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && innerWidth < 900)) document.documentElement.classList.add('lite'); } catch (e) {}
 // Google sign-in: paste the OAuth Client ID from Google Cloud Console here (free). Empty = phone sign-in only.
 const GOOGLE_CLIENT_ID = '913972956586-d75j5al7io9qq6lljp6i3jh8c433574e.apps.googleusercontent.com';
-const DATA_BASE = 'https://meownest-website.pages.dev/';
+const DATA_BASE = 'https://soniazpetmart.github.io/';
 const PAGE = innerWidth < 600 ? 12 : 20;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
